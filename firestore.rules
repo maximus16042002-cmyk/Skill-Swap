@@ -1,0 +1,569 @@
+rules_version = '2';
+
+// ===============================================================
+// Skill Swap — Cloud Firestore Security Rules
+// Mount Carmel College Peer Skill Exchange (Sprints 3–12)
+// ===============================================================
+//
+// Data model
+// ----------
+// users/{uid}                       Student profile (public to signed-in students)
+// swapRequests/{requestId}          Skill swap proposals between two students
+// conversations/{swapRequestId}     Chat thread opened by an ACCEPTED swap
+//   └─ messages/{messageId}         Individual chat messages (participants only)
+// sessions/{sessionId}              Scheduled study sessions between swap partners
+// reviews/{sessionId_reviewerUid}   One rating per participant per completed session
+// notifications/{notificationId}    In-app notifications (recipient only)
+// announcements/{announcementId}    Campus-wide notices written by administrators
+// admins/{uid}                      Administrator allow-list (managed in the console)
+//
+// Principles
+// ----------
+// * Default deny: anything not matched below is rejected.
+// * Every write is schema-validated (required keys, allowed keys, types, bounds).
+// * State machines are enforced server-side: who may move a request or a
+//   session from one status to the next, and which fields may change.
+// * Private data (requests, chats, sessions, notifications) is readable only by
+//   the people involved. Administrators can audit requests, sessions and
+//   reviews but can never read private chat messages.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------
+    // Shared helpers
+    // -------------------------------------------------------------
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isShortString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    function isBoundedList(value, maxLen) {
+      return value is list && value.size() <= maxLen;
+    }
+
+    // Only the listed keys changed between the stored and the incoming document.
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    function isUid(value) {
+      return isShortString(value, 1, 128);
+    }
+
+    // -------------------------------------------------------------
+    // users/{userId}
+    // -------------------------------------------------------------
+
+    function hasRequiredFields(data) {
+      return data.keys().hasAll([
+        'uid', 'fullName', 'email', 'course', 'year', 'bio', 'interests',
+        'skillsToTeach', 'skillsToLearn', 'availability', 'createdAt', 'updatedAt'
+      ]);
+    }
+
+    function hasOnlyAllowedFields(data) {
+      return data.keys().hasOnly([
+        'uid', 'fullName', 'email', 'course', 'year', 'bio', 'interests',
+        'skillsToTeach', 'skillsToLearn', 'availability', 'createdAt', 'updatedAt',
+        // Sprint 9–12 optional profile fields
+        'headline', 'avatar', 'links', 'skillLevels', 'savedStudents', 'lastActiveAt'
+      ]);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 100 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidAvailability(avail) {
+      return avail is map &&
+        avail.keys().hasOnly(['days', 'preferredTime', 'venue']) &&
+        (!('days' in avail) || (avail.days is list && avail.days.size() <= 7)) &&
+        (!('preferredTime' in avail) || (avail.preferredTime is string && avail.preferredTime.size() <= 200)) &&
+        (!('venue' in avail) || (avail.venue is string && avail.venue.size() <= 100));
+    }
+
+    function isValidLinks(links) {
+      return links is map &&
+        links.keys().hasOnly(['github', 'linkedin', 'portfolio', 'instagram']) &&
+        (!('github' in links) || isShortString(links.github, 0, 200)) &&
+        (!('linkedin' in links) || isShortString(links.linkedin, 0, 200)) &&
+        (!('portfolio' in links) || isShortString(links.portfolio, 0, 200)) &&
+        (!('instagram' in links) || isShortString(links.instagram, 0, 200));
+    }
+
+    function isValidOptionalProfileFields(data) {
+      return (!('headline' in data) || isShortString(data.headline, 0, 120)) &&
+        (!('avatar' in data) || isShortString(data.avatar, 0, 40)) &&
+        (!('links' in data) || isValidLinks(data.links)) &&
+        (!('skillLevels' in data) || (data.skillLevels is map && data.skillLevels.size() <= 60)) &&
+        (!('savedStudents' in data) || isBoundedList(data.savedStudents, 200)) &&
+        (!('lastActiveAt' in data) || data.lastActiveAt is timestamp);
+    }
+
+    function isValidUser(data) {
+      return hasRequiredFields(data) &&
+        hasOnlyAllowedFields(data) &&
+        data.uid is string &&
+        data.uid.size() >= 1 &&
+        data.uid.size() <= 128 &&
+        data.fullName is string &&
+        data.fullName.size() >= 1 &&
+        data.fullName.size() <= 100 &&
+        isValidEmail(data.email) &&
+        data.course is string &&
+        data.course.size() >= 1 &&
+        data.course.size() <= 100 &&
+        data.year is string &&
+        data.year.size() >= 1 &&
+        data.year.size() <= 50 &&
+        data.bio is string &&
+        data.bio.size() <= 1000 &&
+        data.interests is list &&
+        data.interests.size() <= 30 &&
+        data.skillsToTeach is list &&
+        data.skillsToTeach.size() <= 30 &&
+        data.skillsToLearn is list &&
+        data.skillsToLearn.size() <= 30 &&
+        isValidAvailability(data.availability) &&
+        isValidOptionalProfileFields(data) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      // Signed-in students can browse peer profiles (Discover, Leaderboard).
+      allow read: if isAuthenticated();
+
+      allow create: if isOwner(userId) &&
+                       request.resource.data.uid == userId &&
+                       isValidUser(request.resource.data) &&
+                       request.resource.data.createdAt <= request.time;
+
+      // uid, email and createdAt are immutable.
+      allow update: if isOwner(userId) &&
+                       request.resource.data.uid == resource.data.uid &&
+                       request.resource.data.email == resource.data.email &&
+                       request.resource.data.createdAt == resource.data.createdAt &&
+                       isValidUser(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------
+    // swapRequests/{requestId}
+    // Status machine: pending -> accepted | rejected   (receiver)
+    //                 pending -> cancelled             (sender)
+    // -------------------------------------------------------------
+
+    function hasRequiredSwapRequestFields(data) {
+      return data.keys().hasAll([
+        'senderId', 'senderName', 'receiverId', 'receiverName',
+        'senderSkillsToTeach', 'senderSkillsToLearn',
+        'receiverSkillsToTeach', 'receiverSkillsToLearn',
+        'status', 'createdAt', 'updatedAt'
+      ]);
+    }
+
+    function hasOnlyAllowedSwapRequestFields(data) {
+      return data.keys().hasOnly([
+        'senderId', 'senderName', 'receiverId', 'receiverName',
+        'senderSkillsToTeach', 'senderSkillsToLearn',
+        'receiverSkillsToTeach', 'receiverSkillsToLearn',
+        'status', 'createdAt', 'updatedAt', 'message',
+        // Sprint 9: the specific skills chosen for this exchange
+        'offeredSkills', 'requestedSkills', 'senderCourse', 'receiverCourse'
+      ]);
+    }
+
+    function isValidSwapRequest(data) {
+      return hasRequiredSwapRequestFields(data) &&
+        hasOnlyAllowedSwapRequestFields(data) &&
+        data.senderId is string &&
+        data.senderId.size() >= 1 &&
+        data.senderId.size() <= 128 &&
+        data.senderName is string &&
+        data.senderName.size() >= 1 &&
+        data.senderName.size() <= 100 &&
+        data.receiverId is string &&
+        data.receiverId.size() >= 1 &&
+        data.receiverId.size() <= 128 &&
+        data.receiverName is string &&
+        data.receiverName.size() >= 1 &&
+        data.receiverName.size() <= 100 &&
+        data.senderSkillsToTeach is list &&
+        data.senderSkillsToTeach.size() <= 30 &&
+        data.senderSkillsToLearn is list &&
+        data.senderSkillsToLearn.size() <= 30 &&
+        data.receiverSkillsToTeach is list &&
+        data.receiverSkillsToTeach.size() <= 30 &&
+        data.receiverSkillsToLearn is list &&
+        data.receiverSkillsToLearn.size() <= 30 &&
+        (!('message' in data) || (data.message is string && data.message.size() <= 1000)) &&
+        (!('offeredSkills' in data) || isBoundedList(data.offeredSkills, 10)) &&
+        (!('requestedSkills' in data) || isBoundedList(data.requestedSkills, 10)) &&
+        (!('senderCourse' in data) || isShortString(data.senderCourse, 0, 100)) &&
+        (!('receiverCourse' in data) || isShortString(data.receiverCourse, 0, 100)) &&
+        data.status in ['pending', 'accepted', 'rejected', 'cancelled'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /swapRequests/{requestId} {
+      // Only the two students involved (or an administrator) can read a request.
+      allow read: if isAuthenticated() &&
+                     (request.auth.uid == resource.data.senderId ||
+                      request.auth.uid == resource.data.receiverId ||
+                      isAdmin());
+
+      allow create: if isAuthenticated() &&
+                       request.resource.data.senderId == request.auth.uid &&
+                       request.resource.data.senderId != request.resource.data.receiverId &&
+                       request.resource.data.status == 'pending' &&
+                       request.resource.data.createdAt <= request.time &&
+                       isValidSwapRequest(request.resource.data);
+
+      // Receiver accepts or declines a pending request. Every proposal field is
+      // immutable: only status and updatedAt may change.
+      allow update: if isAuthenticated() &&
+                       request.auth.uid == resource.data.receiverId &&
+                       resource.data.status == 'pending' &&
+                       request.resource.data.status in ['accepted', 'rejected'] &&
+                       onlyChanges(['status', 'updatedAt']) &&
+                       isValidSwapRequest(request.resource.data);
+
+      // Sender withdraws their own pending request.
+      allow update: if isAuthenticated() &&
+                       request.auth.uid == resource.data.senderId &&
+                       resource.data.status == 'pending' &&
+                       request.resource.data.status == 'cancelled' &&
+                       onlyChanges(['status', 'updatedAt']) &&
+                       isValidSwapRequest(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------
+    // conversations/{conversationId}  (id == the accepted swap request id)
+    // -------------------------------------------------------------
+
+    function isParticipant(data) {
+      return isAuthenticated() && request.auth.uid in data.participants;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll([
+          'participants', 'participantNames', 'swapRequestId',
+          'lastMessage', 'lastMessageAt', 'lastSenderId', 'lastReadAt',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'participants', 'participantNames', 'swapRequestId',
+          'lastMessage', 'lastMessageAt', 'lastSenderId', 'lastReadAt',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.participants is list &&
+        data.participants.size() == 2 &&
+        data.participantNames is map &&
+        data.participantNames.size() <= 2 &&
+        data.lastMessage is string &&
+        data.lastMessage.size() <= 500 &&
+        data.lastSenderId is string &&
+        data.lastSenderId.size() <= 128 &&
+        data.lastReadAt is map &&
+        data.lastReadAt.keys().hasOnly(data.participants) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /conversations/{conversationId} {
+      // `resource == null` lets a participant check whether the thread exists yet
+      // before opening it; a missing document exposes no data.
+      allow get: if isAuthenticated() && (resource == null || isParticipant(resource.data));
+      allow list: if isParticipant(resource.data);
+
+      // A conversation can only be opened for an accepted swap, by one of its two
+      // students, and must list exactly those two students. getAfter() lets the
+      // receiver accept the request and open the chat in one atomic batch.
+      allow create: if isParticipant(request.resource.data) &&
+                       request.resource.data.swapRequestId == conversationId &&
+                       getAfter(/databases/$(database)/documents/swapRequests/$(conversationId)).data.status == 'accepted' &&
+                       request.resource.data.participants.hasAll([
+                         getAfter(/databases/$(database)/documents/swapRequests/$(conversationId)).data.senderId,
+                         getAfter(/databases/$(database)/documents/swapRequests/$(conversationId)).data.receiverId
+                       ]) &&
+                       request.resource.data.lastMessage == '' &&
+                       request.resource.data.createdAt == request.time &&
+                       isValidConversation(request.resource.data);
+
+      // Participants update the last-message preview (as themselves) and their
+      // own read receipt; nothing else on the thread can change.
+      allow update: if isParticipant(resource.data) &&
+                       onlyChanges(['lastMessage', 'lastMessageAt', 'lastSenderId', 'lastReadAt', 'updatedAt']) &&
+                       (request.resource.data.lastSenderId == resource.data.lastSenderId ||
+                        request.resource.data.lastSenderId == request.auth.uid) &&
+                       request.resource.data.lastReadAt.diff(resource.data.lastReadAt).affectedKeys().hasOnly([request.auth.uid]) &&
+                       isValidConversation(request.resource.data);
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        function conversation() {
+          return get(/databases/$(database)/documents/conversations/$(conversationId)).data;
+        }
+
+        allow read: if isParticipant(conversation());
+
+        allow create: if isParticipant(conversation()) &&
+                         request.resource.data.keys().hasAll(['senderId', 'text', 'createdAt']) &&
+                         request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt']) &&
+                         request.resource.data.senderId == request.auth.uid &&
+                         isShortString(request.resource.data.text, 1, 2000) &&
+                         request.resource.data.createdAt == request.time;
+
+        // Messages are an immutable record of the conversation.
+        allow update, delete: if false;
+      }
+    }
+
+    // -------------------------------------------------------------
+    // sessions/{sessionId}
+    // Status machine:
+    //   proposed  -> confirmed | declined   (invitee)
+    //   proposed  -> cancelled              (proposer)
+    //   confirmed -> cancelled              (either participant)
+    //   confirmed -> confirmed              (first participant marks complete, once it has started)
+    //   confirmed -> completed              (second participant approves completion, once it has started)
+    // -------------------------------------------------------------
+
+    function isValidSession(data) {
+      return data.keys().hasAll([
+          'swapRequestId', 'participants', 'participantNames', 'proposedBy', 'proposedTo',
+          'skill', 'scheduledAt', 'durationMinutes', 'mode', 'venue', 'status',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'swapRequestId', 'participants', 'participantNames', 'proposedBy', 'proposedTo',
+          'skill', 'scheduledAt', 'durationMinutes', 'mode', 'venue', 'meetingLink', 'notes',
+          'status', 'cancelledBy', 'completedAt', 'completedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isUid(data.swapRequestId) &&
+        data.participants is list &&
+        data.participants.size() == 2 &&
+        data.participantNames is map &&
+        data.participantNames.size() <= 2 &&
+        isUid(data.proposedBy) &&
+        isUid(data.proposedTo) &&
+        data.proposedBy != data.proposedTo &&
+        data.participants.hasAll([data.proposedBy, data.proposedTo]) &&
+        isShortString(data.skill, 1, 100) &&
+        data.scheduledAt is timestamp &&
+        data.durationMinutes is int &&
+        data.durationMinutes >= 15 &&
+        data.durationMinutes <= 480 &&
+        data.mode in ['in-person', 'online'] &&
+        isShortString(data.venue, 0, 200) &&
+        (!('meetingLink' in data) || isShortString(data.meetingLink, 0, 300)) &&
+        (!('notes' in data) || isShortString(data.notes, 0, 1000)) &&
+        (!('cancelledBy' in data) || isUid(data.cancelledBy)) &&
+        (!('completedAt' in data) || data.completedAt is timestamp) &&
+        (!('completedBy' in data) || (isBoundedList(data.completedBy, 2) && data.participants.hasAll(data.completedBy))) &&
+        data.status in ['proposed', 'confirmed', 'declined', 'cancelled', 'completed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Each "Mark complete" press may add ONLY the presser to completedBy, so
+    // nobody can forge their partner's approval (or block completion by it).
+    function addsOnlyMyApproval() {
+      let before = resource.data.get('completedBy', []);
+      return !(request.auth.uid in before) &&
+        request.resource.data.get('completedBy', []).toSet() == before.toSet().union([request.auth.uid].toSet());
+    }
+
+    function sessionTransitionAllowed() {
+      let before = resource.data.status;
+      let after = request.resource.data.status;
+      let me = request.auth.uid;
+      let started = resource.data.scheduledAt <= request.time;
+      let approvedByBoth = request.resource.data.get('completedBy', []).toSet().hasAll(resource.data.participants);
+      return
+        (before == 'proposed' && after in ['confirmed', 'declined'] && me == resource.data.proposedTo) ||
+        (before == 'proposed' && after == 'cancelled' && me == resource.data.proposedBy) ||
+        (before == 'confirmed' && after == 'cancelled' &&
+          request.resource.data.get('completedBy', []) == resource.data.get('completedBy', [])) ||
+        // First partner approves completion (1/2): status stays confirmed.
+        (before == 'confirmed' && after == 'confirmed' && started && addsOnlyMyApproval() && !approvedByBoth) ||
+        // Second partner approves (2/2): session becomes completed.
+        (before == 'confirmed' && after == 'completed' && started && addsOnlyMyApproval() && approvedByBoth);
+    }
+
+    match /sessions/{sessionId} {
+      allow read: if isParticipant(resource.data) || isAdmin();
+
+      // Sessions can only be proposed between partners of an accepted swap.
+      allow create: if isAuthenticated() &&
+                       request.resource.data.proposedBy == request.auth.uid &&
+                       request.resource.data.status == 'proposed' &&
+                       request.resource.data.createdAt == request.time &&
+                       (!('completedBy' in request.resource.data) || request.resource.data.completedBy.size() == 0) &&
+                       isValidSession(request.resource.data) &&
+                       get(/databases/$(database)/documents/swapRequests/$(request.resource.data.swapRequestId)).data.status == 'accepted' &&
+                       request.resource.data.participants.hasAll([
+                         get(/databases/$(database)/documents/swapRequests/$(request.resource.data.swapRequestId)).data.senderId,
+                         get(/databases/$(database)/documents/swapRequests/$(request.resource.data.swapRequestId)).data.receiverId
+                       ]);
+
+      allow update: if isParticipant(resource.data) &&
+                       onlyChanges(['status', 'updatedAt', 'cancelledBy', 'completedAt', 'completedBy']) &&
+                       sessionTransitionAllowed() &&
+                       (request.resource.data.status != 'cancelled' || request.resource.data.cancelledBy == request.auth.uid) &&
+                       (request.resource.data.status != 'completed' || request.resource.data.completedAt == request.time) &&
+                       isValidSession(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------
+    // reviews/{reviewId}   reviewId == "<sessionId>_<reviewerUid>"
+    // -------------------------------------------------------------
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'sessionId', 'reviewerId', 'reviewerName', 'revieweeId', 'revieweeName',
+          'rating', 'comment', 'skill', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'sessionId', 'reviewerId', 'reviewerName', 'revieweeId', 'revieweeName',
+          'rating', 'comment', 'skill', 'tags', 'createdAt'
+        ]) &&
+        isUid(data.sessionId) &&
+        isUid(data.reviewerId) &&
+        isShortString(data.reviewerName, 1, 100) &&
+        isUid(data.revieweeId) &&
+        isShortString(data.revieweeName, 1, 100) &&
+        data.rating is int &&
+        data.rating >= 1 &&
+        data.rating <= 5 &&
+        isShortString(data.comment, 0, 1000) &&
+        isShortString(data.skill, 0, 100) &&
+        (!('tags' in data) || isBoundedList(data.tags, 5)) &&
+        data.createdAt is timestamp;
+    }
+
+    match /reviews/{reviewId} {
+      // Reviews are public reputation, visible to every signed-in student.
+      allow read: if isAuthenticated();
+
+      // One review per participant per completed session (enforced by the id),
+      // always about the other participant.
+      allow create: if isAuthenticated() &&
+                       request.resource.data.reviewerId == request.auth.uid &&
+                       reviewId == request.resource.data.sessionId + '_' + request.auth.uid &&
+                       request.resource.data.createdAt == request.time &&
+                       isValidReview(request.resource.data) &&
+                       request.resource.data.revieweeId != request.auth.uid &&
+                       get(/databases/$(database)/documents/sessions/$(request.resource.data.sessionId)).data.status == 'completed' &&
+                       get(/databases/$(database)/documents/sessions/$(request.resource.data.sessionId)).data.participants.hasAll([
+                         request.auth.uid, request.resource.data.revieweeId
+                       ]);
+
+      allow update: if false;
+      // Administrators may remove abusive reviews.
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // notifications/{notificationId}
+    // -------------------------------------------------------------
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['recipientId', 'actorId', 'actorName', 'type', 'title', 'body', 'link', 'read', 'createdAt']) &&
+        data.keys().hasOnly(['recipientId', 'actorId', 'actorName', 'type', 'title', 'body', 'link', 'read', 'createdAt']) &&
+        isUid(data.recipientId) &&
+        isUid(data.actorId) &&
+        isShortString(data.actorName, 0, 100) &&
+        data.type in [
+          'swap_request', 'swap_accepted', 'swap_declined', 'swap_cancelled',
+          'session_proposed', 'session_confirmed', 'session_declined',
+          'session_cancelled', 'session_completed', 'review_received', 'message'
+        ] &&
+        isShortString(data.title, 1, 120) &&
+        isShortString(data.body, 0, 300) &&
+        // Links must stay inside the app so notifications can't be used for phishing.
+        isShortString(data.link, 1, 200) &&
+        data.link.matches('^/[A-Za-z0-9/_?=&-]*$') &&
+        data.read is bool;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isOwner(resource.data.recipientId);
+
+      allow create: if isAuthenticated() &&
+                       request.resource.data.actorId == request.auth.uid &&
+                       request.resource.data.recipientId != request.auth.uid &&
+                       request.resource.data.read == false &&
+                       request.resource.data.createdAt == request.time &&
+                       isValidNotification(request.resource.data);
+
+      // The recipient can only flip the read flag.
+      allow update: if isOwner(resource.data.recipientId) &&
+                       onlyChanges(['read']) &&
+                       request.resource.data.read is bool;
+
+      allow delete: if isOwner(resource.data.recipientId);
+    }
+
+    // -------------------------------------------------------------
+    // announcements/{announcementId}
+    // -------------------------------------------------------------
+
+    match /announcements/{announcementId} {
+      allow read: if isAuthenticated();
+
+      allow create, update: if isAdmin() &&
+                               request.resource.data.keys().hasAll(['title', 'body', 'tone', 'authorName', 'createdAt']) &&
+                               request.resource.data.keys().hasOnly(['title', 'body', 'tone', 'authorName', 'createdAt']) &&
+                               isShortString(request.resource.data.title, 1, 120) &&
+                               isShortString(request.resource.data.body, 0, 600) &&
+                               request.resource.data.tone in ['info', 'success', 'warning'] &&
+                               isShortString(request.resource.data.authorName, 1, 100) &&
+                               request.resource.data.createdAt is timestamp;
+
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // admins/{uid}  — the allow-list is maintained from the Firebase Console.
+    // -------------------------------------------------------------
+
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list, write: if false;
+    }
+
+    // -------------------------------------------------------------
+    // Default deny
+    // -------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
