@@ -1,5 +1,7 @@
 # Skill Swap
 
+[![Skill Swap CI](https://github.com/maximus16042002-cmyk/Skill-Swap/actions/workflows/ci.yml/badge.svg)](https://github.com/maximus16042002-cmyk/Skill-Swap/actions)
+
 > **Peer-to-Peer Skill Exchange Web Application**  
 > *Academic Mini-Project for Agile Software Engineering (Mount Carmel College)*
 
@@ -24,21 +26,25 @@ Provide an intuitive, student-focused, zero-cost web application where:
 
 ---
 
-## ✨ What's in Skill Swap v1.0 (Sprint 12 release)
+## ✨ What's in Skill Swap v1.1 (Advanced Feature Release)
 
 | Area | Highlights |
 |---|---|
 | **Smart discovery** | Two-way match % (Sprint 5 algorithm) plus an *affinity* ranking that adds shared availability, shared interests, course and reputation; "why you match" reasons; category chips, course/year/day filters, two-way-only view, 6 sort modes, grid/list layouts, bookmarks, URL-shareable filters |
 | **Swap requests** | Pick exactly which skills you offer and want, message templates, accept/decline, **sender can withdraw**, live status everywhere |
-| **Real-time chat** | Accepting a swap atomically opens a private thread; live messages, date separators, grouped bubbles, read receipts ("Seen"), unread badges, quick replies, emoji |
+| **Real-time chat** | Private thread opened on accept; live messages, date separators, grouped bubbles, read receipts ("Seen"), unread badges, quick replies, emoji, **Shared Scratchpad & Code Snippets** |
+| **Virtual Study Room** | Embedded **WebRTC Video & Audio Calling** with screen sharing for online sessions — study together without leaving the app |
 | **Study sessions** | Propose time + campus venue or online link, confirm/decline/cancel, **both partners confirm completion** after it starts, month calendar view, **Google Calendar link and .ics export** |
+| **Campus Study Circles** | Discover or host **peer group workshops** (e.g. Python Sprints, Figma Jam) with live RSVP tracking |
+| **AI Study Planner** | Personalized 4-week learning roadmaps generated dynamically with one-click matching to available campus mentors |
+| **Official Certificate** | Printable & downloadable **Mount Carmel College Peer Mentorship Certificate** with verified sessions and merit scores |
 | **Reviews & reputation** | 1–5★ ratings with tags after completed sessions (one per participant), rating distribution on profiles, ratings feed matching and the leaderboard |
 | **Gamification** | XP derived from verifiable data, 8 levels (Freshman → Campus Legend), 14 achievements (public & private), live leaderboard with podium, confetti on milestones |
 | **Notifications** | Real-time notification centre, bell dropdown, live toasts, optional desktop alerts |
-| **App experience** | Persistent sidebar shell, **Ctrl/⌘ + K command palette** (pages, students by skill, actions), mobile bottom tab bar, light/dark themes, skeleton loaders, page transitions, offline banner |
+| **App experience** | Persistent sidebar shell, **Ctrl/⌘ + K command palette**, mobile bottom tab bar, light/dark themes, skeleton loaders, page transitions, offline banner |
 | **PWA & offline** | Installable app (manifest + icons + service worker), Firestore IndexedDB offline cache shared across tabs |
 | **Admin console** | Live analytics for allow-listed admins (activity, outcomes, courses, skill supply/demand), student directory, request audit, review moderation, campus announcements |
-| **Quality** | 56 security-rules tests, 23 logic unit tests, 37 Sprint 6 regression assertions, local emulator with realistic seed data |
+| **DevOps & Quality** | **GitHub Actions CI/CD pipeline**, 56 security-rules tests, 23 logic unit tests, 37 Sprint 6 regression assertions, local emulator with realistic seed data |
 
 
 ---

@@ -12,6 +12,8 @@ import Avatar from '../components/ui/Avatar';
 import { ProgressRing, Section, StatTile, EmptyState, SkillChip, Pill, ProgressBar, CardSkeleton } from '../components/ui/primitives';
 import ScheduleSessionModal from '../components/features/ScheduleSessionModal';
 import ReviewModal from '../components/features/ReviewModal';
+import AiStudyPlannerModal from '../components/features/AiStudyPlannerModal';
+import StudyCirclesModal from '../components/features/StudyCirclesModal';
 import NotificationItem from '../components/shell/NotificationItem';
 import { MatchBadge } from '../components/features/StudentCard';
 import { getIcon } from '../components/ui/iconRegistry';
@@ -30,7 +32,7 @@ const ANNOUNCEMENT_TONES = {
   warning: 'from-amber-500/90 to-orange-600/90',
 };
 
-const Hero = ({ onSchedule }) => {
+const Hero = ({ onSchedule, onOpenPlanner, onOpenCircles }) => {
   const { me, levelInfo, xp, pendingIncoming, sessionGroups, unreadConversations } = useAppData();
   const name = firstName(me?.fullName);
   const todo = pendingIncoming.length + sessionGroups.needsResponse.length + unreadConversations.length;
@@ -54,8 +56,14 @@ const Hero = ({ onSchedule }) => {
             <Link to="/discover" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-black text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-50">
               <Compass size={16} /> Find matches
             </Link>
+            <button type="button" onClick={onOpenPlanner} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-4 py-2.5 text-sm font-black text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:from-amber-300">
+              <Sparkles size={16} /> AI Study Planner
+            </button>
+            <button type="button" onClick={onOpenCircles} className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold backdrop-blur transition hover:bg-white/20">
+              Study Circles
+            </button>
             <button type="button" onClick={onSchedule} className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold backdrop-blur transition hover:bg-white/20">
-              <CalendarPlus size={16} /> Schedule session
+              <CalendarPlus size={16} /> Schedule
             </button>
           </div>
         </div>
@@ -400,12 +408,18 @@ const DashboardPage = () => {
   const navigate = useNavigate();
   const { announcements, acceptedSwaps, sessionGroups, myRating, me, notifications, badgeCounts } = useAppData();
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [plannerOpen, setPlannerOpen] = useState(false);
+  const [circlesOpen, setCirclesOpen] = useState(false);
   const [reviewSession, setReviewSession] = useState(null);
   const completion = calculateProfileCompletion(me);
 
   return (
     <div className="space-y-6">
-      <Hero onSchedule={() => setScheduleOpen(true)} />
+      <Hero
+        onSchedule={() => setScheduleOpen(true)}
+        onOpenPlanner={() => setPlannerOpen(true)}
+        onOpenCircles={() => setCirclesOpen(true)}
+      />
 
       {announcements.slice(0, 1).map((a) => (
         <div key={a.id} className={`flex items-start gap-3 rounded-2xl bg-gradient-to-r p-4 text-white shadow-card ${ANNOUNCEMENT_TONES[a.tone] || ANNOUNCEMENT_TONES.info}`}>
@@ -458,6 +472,8 @@ const DashboardPage = () => {
 
       <ScheduleSessionModal open={scheduleOpen} onClose={() => setScheduleOpen(false)} />
       <ReviewModal open={Boolean(reviewSession)} session={reviewSession} onClose={() => setReviewSession(null)} />
+      <AiStudyPlannerModal isOpen={plannerOpen} onClose={() => setPlannerOpen(false)} />
+      <StudyCirclesModal isOpen={circlesOpen} onClose={() => setCirclesOpen(false)} />
     </div>
   );
 };

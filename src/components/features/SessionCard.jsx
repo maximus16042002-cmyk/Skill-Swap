@@ -12,6 +12,7 @@ import { canSkipTime, skipSessionToStart } from '../../services/demoService';
 import { SESSION_STATUS_META, otherParticipantId, otherParticipantName, hasSessionStarted, hasUserCompletedSession, hasPartnerCompletedSession, buildIcs, googleCalendarUrl } from '../../utils/sessions';
 import { toDate, formatTime, formatDuration, timeUntil, firstName } from '../../utils/format';
 import { celebrate } from '../../utils/celebrate';
+import VirtualStudyRoomModal from './VirtualStudyRoomModal';
 
 const downloadIcs = (session, uid) => {
   const blob = new Blob([buildIcs(session, uid)], { type: 'text/calendar;charset=utf-8' });
@@ -44,6 +45,7 @@ const SessionCard = ({ session, onReview, compact = false, index = 0 }) => {
   const { uid, me, reviewedSessionIds, students } = useAppData();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [roomOpen, setRoomOpen] = useState(false);
 
   const start = toDate(session.scheduledAt);
   const partnerId = otherParticipantId(session, uid);
@@ -198,6 +200,11 @@ const SessionCard = ({ session, onReview, compact = false, index = 0 }) => {
           )}
           {session.status === 'confirmed' && (
             <>
+              {session.mode === 'online' && (
+                <ActionButton variant="primary" icon={Video} onClick={() => setRoomOpen(true)}>
+                  Virtual Study Room
+                </ActionButton>
+              )}
               <Menu
                 align="left"
                 trigger={({ toggle }) => <ActionButton icon={CalendarPlus} onClick={toggle}>Add to calendar</ActionButton>}
@@ -223,6 +230,12 @@ const SessionCard = ({ session, onReview, compact = false, index = 0 }) => {
           )}
         </div>
       </div>
+      <VirtualStudyRoomModal
+        isOpen={roomOpen}
+        onClose={() => setRoomOpen(false)}
+        session={session}
+        currentUserId={uid}
+      />
     </motion.article>
   );
 };

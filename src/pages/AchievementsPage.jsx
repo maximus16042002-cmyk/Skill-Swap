@@ -1,14 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Award, Zap, Lock, CheckCircle2, Globe2, EyeOff, ChevronRight } from 'lucide-react';
+import { Award, Zap, Lock, CheckCircle2, Globe2, EyeOff, ChevronRight, FileCheck } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
 import { PageHeader, ProgressRing, ProgressBar, Section, Pill } from '../components/ui/primitives';
 import { getIcon } from '../components/ui/iconRegistry';
 import { LEVELS, XP_RULES, TIER_STYLES } from '../utils/gamification';
+import MentorshipCertificateModal from '../components/features/MentorshipCertificateModal';
 
 const AchievementsPage = () => {
-  const { xp, levelInfo, achievements, me } = useAppData();
+  const { xp, levelInfo, achievements, me, sessions } = useAppData();
+  const [certOpen, setCertOpen] = useState(false);
+  const completedCount = (sessions || []).filter((s) => s.status === 'completed').length;
   const unlocked = achievements.filter((a) => a.unlocked);
   const sorted = [...achievements].sort((a, b) => Number(b.unlocked) - Number(a.unlocked) || b.progress - a.progress);
   const maxBreakdown = Math.max(1, ...xp.breakdown.map((b) => b.xp));
@@ -43,6 +46,13 @@ const AchievementsPage = () => {
               )}
               <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
                 <Pill tone="gold">{unlocked.length}/{achievements.length} badges</Pill>
+                <button
+                  type="button"
+                  onClick={() => setCertOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 px-3 py-1 text-[11px] font-black text-slate-950 shadow hover:from-amber-300 hover:to-amber-400 transition"
+                >
+                  <Award size={13} /> View Official Certificate
+                </button>
                 <Link to="/leaderboard" className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold hover:bg-white/20">See leaderboard <ChevronRight size={12} /></Link>
               </div>
             </div>
@@ -136,6 +146,15 @@ const AchievementsPage = () => {
           );
         })}
       </div>
+
+      <MentorshipCertificateModal
+        isOpen={certOpen}
+        onClose={() => setCertOpen(false)}
+        studentProfile={me}
+        levelInfo={levelInfo}
+        xp={xp}
+        completedSessionsCount={completedCount}
+      />
     </div>
   );
 };

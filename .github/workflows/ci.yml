@@ -1,0 +1,34 @@
+name: Skill Swap CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    name: Unit Tests & Build Verification
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run pure-logic unit tests
+        run: node --test tests/logic.test.mjs
+
+      - name: Run Sprint 6 regression checks
+        run: node test-sprint6-requests.mjs
+
+      - name: Verify production Vite build
+        run: npm run build

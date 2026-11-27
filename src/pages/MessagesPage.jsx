@@ -1,12 +1,13 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MessageCircle, Search, ArrowLeft, Send, CalendarPlus, CheckCheck, Check, Clock, Compass, UserRound, Smile } from 'lucide-react';
+import { MessageCircle, Search, ArrowLeft, Send, CalendarPlus, CheckCheck, Check, Clock, Compass, UserRound, Smile, FileText } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
 import { useToast } from '../context/ToastContext';
 import Avatar from '../components/ui/Avatar';
 import { EmptyState, Spinner, Skeleton } from '../components/ui/primitives';
 import ScheduleSessionModal from '../components/features/ScheduleSessionModal';
+import SharedScratchpadDrawer from '../components/features/SharedScratchpadDrawer';
 import {
   subscribeToMessages,
   sendMessage,
@@ -77,6 +78,7 @@ const Thread = ({ conversation, uid, me, students, onBack }) => {
   const [sending, setSending] = useState(false);
   const [showEmoji, setShowEmoji] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [scratchpadOpen, setScratchpadOpen] = useState(false);
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -131,7 +133,7 @@ const Thread = ({ conversation, uid, me, students, onBack }) => {
   const lastMine = [...(messages || [])].reverse().find((m) => m.senderId === uid);
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col">
       {/* Header */}
       <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-white/[0.06]">
         <button type="button" onClick={onBack} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 md:hidden" aria-label="Back to conversations"><ArrowLeft size={18} /></button>
@@ -142,6 +144,9 @@ const Thread = ({ conversation, uid, me, students, onBack }) => {
             <p className="truncate text-xs text-slate-500">{other ? `${shortCourse(other.course)} · ${other.headline || 'Swap partner'}` : 'Swap partner'}</p>
           </div>
         </Link>
+        <button type="button" onClick={() => setScratchpadOpen((s) => !s)} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10">
+          <FileText size={14} className="text-brand-500" /> <span className="hidden sm:inline">Scratchpad</span>
+        </button>
         <button type="button" onClick={() => setScheduleOpen(true)} className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-xs font-bold text-white shadow-glow-brand hover:bg-brand-500">
           <CalendarPlus size={14} /> <span className="hidden sm:inline">Schedule</span>
         </button>
@@ -265,6 +270,13 @@ const Thread = ({ conversation, uid, me, students, onBack }) => {
       </div>
 
       <ScheduleSessionModal open={scheduleOpen} onClose={() => setScheduleOpen(false)} initialRequestId={conversation.swapRequestId} />
+      <SharedScratchpadDrawer
+        isOpen={scratchpadOpen}
+        onClose={() => setScratchpadOpen(false)}
+        conversationId={conversation.id}
+        partnerName={firstName(otherName)}
+        onShareToChat={(snip) => send(snip)}
+      />
     </div>
   );
 };
