@@ -70,11 +70,13 @@ const Navbar = ({ isAuthenticatedLayout = false }) => {
     }
   };
 
-  const navLinks = [
+  const navLinks = (isAuthenticatedLayout || isAuthenticated) ? [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Discover', path: '/discover', icon: Compass },
     { name: 'Requests', path: '/requests', icon: ArrowLeftRight, badge: inboundCount },
     { name: 'Profile', path: '/profile', icon: User },
+  ] : [
+    { name: 'Discover Skills', path: '/discover', icon: Compass },
   ];
 
   const isCurrentActive = (path) => location.pathname === path;
