@@ -71,6 +71,7 @@ function startPreviewServer() {
 
 async function getOobCodes(email) {
   for (let i = 0; i < 10; i++) {
+    // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
     const resp = await fetch(`${AUTH_EMU_URL}/emulator/v1/projects/${PROJECT_ID}/oobCodes`);
     const data = await resp.json();
     const matches = (data.oobCodes || []).filter((c) => c.email.toLowerCase() === email.toLowerCase() && c.requestType === 'VERIFY_EMAIL');
@@ -81,12 +82,14 @@ async function getOobCodes(email) {
 }
 
 async function createVerifiedAuthUserWithoutProfile(student) {
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
   const resp = await fetch(`${AUTH_EMU_URL}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-api-key`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: student.email, password: student.password, displayName: student.fullName, returnSecureToken: true }),
   });
   const created = await resp.json();
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
   await fetch(`${AUTH_EMU_URL}/identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=demo-api-key`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -94,6 +97,7 @@ async function createVerifiedAuthUserWithoutProfile(student) {
   });
   const codes = await getOobCodes(student.email);
   const oobCode = codes[codes.length - 1]?.oobCode;
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
   await fetch(`${AUTH_EMU_URL}/identitytoolkit.googleapis.com/v1/accounts:update?key=demo-api-key`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -426,6 +430,7 @@ async function run() {
     // Seed an authorised synthetic admin account & allow-list entry in trusted emulator setup
     const adminEnv = await initializeTestEnvironment({ projectId: PROJECT_ID, firestore: { host: '127.0.0.1', port: 8080 } });
     let adminUid;
+    // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
     const signUpResp = await fetch(`${AUTH_EMU_URL}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-api-key`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -435,6 +440,7 @@ async function run() {
     if (signUpData.localId) {
       adminUid = signUpData.localId;
     } else {
+      // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
       const signInResp = await fetch(`${AUTH_EMU_URL}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-api-key`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

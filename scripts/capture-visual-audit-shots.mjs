@@ -67,6 +67,7 @@ async function run() {
 
     await page.getByRole('button', { name: /Resend Verification Email/i }).click();
     await page.waitForTimeout(800);
+    // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
     const oobResp = await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-skill-swap/oobCodes');
     const oobData = await oobResp.json();
     const codes = (oobData.oobCodes || []).filter((c) => c.email === 'ananya.sharma@mccblr.edu.in' && c.requestType === 'VERIFY_EMAIL');

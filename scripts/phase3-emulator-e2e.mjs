@@ -87,6 +87,7 @@ function startDevServer() {
 }
 
 async function getLatestOobCode(email) {
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
   const resp = await fetch(`${AUTH_EMU_URL}/emulator/v1/projects/${PROJECT_ID}/oobCodes`);
   const data = await resp.json();
   const codes = (data.oobCodes || []).filter((c) => c.email.toLowerCase() === email.toLowerCase() && c.requestType === 'VERIFY_EMAIL');
@@ -94,6 +95,7 @@ async function getLatestOobCode(email) {
 }
 
 async function createVerifiedAuthUserWithoutProfile(student) {
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
   const resp = await fetch(`${AUTH_EMU_URL}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-api-key`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -106,6 +108,7 @@ async function createVerifiedAuthUserWithoutProfile(student) {
   });
   const created = await resp.json();
   // Trigger verification code and apply it via Auth Emulator REST API so emailVerified === true without creating Firestore users/{uid}
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
   await fetch(`${AUTH_EMU_URL}/identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=demo-api-key`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -115,6 +118,7 @@ async function createVerifiedAuthUserWithoutProfile(student) {
     }),
   });
   const oobCode = await getLatestOobCode(student.email);
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
   await fetch(`${AUTH_EMU_URL}/identitytoolkit.googleapis.com/v1/accounts:update?key=demo-api-key`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -169,6 +169,7 @@ const main = async () => {
   const env = await initializeTestEnvironment({ projectId: PROJECT_ID, firestore: FIRESTORE });
   if (reset) {
     await env.clearFirestore();
+    // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
     await fetch(`${AUTH_HOST}/emulator/v1/projects/${PROJECT_ID}/accounts`, { method: 'DELETE' });
     console.log('   cleared existing emulator data');
   }
