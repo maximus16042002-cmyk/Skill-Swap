@@ -4,7 +4,7 @@
  * opening their own listeners, so counts in the sidebar, dashboard and pages
  * always agree and update live.
  */
-import React, { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
@@ -48,20 +48,20 @@ export const AppDataProvider = ({ children }) => {
     return () => clearInterval(id);
   }, []);
 
-  const markReady = (key) => setReady((r) => (r[key] ? r : { ...r, [key]: true }));
-  // 'synced' = data confirmed by the server (not just the offline cache).
   const [synced, setSynced] = useState({});
-  const markSynced = (key, meta) => {
-    if (meta && meta.fromCache) return;
-    setSynced((s) => (s[key] ? s : { ...s, [key]: true }));
-  };
-  const fail = (key) => (err) => {
-    console.warn(`Live ${key} unavailable:`, err?.message);
-    setErrors((e) => ({ ...e, [key]: err?.message || 'Unavailable' }));
-    markReady(key);
-  };
 
   useEffect(() => {
+    const markReady = (key) => setReady((r) => (r[key] ? r : { ...r, [key]: true }));
+    const markSynced = (key, meta) => {
+      if (meta && meta.fromCache) return;
+      setSynced((s) => (s[key] ? s : { ...s, [key]: true }));
+    };
+    const fail = (key) => (err) => {
+      console.warn(`Live ${key} unavailable:`, err?.message);
+      setErrors((e) => ({ ...e, [key]: err?.message || 'Unavailable' }));
+      markReady(key);
+    };
+
     if (!uid) {
       setRequests(EMPTY);
       setConversations(EMPTY);

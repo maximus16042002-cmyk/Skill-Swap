@@ -1,6 +1,5 @@
 import React from 'react';
 import { GraduationCap, ShieldCheck, MapPin, Sparkles, Building2 } from 'lucide-react';
-import Card from '../common/Card';
 import { COLLEGE_NAME } from '../../utils/constants';
 
 const CollegeSpotlight = () => {
@@ -35,7 +34,7 @@ const CollegeSpotlight = () => {
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-800/60 border border-white/5">
                   <ShieldCheck size={20} className="text-brand-400 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-xs font-bold text-slate-100">Verified Campus Access</h4>
+                    <h3 className="text-xs font-bold text-slate-100">Verified Campus Access</h3>
                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
                        Restricted to MCC student accounts, ensuring authentic peer exchanges.
                     </p>
@@ -45,7 +44,7 @@ const CollegeSpotlight = () => {
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-800/60 border border-white/5">
                   <MapPin size={20} className="text-brand-400 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-xs font-bold text-slate-100">In-Person Campus Hubs</h4>
+                    <h3 className="text-xs font-bold text-slate-100">In-Person Campus Hubs</h3>
                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
                       Coordinate study sessions at the college library, quadrangle, or cafeteria.
                     </p>
@@ -55,7 +54,7 @@ const CollegeSpotlight = () => {
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-800/60 border border-white/5">
                   <Building2 size={20} className="text-brand-400 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-xs font-bold text-slate-100">Cross-Department Synergy</h4>
+                    <h3 className="text-xs font-bold text-slate-100">Cross-Department Synergy</h3>
                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
                       Bridge Computer Science, Commerce, Media, and Life Sciences for unique skill blends.
                     </p>
@@ -65,7 +64,7 @@ const CollegeSpotlight = () => {
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-800/60 border border-white/5">
                   <Sparkles size={20} className="text-gold-400 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-xs font-bold text-slate-100">Zero Monetary Cost</h4>
+                    <h3 className="text-xs font-bold text-slate-100">Zero Monetary Cost</h3>
                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
                       Pure barter economy: exchange one hour of your skill for one hour of theirs.
                     </p>

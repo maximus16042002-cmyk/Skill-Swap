@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Award, Printer, X, CheckCircle, ShieldCheck, Sparkles } from 'lucide-react';
+import { Award, Printer, X, ShieldCheck } from 'lucide-react';
 import { COLLEGE_NAME, APP_NAME } from '../../utils/constants';
 
 const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo, xp, completedSessionsCount = 0 }) => {
@@ -21,7 +21,13 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Official Peer Mentorship Certificate"
+      tabIndex={0}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto"
+    >
       <div className="relative w-full max-w-4xl rounded-2xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 my-8">
         {/* Modal Actions Header - Hidden when printing */}
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800 print:hidden">
@@ -42,6 +48,7 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
             <button
               onClick={onClose}
               type="button"
+              aria-label="Close certificate dialog"
               className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <X size={20} />

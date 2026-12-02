@@ -89,12 +89,6 @@
   }
 
   /* Typography */
-  .text-gradient-brand {
-    @apply bg-gradient-to-r from-brand-400 via-violet-400 to-carmel-400 bg-clip-text text-transparent;
-  }
-  .text-gradient-gold {
-    @apply bg-gradient-to-r from-amber-300 via-gold-400 to-orange-400 bg-clip-text text-transparent;
-  }
   .eyebrow {
     @apply text-[11px] font-bold uppercase tracking-[0.14em] text-brand-600 dark:text-brand-400;
   }

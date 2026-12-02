@@ -117,7 +117,7 @@ export const BarList = ({ data, color = 'var(--viz-series-1)', caption, empty = 
  */
 export const ColumnChart = ({ data, caption, height = 140, valueLabel = 'requests' }) => {
   const max = Math.max(1, ...data.map((d) => d.value));
-  const ticks = [0, Math.ceil(max / 2), max];
+  const ticks = [...new Set([0, Math.ceil(max / 2), max])];
   const [tip, setTip] = useState(null);
   return (
     <div className="viz-root relative">

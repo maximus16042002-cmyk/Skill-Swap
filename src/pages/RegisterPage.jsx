@@ -5,20 +5,15 @@ import {
   Mail, 
   Lock, 
   GraduationCap, 
-  BookOpen, 
-  Calendar, 
   CheckCircle2, 
   AlertCircle, 
   Repeat, 
-  ArrowRight,
-  Info
+  ArrowRight
 } from 'lucide-react';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
-import Card from '../components/common/Card';
 import PublicLayout from '../layouts/PublicLayout';
 import { 
-  APP_NAME, 
   COLLEGE_NAME, 
   MCC_COURSES, 
   ALLOWED_EMAIL_DOMAIN, 
@@ -147,18 +142,21 @@ const RegisterPage = () => {
     setIsLoading(true);
 
     try {
-      // Real Firebase createUserWithEmailAndPassword registration
-      await register(formData.email, formData.password, {
+      // Create Firebase Auth account and send verification email (profile created after verification)
+      const result = await register(formData.email, formData.password, {
         fullName: formData.fullName,
         course: formData.course,
         year: formData.yearSemester,
       });
 
-      setRegisteredSuccess(true);
-      // Seamlessly redirect to the student dashboard
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 1000);
+      if (result?.requiresVerification) {
+        navigate('/verify-email', { replace: true });
+      } else {
+        setRegisteredSuccess(true);
+        setTimeout(() => {
+          navigate('/dashboard');
+        }, 1000);
+      }
     } catch (err) {
       console.error('Registration error:', err);
       setFirebaseError(mapFirebaseAuthError(err));
@@ -178,7 +176,7 @@ const RegisterPage = () => {
           
           {/* Header */}
           <div className="text-center">
-            <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group">
+            <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group" aria-label="Skill Swap Home">
               <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white flex items-center justify-center shadow-lg shadow-brand-900/40 ring-1 ring-gold-500/30 group-hover:scale-105 group-hover:shadow-brand-900/50 transition-all duration-300">
                 <Repeat size={24} className="group-hover:rotate-180 transition-transform duration-500 text-gold-300" />
               </div>
@@ -329,6 +327,7 @@ const RegisterPage = () => {
                     value={formData.password}
                     onChange={handleChange}
                     error={errors.password}
+                    autoComplete="new-password"
                   />
 
                   <Input
@@ -343,6 +342,7 @@ const RegisterPage = () => {
                     value={formData.confirmPassword}
                     onChange={handleChange}
                     error={errors.confirmPassword}
+                    autoComplete="new-password"
                   />
                 </div>
 

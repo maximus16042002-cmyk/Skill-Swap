@@ -10,7 +10,10 @@
     "preview": "vite preview",
     "emulators": "npx -y firebase-tools@15.31.0 emulators:start --only auth,firestore --project demo-skill-swap",
     "seed": "node scripts/seed-emulator.mjs",
-    "test": "node --test tests/logic.test.mjs && node test-sprint6-requests.mjs",
+    "lint": "eslint .",
+    "check:bundle": "node scripts/check-bundle-size.mjs",
+    "test": "node --test tests/logic.test.mjs tests/security-and-auth.test.mjs && node test-sprint6-requests.mjs",
+    "test:e2e": "playwright test",
     "test:rules": "npx -y firebase-tools@15.31.0 emulators:exec --only firestore --project demo-skill-swap-rules \"node --test tests/rules.test.mjs\"",
     "test:all": "npm test && npm run test:rules"
   },
@@ -21,15 +24,27 @@
     "lucide-react": "^1.16.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.3.0"
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^9.39.5",
     "@firebase/rules-unit-testing": "^4.0.1",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/plus-jakarta-sans": "^5.3.0",
+    "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "docx": "^9.9.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
     "vite": "^6.2.0"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.13.6"
   }
 }

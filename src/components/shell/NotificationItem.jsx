@@ -29,7 +29,9 @@ const NotificationItem = ({ notification, onClick, compact = false, actions }) =
         {notification.body && <p className="mt-0.5 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{notification.body}</p>}
         <p className="mt-1 text-[11px] font-semibold text-slate-400">{timeAgo(notification.createdAt)}</p>
       </div>
-      {!notification.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" aria-label="Unread" />}
+      {!notification.read && (
+        <span role="status" aria-label="Unread notification" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" />
+      )}
       {actions && <div className="relative z-10 flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">{actions}</div>}
     </div>
   );

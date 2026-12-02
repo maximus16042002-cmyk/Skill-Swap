@@ -54,7 +54,7 @@ const RequestCard = ({ request, uid, onAccept, onDecline, onWithdraw, onSchedule
 
       <div className="flex flex-col gap-4 md:flex-row md:items-start">
         <div className="flex min-w-0 flex-1 items-start gap-3.5">
-          <Link to={`/student/${otherId}`}><Avatar name={otherName} uid={otherId} avatarId={other?.avatar} size="lg" /></Link>
+          <Link to={`/student/${otherId}`} aria-label={`View ${otherName}'s profile`}><Avatar name={otherName} uid={otherId} avatarId={other?.avatar} size="lg" /></Link>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <Link to={`/student/${otherId}`} className="text-base font-black text-slate-900 hover:text-brand-600 dark:text-white dark:hover:text-brand-300">{otherName}</Link>
@@ -87,7 +87,7 @@ const RequestCard = ({ request, uid, onAccept, onDecline, onWithdraw, onSchedule
         <div className="flex shrink-0 flex-wrap gap-2 md:w-44 md:flex-col">
           {request.status === 'pending' && incoming && (
             <>
-              <button type="button" disabled={busy} onClick={() => onAccept(request)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-500 disabled:opacity-50">
+              <button type="button" disabled={busy} onClick={() => onAccept(request)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-600 disabled:opacity-50">
                 <Check size={16} /> Accept Swap
               </button>
               <button type="button" disabled={busy} onClick={() => onDecline(request)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5">

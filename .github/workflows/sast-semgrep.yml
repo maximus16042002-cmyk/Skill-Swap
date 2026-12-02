@@ -1,0 +1,62 @@
+name: Semgrep SAST Security Scan
+
+# Free open-source SAST workflow compatible with BOTH public and private GitHub repositories
+# (CodeQL code scanning alerts require a Public repo or GitHub Advanced Security).
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: semgrep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  semgrep:
+    name: Semgrep SAST Scan (JavaScript / React / Security)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    container:
+      image: semgrep/semgrep
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep SAST rules (JS, React, Security Audit, XSS, Secrets)
+        run: |
+          semgrep scan \
+            --config p/javascript \
+            --config p/react \
+            --config p/security-audit \
+            --exclude .sprint6-backup \
+            --exclude node_modules \
+            --exclude dist \
+            --json --output semgrep-report.json \
+            src/ scripts/ tests/ || true
+          semgrep scan \
+            --config p/javascript \
+            --config p/react \
+            --config p/security-audit \
+            --exclude .sprint6-backup \
+            --exclude node_modules \
+            --exclude dist \
+            --error \
+            src/ scripts/
+
+      - name: Upload Semgrep report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-sast-report
+          path: semgrep-report.json
+          retention-days: 14

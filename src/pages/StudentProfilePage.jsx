@@ -30,12 +30,10 @@ import { computeXp, getLevelInfo, evaluateAchievements, buildAchievementContext,
 import { getAvatarPreset, avatarGradient } from '../utils/avatars';
 import { getSkillLevel } from '../utils/skillCatalog';
 import { WEEK_DAYS, isDemoProfile } from '../utils/profile';
-import { shortCourse, timeAgo, toDate, firstName, toMillis } from '../utils/format';
+import { shortCourse, timeAgo, toDate, firstName, toMillis, safeUrl } from '../utils/format';
 import { celebrate } from '../utils/celebrate';
 
 const LINK_ICONS = { github: Github, linkedin: Linkedin, portfolio: Globe, instagram: Instagram };
-
-const safeUrl = (url) => (/^https?:\/\//i.test(url || '') ? url : null);
 
 const RelationshipActions = ({ student, relation, onPropose, onSchedule, busy, onRespond, onWithdraw }) => {
   const navigate = useNavigate();
@@ -78,9 +76,9 @@ const RelationshipActions = ({ student, relation, onPropose, onSchedule, busy, o
   }
   // accepted
   return (
-    <div className="flex flex-col items-start gap-2 sm:items-end">
+    <div className="flex flex-col items-start gap-2.5 sm:items-end">
       <Pill tone="emerald" dot><CheckCircle2 size={12} /> Swap Accepted!</Pill>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap items-center gap-2.5">
         <Button onClick={() => navigate(`/messages/${relation.id}`)}><MessageCircle size={16} /> Message</Button>
         <Button variant="outline" onClick={onSchedule}><CalendarPlus size={16} /> Schedule</Button>
       </div>
@@ -161,6 +159,7 @@ const StudentProfilePage = () => {
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [now] = useState(() => Date.now());
 
   const isSelf = targetUid === uid;
   const fromDirectory = students.find((s) => s.uid === targetUid);
@@ -222,7 +221,7 @@ const StudentProfilePage = () => {
   const theyTeach = new Set(match.matchedTheyTeach.map((s) => s.toLowerCase()));
   const iTeach = new Set(match.matchedICanTeach.map((s) => s.toLowerCase()));
   const days = student.availability?.days || [];
-  const activeToday = Date.now() - toMillis(student.lastActiveAt) < 24 * 3600000;
+  const activeToday = now - toMillis(student.lastActiveAt) < 24 * 3600000;
 
   const handleSendRequest = async ({ offeredSkills, requestedSkills, message }) => {
     setSubmitting(true);

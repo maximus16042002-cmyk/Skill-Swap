@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Compass, CheckCircle2, ArrowRight, BookOpen, Lightbulb, UserCheck, X } from 'lucide-react';
+import { Sparkles, ArrowRight, BookOpen, UserCheck, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAppData } from '../../context/AppDataContext';
 import { normalizeSkill } from '../../utils/matching';
@@ -37,7 +37,7 @@ const DEFAULT_PLANS = {
   },
 };
 
-const AiStudyPlannerModal = ({ isOpen, onClose, onSelectPeer }) => {
+const AiStudyPlannerModal = ({ isOpen, onClose }) => {
   const { peers } = useAppData();
   const [skillInput, setSkillInput] = useState('');
   const [activePlan, setActivePlan] = useState(null);
@@ -89,7 +89,12 @@ const AiStudyPlannerModal = ({ isOpen, onClose, onSelectPeer }) => {
     : [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="AI Study Planner & Roadmap"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto"
+    >
       <div className="relative w-full max-w-3xl rounded-2xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 my-8">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
@@ -109,6 +114,7 @@ const AiStudyPlannerModal = ({ isOpen, onClose, onSelectPeer }) => {
           <button
             onClick={onClose}
             type="button"
+            aria-label="Close AI Study Planner"
             className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <X size={20} />

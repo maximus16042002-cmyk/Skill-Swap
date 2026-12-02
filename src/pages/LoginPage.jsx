@@ -25,7 +25,7 @@ import {
 } from '../utils/constants';
 import { useAuth } from '../context/AuthContext';
 import { mapFirebaseAuthError } from '../services/authService';
-import { usingEmulators } from '../services/firebase';
+import { usingEmulators, isDemoAuthEnabled } from '../services/firebase';
 import DemoModePanel from '../components/auth/DemoModePanel';
 import { DEMO_PASSWORD, DEMO_ADMIN } from '../utils/demoAccounts';
 
@@ -82,8 +82,12 @@ const LoginPage = () => {
         await loginAsAdmin(cleanEmail, rawPassword);
         navigate('/admin', { replace: true, state: null });
       } else {
-        await login(cleanEmail, rawPassword);
-        navigate(fromLocation, { replace: true, state: null });
+        const cred = await login(cleanEmail, rawPassword);
+        if (cred?.user && !cred.user.emailVerified) {
+          navigate('/verify-email', { replace: true, state: null });
+        } else {
+          navigate(fromLocation, { replace: true, state: null });
+        }
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -164,7 +168,7 @@ const LoginPage = () => {
           
           {/* Brand & College Header */}
           <div className="text-center">
-            <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group">
+            <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group" aria-label="Skill Swap Home">
               <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white flex items-center justify-center shadow-lg shadow-brand-900/40 ring-1 ring-gold-500/30 group-hover:scale-105 group-hover:shadow-brand-900/50 transition-all duration-300">
                 <Repeat size={24} className="group-hover:rotate-180 transition-transform duration-500 text-gold-300" />
               </div>
@@ -221,6 +225,7 @@ const LoginPage = () => {
                 placeholder="Enter your account password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
               />
 
               {/* Remember Me & Forgot Password UI */}
@@ -250,9 +255,9 @@ const LoginPage = () => {
 
               {usingEmulators ? (
                 <DemoModePanel onSignIn={quickLogin} busyEmail={quickEmail} />
-              ) : (
+              ) : isDemoAuthEnabled ? (
                 <>
-              {/* Quick Fill Demo Presets for Presentations */}
+              {/* Quick Fill Demo Presets for Presentations (dev opt-in only) */}
               <div className="p-2 sm:p-2.5 rounded-2xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-white/5 flex items-center justify-between text-xs backdrop-blur-xs">
                 <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 pl-1">
                   Demo Presets:
@@ -286,7 +291,7 @@ const LoginPage = () => {
               </div>
 
                 </>
-              )}
+              ) : null}
 
               {/* Primary Login Button */}
               <Button
@@ -313,7 +318,7 @@ const LoginPage = () => {
             <div className="mt-3 text-center">
               <Link
                 to="/admin/login"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 dark:text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-300 transition-colors"
               >
                 <span>Faculty / College Administrator Portal →</span>
               </Link>
@@ -321,7 +326,7 @@ const LoginPage = () => {
           </div>
 
           {/* Campus exclusivity reminder */}
-          <div className="text-center text-xs text-slate-400 dark:text-slate-500">
+          <div className="text-center text-xs text-slate-500 dark:text-slate-400">
             Platform exclusive to Mount Carmel College students & faculty.
           </div>
 

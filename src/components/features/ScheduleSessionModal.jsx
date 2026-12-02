@@ -9,6 +9,17 @@ import { proposeSession } from '../../services/sessionService';
 import { CAMPUS_VENUES, SESSION_DURATIONS, defaultProposalTime } from '../../utils/sessions';
 import { formatDuration, firstName } from '../../utils/format';
 
+const generateSecureRoomLink = () => {
+  const bytes = new Uint8Array(16);
+  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `https://meet.jit.si/SkillSwap-MCC-${hex}`;
+};
+
 /**
  * Propose a study session to an accepted swap partner.
  */
@@ -63,6 +74,7 @@ const ScheduleSessionModal = ({ open, onClose, initialRequestId = null, onSchedu
     setError('');
     setSaving(true);
     try {
+      const effectiveMeetingLink = mode === 'online' ? (meetingLink.trim() || generateSecureRoomLink()) : '';
       const created = await proposeSession({
         request,
         me: { uid, fullName: me?.fullName },
@@ -71,7 +83,7 @@ const ScheduleSessionModal = ({ open, onClose, initialRequestId = null, onSchedu
         durationMinutes: duration,
         mode,
         venue: venue === '__custom' ? customVenue : venue,
-        meetingLink,
+        meetingLink: effectiveMeetingLink,
         notes,
       });
       toast.success('Session proposed', { description: `${firstName(partnerName)} will be notified to confirm.` });

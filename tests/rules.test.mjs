@@ -41,7 +41,14 @@ const BOB = 'bob';
 const EVE = 'eve';
 const ADMIN = 'admin-uid';
 
-const db = (uid) => (uid ? env.authenticatedContext(uid).firestore() : env.unauthenticatedContext().firestore());
+const db = (uid, claims = {}) => {
+  if (!uid) return env.unauthenticatedContext().firestore();
+  return env.authenticatedContext(uid, {
+    email: claims.email !== undefined ? claims.email : `${uid}@mccblr.edu.in`,
+    email_verified: claims.email_verified !== undefined ? claims.email_verified : true,
+    ...claims,
+  }).firestore();
+};
 
 const profile = (uid, extra = {}) => ({
   uid,
@@ -180,6 +187,29 @@ describe('users', () => {
   test('profiles cannot be deleted', async () => {
     await seed('users/alice', profile(ALICE));
     await assertFails(deleteDoc(doc(db(ALICE), 'users/alice')));
+  });
+
+  test('rejects profile creation if email is not verified', async () => {
+    const unverifiedUid = 'unverified-student';
+    await assertFails(setDoc(
+      doc(db(unverifiedUid, { email_verified: false }), `users/${unverifiedUid}`),
+      profile(unverifiedUid)
+    ));
+  });
+
+  test('rejects profile creation for external email domains (@gmail.com)', async () => {
+    const extUid = 'external-student';
+    await assertFails(setDoc(
+      doc(db(extUid, { email: 'student@gmail.com' }), `users/${extUid}`),
+      profile(extUid, { email: 'student@gmail.com' })
+    ));
+  });
+
+  test('rejects profile creation when document email does not match verified token email', async () => {
+    await assertFails(setDoc(
+      doc(db(ALICE), 'users/alice'),
+      profile(ALICE, { email: 'spoofed@mccblr.edu.in' })
+    ));
   });
 });
 
@@ -335,6 +365,40 @@ describe('sessions', () => {
 
   test('rejects invalid durations', async () => {
     await assertFails(addDoc(collection(db(ALICE), 'sessions'), session('proposed', { durationMinutes: 5 })));
+  });
+
+  test('accepts valid HTTPS and HTTP meeting links', async () => {
+    await assertSucceeds(addDoc(collection(db(ALICE), 'sessions'), session('proposed', {
+      meetingLink: 'https://meet.jit.si/SkillSwap-MCC-session123',
+    })));
+    await assertSucceeds(addDoc(collection(db(ALICE), 'sessions'), session('proposed', {
+      meetingLink: 'http://meet.example.com/room-456',
+    })));
+  });
+
+  test('accepts empty or omitted meeting link', async () => {
+    const sWithout = session('proposed');
+    delete sWithout.meetingLink;
+    await assertSucceeds(addDoc(collection(db(ALICE), 'sessions'), sWithout));
+    await assertSucceeds(addDoc(collection(db(ALICE), 'sessions'), session('proposed', { meetingLink: '' })));
+  });
+
+  test('rejects javascript: URL in meeting link', async () => {
+    await assertFails(addDoc(collection(db(ALICE), 'sessions'), session('proposed', {
+      meetingLink: 'javascript:alert(1)',
+    })));
+  });
+
+  test('rejects data: URL in meeting link', async () => {
+    await assertFails(addDoc(collection(db(ALICE), 'sessions'), session('proposed', {
+      meetingLink: 'data:text/html,<script>alert(1)</script>',
+    })));
+  });
+
+  test('rejects malformed URLs in meeting link', async () => {
+    await assertFails(addDoc(collection(db(ALICE), 'sessions'), session('proposed', {
+      meetingLink: 'not-a-valid-url',
+    })));
   });
 
   test('only the invitee can confirm', async () => {
@@ -511,6 +575,59 @@ describe('announcements & admins', () => {
 
   test('nobody can add themselves to the admin allow-list', async () => {
     await assertFails(setDoc(doc(db(EVE), `admins/${EVE}`), { role: 'admin' }));
+  });
+
+  test('ordinary users cannot modify or overwrite existing administrator records', async () => {
+    await seed(`admins/${ADMIN}`, { role: 'admin' });
+    await assertFails(updateDoc(doc(db(ALICE), `admins/${ADMIN}`), { role: 'demoted' }));
+    await assertFails(setDoc(doc(db(EVE), `admins/${ADMIN}`), { role: 'hacked' }));
+  });
+
+  test('ordinary users cannot delete administrator records', async () => {
+    await seed(`admins/${ADMIN}`, { role: 'admin' });
+    await assertFails(deleteDoc(doc(db(EVE), `admins/${ADMIN}`)));
+    await assertFails(deleteDoc(doc(db(null), `admins/${ADMIN}`)));
+  });
+
+  test('even existing admins cannot create or delete admins through client SDK', async () => {
+    await seed(`admins/${ADMIN}`, { role: 'admin' });
+    await assertFails(setDoc(doc(db(ADMIN), 'admins/new-admin'), { role: 'admin' }));
+    await assertFails(deleteDoc(doc(db(ADMIN), `admins/${ADMIN}`)));
+  });
+
+  test('ordinary users cannot enumerate or query the admins collection', async () => {
+    await seed(`admins/${ADMIN}`, { role: 'admin' });
+    await assertFails(getDocs(collection(db(ALICE), 'admins')));
+    await assertFails(getDocs(collection(db(EVE), 'admins')));
+    await assertFails(getDocs(collection(db(null), 'admins')));
+  });
+
+  test('ordinary users cannot read another user\'s admin status', async () => {
+    await seed(`admins/${ADMIN}`, { role: 'admin' });
+    await assertFails(getDoc(doc(db(EVE), `admins/${ADMIN}`)));
+    await assertFails(getDoc(doc(db(null), `admins/${ADMIN}`)));
+    // But the admin themselves can verify their own record
+    await assertSucceeds(getDoc(doc(db(ADMIN), `admins/${ADMIN}`)));
+  });
+
+  test('self-assigned client custom claims cannot bypass backend rules without console allow-list entry', async () => {
+    // Eve simulates forged token with { admin: true } claim
+    const forgedEveDb = db(EVE, { admin: true });
+    // Attempting to publish an announcement without being in /admins/{uid} must fail
+    await assertFails(addDoc(collection(forgedEveDb, 'announcements'), announcement));
+    // Attempting to delete a review without being in /admins/{uid} must fail
+    await seed('reviews/s1_alice', {
+      sessionId: 's1',
+      reviewerId: ALICE,
+      reviewerName: 'Alice',
+      revieweeId: BOB,
+      revieweeName: 'Bob',
+      rating: 5,
+      comment: 'Great',
+      skill: 'Python',
+      createdAt: Timestamp.now(),
+    });
+    await assertFails(deleteDoc(doc(forgedEveDb, 'reviews/s1_alice')));
   });
 
   test('admins can audit requests but not private chats', async () => {

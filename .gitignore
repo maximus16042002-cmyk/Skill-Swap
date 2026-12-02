@@ -27,9 +27,44 @@ dist-ssr
 .env
 .env.local
 .env.production
+.env.*.local
+!.env.example
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# Testing, QA & Security scan outputs
+tools/
+playwright-report/
+test-results/
+blob-report/
+zap-report*
+report_html.html
+report_json.json
+report_md.md
 
 # Local snapshot of the Sprint 6 code taken before the v1.0 upgrade
 .sprint6-backup/
 
-# Firebase emulator logs
+# Firebase emulator logs & hosting cache
 *-debug.log
+.firebase/
+
+# Local AI / Impeccable tooling & personal docs
+.impeccable/config.local.json
+.agents/
+.codex/
+skills-lock.json
+RESUME_PROJECT_AUDIT.md
+
+# Generated QA outputs, traces, and HTML dumps (keep curated screenshots)
+autonomous-output/
+autonomous-qa-report.html
+EXTERNAL_QA_REPORT.html
+screenshots/
+audit-results/*
+!audit-results/phase3_5/
+audit-results/phase3_5/*
+!audit-results/phase3_5/screenshots/
+!audit-results/phase5/
+audit-results/phase5/*
+!audit-results/phase5/screenshots/

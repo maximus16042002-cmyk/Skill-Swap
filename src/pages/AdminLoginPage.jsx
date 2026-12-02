@@ -22,10 +22,11 @@ import {
   ADMIN_CONFIG 
 } from '../utils/constants';
 import { useAuth } from '../context/AuthContext';
-import { usingEmulators } from '../services/firebase';
+import { isDemoAuthEnabled, usingEmulators } from '../services/firebase';
 
 // Emulator mode signs in as the seeded allow-listed admin (live data).
 const DEMO_ADMIN_PASSWORD = usingEmulators ? 'admin12345' : 'admin123';
+const SHOW_DEMO_ADMIN = isDemoAuthEnabled;
 
 const AdminLoginPage = () => {
   const [email, setEmail] = useState('');
@@ -152,19 +153,22 @@ const AdminLoginPage = () => {
                 placeholder="Enter admin password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
               />
 
-              {/* Quick Preset Buttons for Class Presentation */}
-              <div className="pt-1 flex items-center justify-between text-xs">
-                <button
-                  type="button"
-                  onClick={handleQuickDemoFill}
-                  className="text-brand-600 dark:text-brand-400 hover:underline font-semibold flex items-center gap-1 cursor-pointer"
-                >
-                  <Sparkles size={13} />
-                  Auto-fill demo credentials
-                </button>
-              </div>
+              {/* Quick Preset Buttons for Class Presentation (demo/emulator only) */}
+              {SHOW_DEMO_ADMIN && (
+                <div className="pt-1 flex items-center justify-between text-xs">
+                  <button
+                    type="button"
+                    onClick={handleQuickDemoFill}
+                    className="text-brand-600 dark:text-brand-400 hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Sparkles size={13} />
+                    Auto-fill demo credentials
+                  </button>
+                </div>
+              )}
 
               {/* Primary Admin Sign In */}
               <Button
@@ -179,17 +183,19 @@ const AdminLoginPage = () => {
               </Button>
             </form>
 
-            {/* Instant Demo Evaluation Button */}
-            <div className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800">
-              <button
-                type="button"
-                onClick={handleInstantDemoLogin}
-                className="w-full py-2.5 px-3 rounded-2xl border border-dashed border-brand-300 dark:border-brand-700 bg-brand-50/60 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 text-xs font-bold hover:bg-brand-100/60 dark:hover:bg-brand-900/60 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-              >
-                <ShieldCheck size={16} className="text-brand-600 dark:text-brand-400" />
-                <span>Presentation Mode: Launch Admin Directly</span>
-              </button>
-            </div>
+            {/* Instant Demo Evaluation Button (demo/emulator only) */}
+            {SHOW_DEMO_ADMIN && (
+              <div className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={handleInstantDemoLogin}
+                  className="w-full py-2.5 px-3 rounded-2xl border border-dashed border-brand-300 dark:border-brand-700 bg-brand-50/60 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 text-xs font-bold hover:bg-brand-100/60 dark:hover:bg-brand-900/60 transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                >
+                  <ShieldCheck size={16} className="text-brand-600 dark:text-brand-400" />
+                  <span>Presentation Mode: Launch Admin Directly</span>
+                </button>
+              </div>
+            )}
 
             {/* Link back to Student Portal */}
             <div className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">
@@ -201,7 +207,7 @@ const AdminLoginPage = () => {
           </div>
 
           {/* Security Notice */}
-          <div className="text-center text-xs text-slate-400 dark:text-slate-500">
+          <div className="text-center text-xs text-slate-500 dark:text-slate-400">
             Audit logging is active. All administrative overrides and status changes are permanently recorded.
           </div>
 

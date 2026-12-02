@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Award, Zap, Lock, CheckCircle2, Globe2, EyeOff, ChevronRight, FileCheck } from 'lucide-react';
+import { Award, Zap, Lock, CheckCircle2, Globe2, EyeOff, ChevronRight } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
 import { PageHeader, ProgressRing, ProgressBar, Section, Pill } from '../components/ui/primitives';
 import { getIcon } from '../components/ui/iconRegistry';
@@ -22,9 +22,8 @@ const AchievementsPage = () => {
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Level card */}
-        <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900 via-brand-950 to-violet-950 p-6 text-white shadow-lift lg:col-span-2">
-          <div className="bg-grid pointer-events-none absolute inset-0 opacity-20" />
-          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-amber-400/25 blur-3xl" />
+        <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-900 p-6 text-white shadow-lift dark:border-white/10 dark:bg-gradient-to-br dark:from-slate-900 dark:to-brand-950 lg:col-span-2">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-amber-400/10 blur-2xl" />
           <div className="relative flex flex-col items-center gap-6 sm:flex-row">
             <ProgressRing value={levelInfo.progress} size={140} stroke={10} tone="gold">
               <span className="text-center leading-none">
@@ -59,12 +58,16 @@ const AchievementsPage = () => {
           </div>
 
           {/* Level ladder */}
-          <div className="relative mt-8 flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+          <div
+            role="region"
+            aria-label="Level progression milestones"
+            className="relative mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4"
+          >
             {LEVELS.map((l) => {
               const reached = xp.total >= l.min;
               const current = l.level === levelInfo.level;
               return (
-                <div key={l.level} className={`min-w-[6.5rem] flex-1 rounded-2xl border p-2.5 ${current ? 'border-amber-300/60 bg-amber-400/15' : reached ? 'border-white/15 bg-white/10' : 'border-white/5 bg-white/[0.03] opacity-60'}`}>
+                <div key={l.level} className={`rounded-2xl border p-2.5 ${current ? 'border-amber-300/60 bg-amber-400/15' : reached ? 'border-white/15 bg-white/10' : 'border-white/5 bg-white/[0.03] opacity-60'}`}>
                   <p className="text-[10px] font-black uppercase tracking-wider text-amber-200">Lv {l.level}</p>
                   <p className="truncate text-xs font-bold">{l.name}</p>
                   <p className="text-[10px] tabular-nums text-white/60">{l.min} XP</p>

@@ -5,21 +5,23 @@ import {
   registerStudent,
   logoutStudent,
   resetStudentPassword,
+  resendVerificationEmail,
+  refreshVerifiedUser,
+  verifyEmailActionCode,
+  ensureVerifiedStudentProfile,
   getStoredUserProfile,
   saveStoredUserProfile,
-  getStoredAdminSession,
   clearAdminSession,
   loginAdmin,
+  verifyFirebaseAdminClaims,
   isReservedAdminEmail,
 } from '../services/authService.js';
 import {
   getUserProfile,
-  createUserProfile,
   subscribeToUserProfile,
   touchLastActive,
 } from '../services/firestoreService.js';
-import { checkIsFirestoreAdmin } from '../services/announcementService.js';
-import { isFirebaseConfigured } from '../services/firebase.js';
+import { isFirebaseConfigured, isDemoAuthEnabled } from '../services/firebase.js';
 
 const AuthContext = createContext(null);
 
@@ -40,10 +42,16 @@ const recordActivity = (uid) => {
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
-  const [adminSession, setAdminSession] = useState(() => getStoredAdminSession());
+  // Admin authority is never hydrated from localStorage/sessionStorage.
+  const [adminSession, setAdminSession] = useState(null);
   const [isFirestoreAdmin, setIsFirestoreAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [profileError, setProfileError] = useState(null);
+
+  useEffect(() => {
+    clearAdminSession();
+  }, []);
 
   /**
    * Refetches the authenticated student's profile directly from Cloud Firestore
@@ -89,60 +97,48 @@ export const AuthProvider = ({ children }) => {
         if (isReservedAdminEmail(firebaseUser.email)) {
           setUserProfile(null);
           setProfileLoading(false);
-          checkIsFirestoreAdmin(firebaseUser.uid).then(setIsFirestoreAdmin);
+          verifyFirebaseAdminClaims(firebaseUser).then(setIsFirestoreAdmin);
           return;
         }
 
         // Student signed in — clear any leftover demo admin session from storage
         clearAdminSession();
         setAdminSession(null);
+        setProfileError(null);
+
+        // Unverified student accounts must verify their email before Firestore profile initialization
+        if (!firebaseUser.emailVerified) {
+          setUserProfile(null);
+          setProfileLoading(false);
+          return;
+        }
 
         try {
           // Authoritative fetch from Cloud Firestore: users/{uid}
           const firestoreDoc = await getUserProfile(firebaseUser.uid);
 
-          if (firestoreDoc) {
+          if (firestoreDoc && !firestoreDoc.isDemo) {
             setUserProfile(firestoreDoc);
             saveStoredUserProfile(firestoreDoc);
           } else {
-            // Gracefully initialize missing profile if document does not exist yet
-            const newDoc = await createUserProfile(firebaseUser.uid, {
-              fullName: firebaseUser.displayName || 'Carmel Student',
-              email: firebaseUser.email || '',
-              course: 'BCA (Bachelor of Computer Applications)',
-              year: '3rd Year (Sem 5-6)',
-            });
-            setUserProfile(newDoc);
-            saveStoredUserProfile(newDoc);
+            // Verified user missing Firestore profile (new verification or incomplete account recovery)
+            const initializedDoc = await ensureVerifiedStudentProfile(firebaseUser);
+            setUserProfile(initializedDoc);
           }
         } catch (firestoreErr) {
-          console.warn('Could not load Firestore profile on auth state change:', firestoreErr.message);
-          // If offline or permission error, maintain cached profile
-          if (!cached) {
-            const fallback = {
-              uid: firebaseUser.uid,
-              fullName: firebaseUser.displayName || 'Carmel Student',
-              email: firebaseUser.email,
-              course: 'BCA (Bachelor of Computer Applications)',
-              year: '3rd Year (Sem 5-6)',
-              skillsToTeach: [],
-              skillsToLearn: [],
-              interests: [],
-              bio: '',
-              availability: { days: [], preferredTime: '' },
-              createdAt: new Date().toISOString(),
-            };
-            setUserProfile(fallback);
-          }
+          console.warn('Could not load or initialize verified Firestore profile:', firestoreErr.message);
+          setUserProfile(null);
+          setProfileError(firestoreErr.message || 'Could not initialize your student profile.');
         } finally {
           setProfileLoading(false);
         }
 
-        checkIsFirestoreAdmin(firebaseUser.uid).then(setIsFirestoreAdmin);
+        verifyFirebaseAdminClaims(firebaseUser).then(setIsFirestoreAdmin);
         recordActivity(firebaseUser.uid);
       } else {
         setCurrentUser(null);
         setUserProfile(null);
+        setProfileError(null);
         setIsFirestoreAdmin(false);
         setProfileLoading(false);
       }
@@ -171,23 +167,89 @@ export const AuthProvider = ({ children }) => {
     setAdminSession(null);
     const cred = await loginStudent(email, password);
     if (cred?.user) {
-      setCurrentUser(cred.user);
       const cached = getStoredUserProfile(cred.user.uid);
-      if (cached) setUserProfile(cached);
+      if (cached) {
+        setUserProfile(cached);
+      } else if (cred.user.emailVerified && !isReservedAdminEmail(cred.user.email)) {
+        setProfileLoading(true);
+      }
+      setCurrentUser(cred.user);
       setLoading(false);
-      refreshUserProfile(cred.user.uid);
+      if (cred.user.emailVerified && !isReservedAdminEmail(cred.user.email)) {
+        try {
+          const existing = await getUserProfile(cred.user.uid);
+          if (existing && !existing.isDemo) {
+            setUserProfile(existing);
+            saveStoredUserProfile(existing);
+          } else {
+            const initialized = await ensureVerifiedStudentProfile(cred.user);
+            setUserProfile(initialized);
+          }
+        } catch (err) {
+          setProfileError(err.message || 'Could not initialize your student profile.');
+        } finally {
+          setProfileLoading(false);
+        }
+      }
     }
     return cred;
   };
 
   /**
-   * Register student using Firebase Auth & create Firestore profile
+   * Register student using Firebase Auth & dispatch verification email
    */
   const register = async (email, password, metadata = {}) => {
-    const { user, profile } = await registerStudent(email, password, metadata);
-    setCurrentUser(user);
-    setUserProfile(profile);
-    return user;
+    const result = await registerStudent(email, password, metadata);
+    setCurrentUser(result.user);
+    setUserProfile(null);
+    setProfileError(null);
+    return result;
+  };
+
+  /**
+   * Resend verification email for the currently signed-in student
+   */
+  const resendVerification = async () => {
+    return await resendVerificationEmail(currentUser);
+  };
+
+  /**
+   * Reload Firebase user, refresh ID token, and initialize Firestore profile if verified
+   */
+  const checkVerificationAndCompleteProfile = async (metadata = {}) => {
+    setProfileError(null);
+    const refreshed = await refreshVerifiedUser(currentUser);
+    if (refreshed) setCurrentUser({ ...refreshed });
+    if (!refreshed?.emailVerified) {
+      return { verified: false, profile: null };
+    }
+    setProfileLoading(true);
+    try {
+      const profile = await ensureVerifiedStudentProfile(refreshed, metadata);
+      setUserProfile(profile);
+      return { verified: true, profile };
+    } catch (err) {
+      setProfileError(err.message || 'Could not initialize your student profile.');
+      throw err;
+    } finally {
+      setProfileLoading(false);
+    }
+  };
+
+  /**
+   * Apply a Firebase email verification oobCode and initialize profile if signed in
+   */
+  const applyVerificationCode = async (oobCode) => {
+    const user = await verifyEmailActionCode(oobCode);
+    if (user) {
+      setCurrentUser({ ...user });
+      if (user.emailVerified) {
+        const profile = await ensureVerifiedStudentProfile(user);
+        setUserProfile(profile);
+        return { verified: true, signedIn: true, profile };
+      }
+    }
+    return { verified: true, signedIn: Boolean(user), profile: null };
   };
 
   /**
@@ -256,7 +318,11 @@ export const AuthProvider = ({ children }) => {
    */
   const loginAsAdmin = async (email, password) => {
     const session = await loginAdmin(email, password);
-    setAdminSession(session);
+    if (session?.isDemo && isDemoAuthEnabled) {
+      setAdminSession(session);
+    } else if (!session?.isDemo) {
+      setIsFirestoreAdmin(true);
+    }
     return session;
   };
 
@@ -285,22 +351,36 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const isAdmin = Boolean(adminSession) || isFirestoreAdmin;
+  const allowLocalDemoAdmin = isDemoAuthEnabled;
+  const isAdmin = isFirestoreAdmin || (allowLocalDemoAdmin && Boolean(adminSession?.isDemo));
+  const isStudentAccount = Boolean(currentUser && !isReservedAdminEmail(currentUser.email));
+  const isEmailVerified = Boolean(currentUser?.emailVerified);
+  const needsEmailVerification = Boolean(isStudentAccount && !isEmailVerified);
+  const needsProfileRecovery = Boolean(isStudentAccount && isEmailVerified && !profileLoading && !userProfile);
+  const isStudentReady = Boolean(isStudentAccount && isEmailVerified && userProfile);
 
   const value = {
     currentUser,
     user: currentUser, // convenient alias
     userProfile,
-    adminSession,
+    adminSession: allowLocalDemoAdmin ? adminSession : null,
     isAdmin,
     isFirestoreAdmin,
     loading,
     profileLoading,
-    isAuthenticated: Boolean(currentUser) || Boolean(adminSession),
+    profileError,
+    isEmailVerified,
+    needsEmailVerification,
+    needsProfileRecovery,
+    isStudentReady,
+    isAuthenticated: Boolean(currentUser) || (allowLocalDemoAdmin && Boolean(adminSession?.isDemo)),
     login,
     register,
     logout,
     resetPassword,
+    resendVerification,
+    checkVerificationAndCompleteProfile,
+    applyVerificationCode,
     refreshUserProfile,
     updateLocalProfile,
     loginAsAdmin,

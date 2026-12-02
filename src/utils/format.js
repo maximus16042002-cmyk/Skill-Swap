@@ -124,3 +124,21 @@ export const compactNumber = (n) => {
 };
 
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+/**
+ * Validates that an external link uses http: or https: protocol only,
+ * preventing javascript:/data:/vbscript: XSS vectors in href attributes.
+ * @param {string} url
+ * @returns {string|null}
+ */
+export const safeUrl = (url) => {
+  if (!url || typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (!/^https?:\/\//i.test(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+};

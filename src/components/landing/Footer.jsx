@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Repeat, Heart, GraduationCap } from 'lucide-react';
+import { Repeat, Heart } from 'lucide-react';
 import { APP_NAME, COLLEGE_NAME, SPRINT_INFO } from '../../utils/constants';
 
 const Footer = () => {
@@ -32,9 +32,9 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
               Platform Pages
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-sm">
               <li>
                 <Link to="/" className="hover:text-white transition-colors">
@@ -74,15 +74,15 @@ const Footer = () => {
 
           {/* Academic & College Details */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
               Academic Context
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs text-slate-400">
               <li className="font-semibold text-slate-300">{COLLEGE_NAME}</li>
               <li>Agile Software Engineering (ASE)</li>
               <li>Individual Mini-Project (5th Semester)</li>
               <li>2-Week Development Cycle</li>
-              <li className="pt-2 text-slate-500">
+              <li className="pt-2 text-slate-400">
                 Exclusive to enrolled students with official college credentials.
               </li>
             </ul>
@@ -91,7 +91,7 @@ const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <p>© {new Date().getFullYear()} {APP_NAME}. Crafted for {COLLEGE_NAME} students.</p>
           <p className="flex items-center gap-1.5">
             Built with <Heart size={13} className="text-rose-500 fill-rose-500" /> following Agile Software Engineering principles

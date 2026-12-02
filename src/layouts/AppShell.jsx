@@ -24,7 +24,7 @@ import SessionReminder from '../components/shell/SessionReminder';
 
 const Logo = ({ compact = false }) => (
   <Link to="/dashboard" className="group flex items-center gap-2.5">
-    <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-700 via-violet-600 to-carmel-600 text-white shadow-glow-brand ring-1 ring-gold-500/30 transition-transform group-hover:scale-105">
+    <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white shadow-sm ring-1 ring-gold-500/30 transition-transform group-hover:scale-105">
       <Repeat size={18} className="text-amber-200 transition-transform duration-500 group-hover:rotate-180" />
     </span>
     {!compact && (
@@ -74,7 +74,7 @@ const SidebarNav = ({ onNavigate }) => {
                         {isActive && (
                           <motion.span
                             layoutId="sidebar-active"
-                            className="absolute inset-0 rounded-xl border border-brand-200 bg-gradient-to-r from-brand-50 to-white shadow-sm dark:border-white/10 dark:from-brand-500/15 dark:to-violet-500/5"
+                            className="absolute inset-0 rounded-xl border border-brand-200 bg-gradient-to-r from-brand-50 to-white shadow-sm dark:border-white/10 dark:from-brand-500/15 dark:to-brand-500/5"
                             transition={{ type: 'spring', stiffness: 500, damping: 40 }}
                           />
                         )}
@@ -176,12 +176,13 @@ const UserMenu = ({ onSignOut, onSwitch }) => {
   return (
     <Menu
       trigger={({ toggle }) => (
-        <button type="button" onClick={toggle} className="flex items-center gap-2 rounded-xl p-1 pr-2 transition-colors hover:bg-slate-100 dark:hover:bg-white/[0.06]" aria-label="Account menu">
+        <button type="button" onClick={toggle} className="flex items-center gap-2 rounded-xl p-1 pr-2 transition-colors hover:bg-slate-100 dark:hover:bg-white/[0.06]">
           <Avatar name={name} uid={currentUser?.uid} avatarId={userProfile?.avatar} size="sm" online />
           <span className="hidden text-left leading-tight xl:block">
             <span className="block max-w-[9rem] truncate text-xs font-bold text-slate-900 dark:text-white">{name}</span>
             <span className="block text-[10px] font-semibold text-slate-500">Lv {levelInfo.level} · {shortCourse(userProfile?.course)}</span>
           </span>
+          <span className="sr-only xl:hidden">Account menu</span>
         </button>
       )}
     >
@@ -289,7 +290,7 @@ const AppShell = () => {
         <div className="mt-8 flex-1 overflow-y-auto no-scrollbar">
           <SidebarNav />
         </div>
-        <div className="mt-4"><LevelCard /></div>
+        {location.pathname !== '/achievements' && <div className="mt-4"><LevelCard /></div>}
       </aside>
 
       <div className="lg:pl-64">
@@ -305,9 +306,9 @@ const AppShell = () => {
               type="button"
               onClick={() => setPaletteOpen(true)}
               className="ml-auto flex h-10 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-400 transition-colors hover:border-slate-300 hover:text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:border-white/15 dark:hover:text-slate-300 sm:w-72 lg:ml-0 lg:w-96"
-              aria-label="Search (Ctrl+K)"
             >
               <Search size={16} />
+              <span className="sr-only sm:hidden">Search students, skills, pages</span>
               <span className="hidden flex-1 text-left sm:block">Search students, skills, pages…</span>
               <span className="hidden items-center gap-1 sm:flex"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span>
             </button>

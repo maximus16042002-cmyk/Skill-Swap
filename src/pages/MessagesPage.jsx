@@ -23,6 +23,7 @@ const QUICK_REPLIES = ['When are you free this week? 📅', 'Thanks so much! �
 const EMOJIS = ['👋', '🙏', '🔥', '🎉', '😄', '👍', '📚', '💡'];
 
 const ConversationList = ({ conversations, activeId, uid, students, query, setQuery }) => {
+  const [now] = useState(() => Date.now());
   const filtered = conversations.filter((c) => {
     if (!query.trim()) return true;
     return otherParticipantName(c, uid).toLowerCase().includes(query.trim().toLowerCase());
@@ -50,7 +51,7 @@ const ConversationList = ({ conversations, activeId, uid, students, query, setQu
                 className={`relative flex items-center gap-3 rounded-2xl p-3 transition ${active ? 'bg-brand-50 dark:bg-brand-500/[0.12]' : 'hover:bg-slate-50 dark:hover:bg-white/[0.03]'}`}
               >
                 {active && <motion.span layoutId="chat-active" className="absolute inset-y-3 left-0 w-1 rounded-full bg-brand-500" />}
-                <Avatar name={name} uid={otherId} avatarId={other?.avatar} size="md" online={Date.now() - toMillis(other?.lastActiveAt) < 3600000} />
+                <Avatar name={name} uid={otherId} avatarId={other?.avatar} size="md" online={now - toMillis(other?.lastActiveAt) < 3600000} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className={`truncate text-sm ${unread ? 'font-black text-slate-900 dark:text-white' : 'font-bold text-slate-700 dark:text-slate-200'}`}>{name}</p>
@@ -60,7 +61,9 @@ const ConversationList = ({ conversations, activeId, uid, students, query, setQu
                     {c.lastMessage ? `${c.lastSenderId === uid ? 'You: ' : ''}${c.lastMessage}` : 'Say hello 👋'}
                   </p>
                 </div>
-                {unread && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-carmel-500 shadow-glow-carmel" aria-label="Unread" />}
+                {unread && (
+                  <span role="status" aria-label="Unread message" className="h-2.5 w-2.5 shrink-0 rounded-full bg-carmel-500 shadow-glow-carmel" />
+                )}
               </Link>
             </li>
           );
@@ -71,7 +74,7 @@ const ConversationList = ({ conversations, activeId, uid, students, query, setQu
   );
 };
 
-const Thread = ({ conversation, uid, me, students, onBack }) => {
+const Thread = ({ conversation, uid, students, onBack }) => {
   const toast = useToast();
   const [messages, setMessages] = useState(null);
   const [text, setText] = useState('');
@@ -79,6 +82,7 @@ const Thread = ({ conversation, uid, me, students, onBack }) => {
   const [showEmoji, setShowEmoji] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [scratchpadOpen, setScratchpadOpen] = useState(false);
+  const [now] = useState(() => Date.now());
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -138,7 +142,7 @@ const Thread = ({ conversation, uid, me, students, onBack }) => {
       <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-white/[0.06]">
         <button type="button" onClick={onBack} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 md:hidden" aria-label="Back to conversations"><ArrowLeft size={18} /></button>
         <Link to={`/student/${otherId}`} className="flex min-w-0 flex-1 items-center gap-3">
-          <Avatar name={otherName} uid={otherId} avatarId={other?.avatar} size="md" online={Date.now() - toMillis(other?.lastActiveAt) < 3600000} />
+          <Avatar name={otherName} uid={otherId} avatarId={other?.avatar} size="md" online={now - toMillis(other?.lastActiveAt) < 3600000} />
           <div className="min-w-0">
             <p className="truncate text-sm font-black text-slate-900 dark:text-white">{otherName}</p>
             <p className="truncate text-xs text-slate-500">{other ? `${shortCourse(other.course)} · ${other.headline || 'Swap partner'}` : 'Swap partner'}</p>
@@ -285,7 +289,7 @@ const MessagesPage = () => {
   const { conversationId } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const { conversations, uid, me, students, ready, requests } = useAppData();
+  const { conversations, uid, students, ready, requests } = useAppData();
   const [query, setQuery] = useState('');
   const [opening, setOpening] = useState(false);
 
@@ -333,7 +337,7 @@ const MessagesPage = () => {
       </div>
       <div className={`${conversationId ? 'flex' : 'hidden md:flex'} min-h-0 min-w-0 flex-col`}>
         {active ? (
-          <Thread key={active.id} conversation={active} uid={uid} me={me} students={students} onBack={() => navigate('/messages')} />
+          <Thread key={active.id} conversation={active} uid={uid} students={students} onBack={() => navigate('/messages')} />
         ) : conversationId && (opening || !ready.conversations) ? (
           <div className="flex flex-1 items-center justify-center text-slate-400"><Spinner /></div>
         ) : (

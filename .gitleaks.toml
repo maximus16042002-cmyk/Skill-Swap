@@ -1,0 +1,17 @@
+# Gitleaks configuration for Skill Swap
+# Flags real credentials while allowing documented local-emulator-only demo strings
+
+title = "Skill Swap Gitleaks Config"
+
+[allowlist]
+description = "Allow intentional emulator-only dummy passwords and placeholder config"
+paths = [
+  '''^\.env\.example$''',
+  '''^package-lock\.json$''',
+]
+regexes = [
+  '''demo-api-key''',
+  '''skillswap123''',
+  '''admin12345''',
+  '''your_firebase_web_api_key_placeholder''',
+]

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Users, Calendar, MapPin, Plus, CheckCircle, Sparkles, X, ChevronRight } from 'lucide-react';
+import { Users, Calendar, MapPin, Plus, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 

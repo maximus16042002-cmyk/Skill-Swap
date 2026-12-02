@@ -137,8 +137,8 @@ const DiscoverPage = () => {
 
       {/* Search + quick controls */}
       <div className="surface sticky top-[4.5rem] z-10 mb-5 p-3 backdrop-blur-xl sm:p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
+        <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center">
+          <div className="relative flex-1 min-w-0">
             <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               value={q}
@@ -190,7 +190,7 @@ const DiscoverPage = () => {
                 key={c}
                 type="button"
                 onClick={() => setParam('category', c, 'All')}
-                className={`chip shrink-0 ${active ? 'border-transparent bg-gradient-to-r from-brand-600 to-violet-600 text-white shadow-glow-brand' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300'}`}
+                className={`chip shrink-0 ${active ? 'border-transparent bg-brand-600 text-white shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300'}`}
               >
                 <Icon size={13} /> {c}
               </button>

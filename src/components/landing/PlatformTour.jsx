@@ -56,7 +56,7 @@ const MatchMock = () => (
         <Avatar name={s.name} uid={s.uid} avatarId={s.avatar} size="md" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-black text-slate-900 dark:text-white">{s.name}</p>
-          <p className="flex items-center gap-1 truncate text-xs text-slate-500"><Sparkles size={11} className="shrink-0 text-amber-500" /> {s.reason}</p>
+          <p className="flex items-center gap-1 truncate text-xs text-slate-600 dark:text-slate-400"><Sparkles size={11} className="shrink-0 text-amber-500" /> {s.reason}</p>
         </div>
         <ProgressRing value={s.score / 100} size={44} stroke={4} tone={s.score === 100 ? 'emerald' : 'brand'}>
           <span className="text-[11px] font-black text-slate-900 dark:text-white">{s.score}%</span>
@@ -188,52 +188,54 @@ const PlatformTour = () => {
   const Mock = MOCKS[active];
 
   return (
-    <section className="relative py-20 sm:py-28" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section className="relative overflow-hidden py-20 sm:py-28" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
             <GraduationCap size={14} /> The complete exchange, in one app
           </span>
           <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-            From first match to <span className="text-gradient-brand">five-star session</span>
+            From first match to <span className="text-brand-600 dark:text-brand-400">five-star session</span>
           </h2>
           <p className="mt-3 text-base text-slate-600 dark:text-slate-400">Everything happens live — no WhatsApp groups, no lost messages, no forgotten meetups.</p>
         </div>
 
         <div className="mt-12 grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-          <div className="space-y-2.5" role="tablist" aria-label="Platform features">
-            {TABS.map((t) => {
-              const on = t.id === active;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  onClick={() => setActive(t.id)}
-                  className={`relative w-full overflow-hidden rounded-2xl border p-5 text-left transition ${on ? 'border-brand-300 bg-white shadow-lift dark:border-brand-400/30 dark:bg-slate-900' : 'border-transparent hover:bg-white/60 dark:hover:bg-white/[0.03]'}`}
-                >
-                  <div className="flex items-start gap-4">
-                    <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition ${on ? 'bg-gradient-to-br from-brand-600 via-violet-600 to-carmel-600 text-white shadow-glow-brand' : 'bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400'}`}>
-                      <t.icon size={20} />
-                    </span>
-                    <div>
-                      <p className={`text-base font-black ${on ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>{t.title}</p>
-                      <AnimatePresence initial={false}>
-                        {on && (
-                          <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                            <span className="block pt-1">{t.copy}</span>
-                          </motion.p>
-                        )}
-                      </AnimatePresence>
+          <div>
+            <div className="space-y-2.5" role="tablist" aria-label="Platform features">
+              {TABS.map((t) => {
+                const on = t.id === active;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setActive(t.id)}
+                    className={`relative w-full overflow-hidden rounded-2xl border p-5 text-left transition ${on ? 'border-brand-300 bg-white shadow-lift dark:border-brand-400/30 dark:bg-slate-900' : 'border-transparent hover:bg-white/60 dark:hover:bg-white/[0.03]'}`}
+                  >
+                    <div className="flex items-start gap-4">
+                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition ${on ? 'bg-gradient-to-br from-brand-600 via-violet-600 to-carmel-600 text-white shadow-glow-brand' : 'bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400'}`}>
+                        <t.icon size={20} />
+                      </span>
+                      <div>
+                        <p className={`text-base font-black ${on ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>{t.title}</p>
+                        <AnimatePresence initial={false}>
+                          {on && (
+                            <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                              <span className="block pt-1">{t.copy}</span>
+                            </motion.p>
+                          )}
+                        </AnimatePresence>
+                      </div>
                     </div>
-                  </div>
-                  {on && !paused && (
-                    <motion.span key={`${t.id}-bar`} className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gradient-to-r from-brand-500 to-carmel-500" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 5, ease: 'linear' }} />
-                  )}
-                </button>
-              );
-            })}
+                    {on && !paused && (
+                      <motion.span key={`${t.id}-bar`} className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gradient-to-r from-brand-500 to-carmel-500" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 5, ease: 'linear' }} />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
             <Link to="/register" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-black text-white transition hover:bg-brand-600 dark:bg-white dark:text-slate-900 dark:hover:bg-brand-300">
               Try it with your MCC email <ArrowRight size={16} />
             </Link>

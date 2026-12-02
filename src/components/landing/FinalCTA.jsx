@@ -18,7 +18,7 @@ const FinalCTA = () => {
         </div>
 
         <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight mb-6 leading-[1.08]">
-          Ready to trade your talents at <span className="bg-gradient-to-r from-blue-400 via-brand-300 to-carmel-400 bg-clip-text text-transparent">Mount Carmel</span>?
+          Ready to trade your talents at <span className="text-gold-400">Mount Carmel</span>?
         </h2>
 
         <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto mb-12 leading-relaxed font-normal">

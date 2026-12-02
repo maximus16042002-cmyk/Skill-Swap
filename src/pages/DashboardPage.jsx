@@ -27,13 +27,13 @@ import { otherParticipantName, otherParticipantId } from '../utils/sessions';
 import { celebrate } from '../utils/celebrate';
 
 const ANNOUNCEMENT_TONES = {
-  info: 'from-brand-600/90 to-violet-600/90',
-  success: 'from-emerald-600/90 to-teal-600/90',
-  warning: 'from-amber-500/90 to-orange-600/90',
+  info: 'from-brand-700 to-brand-600',
+  success: 'from-emerald-700 to-teal-700',
+  warning: 'from-amber-600 to-orange-600',
 };
 
 const Hero = ({ onSchedule, onOpenPlanner, onOpenCircles }) => {
-  const { me, levelInfo, xp, pendingIncoming, sessionGroups, unreadConversations } = useAppData();
+  const { me, pendingIncoming, sessionGroups, unreadConversations } = useAppData();
   const name = firstName(me?.fullName);
   const todo = pendingIncoming.length + sessionGroups.needsResponse.length + unreadConversations.length;
   const subtitle = todo > 0
@@ -43,43 +43,30 @@ const Hero = ({ onSchedule, onOpenPlanner, onOpenCircles }) => {
       : 'Find a peer, swap a skill, and grow together this week.';
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-brand-800 via-violet-800 to-carmel-800 p-6 text-white shadow-lift sm:p-8">
-      <div className="bg-grid pointer-events-none absolute inset-0 opacity-30 mask-fade-b" />
-      <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-carmel-500/40 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 left-10 h-64 w-64 rounded-full bg-brand-400/30 blur-3xl" />
-      <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <div className="max-w-xl">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-200/90">{greeting()}</p>
-          <h1 className="mt-1.5 text-3xl font-black tracking-tight sm:text-4xl">Hey {name} <span className="inline-block origin-[70%_70%] animate-wiggle">👋</span></h1>
-          <p className="mt-2 text-sm leading-relaxed text-white/80 sm:text-base">{subtitle}</p>
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <Link to="/discover" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-black text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-50">
-              <Compass size={16} /> Find matches
-            </Link>
-            <button type="button" onClick={onOpenPlanner} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-4 py-2.5 text-sm font-black text-slate-950 shadow-lg transition hover:-translate-y-0.5 hover:from-amber-300">
-              <Sparkles size={16} /> AI Study Planner
-            </button>
-            <button type="button" onClick={onOpenCircles} className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold backdrop-blur transition hover:bg-white/20">
-              Study Circles
-            </button>
-            <button type="button" onClick={onSchedule} className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold backdrop-blur transition hover:bg-white/20">
-              <CalendarPlus size={16} /> Schedule
-            </button>
-          </div>
+    <section className="surface relative overflow-hidden p-6 sm:p-8">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-600 via-carmel-600 to-gold-500" />
+      <div className="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+        <div className="max-w-2xl">
+          <p className="eyebrow">{greeting()}</p>
+          <h1 className="mt-1.5 text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+            Hey {name}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">{subtitle}</p>
         </div>
-        <Link to="/achievements" className="group flex items-center gap-4 self-start rounded-3xl border border-white/15 bg-white/10 p-4 pr-6 backdrop-blur-md transition hover:bg-white/15 md:self-auto">
-          <ProgressRing value={levelInfo.progress} size={84} stroke={7} tone="gold">
-            <span className="text-center leading-none">
-              <span className="block text-[9px] font-black uppercase tracking-widest text-amber-200">Level</span>
-              <span className="block text-2xl font-black">{levelInfo.level}</span>
-            </span>
-          </ProgressRing>
-          <div>
-            <p className="text-lg font-black">{levelInfo.name}</p>
-            <p className="text-sm font-bold tabular-nums text-amber-200">{xp.total} XP</p>
-            <p className="mt-0.5 text-xs text-white/70">{levelInfo.next ? `${levelInfo.next.min - xp.total} XP to ${levelInfo.next.name}` : 'Campus Legend!'}</p>
-          </div>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5 xl:shrink-0">
+          <Link to="/discover" className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700">
+            <Compass size={16} /> Find matches
+          </Link>
+          <button type="button" onClick={onSchedule} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-100 dark:hover:bg-white/10">
+            <CalendarPlus size={16} /> Schedule
+          </button>
+          <button type="button" onClick={onOpenPlanner} className="inline-flex items-center gap-2 rounded-xl border border-amber-300/70 bg-amber-50 px-3.5 py-2.5 text-sm font-bold text-amber-800 transition hover:bg-amber-100 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20">
+            <Sparkles size={16} /> Study Planner
+          </button>
+          <button type="button" onClick={onOpenCircles} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-100 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]">
+            Study Circles
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -257,6 +244,26 @@ const SmartPicks = () => {
   );
 };
 
+const PulseBars = ({ data, tone }) => {
+  const max = Math.max(1, ...data.map(([, v]) => v));
+  return (
+    <ul className="space-y-2.5">
+      {data.map(([skill, v]) => (
+        <li key={skill}>
+          <div className="mb-1 flex items-center justify-between text-xs">
+            <span className="truncate font-bold text-slate-700 dark:text-slate-200">{skill}</span>
+            <span className="font-bold tabular-nums text-slate-400">{v}</span>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.06]">
+            <motion.div initial={{ width: 0 }} animate={{ width: `${(v / max) * 100}%` }} transition={{ duration: 0.8 }} className={`h-full rounded-full ${tone}`} />
+          </div>
+        </li>
+      ))}
+      {!data.length && <li className="text-xs text-slate-400">Not enough data yet.</li>}
+    </ul>
+  );
+};
+
 const CampusPulse = () => {
   const { students } = useAppData();
   const { offered, wanted, gaps } = useMemo(() => {
@@ -280,35 +287,15 @@ const CampusPulse = () => {
     return { offered: top(o), wanted: top(w), gaps: g };
   }, [students]);
 
-  const Bars = ({ data, tone }) => {
-    const max = Math.max(1, ...data.map(([, v]) => v));
-    return (
-      <ul className="space-y-2.5">
-        {data.map(([skill, v]) => (
-          <li key={skill}>
-            <div className="mb-1 flex items-center justify-between text-xs">
-              <span className="truncate font-bold text-slate-700 dark:text-slate-200">{skill}</span>
-              <span className="font-bold tabular-nums text-slate-400">{v}</span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.06]">
-              <motion.div initial={{ width: 0 }} animate={{ width: `${(v / max) * 100}%` }} transition={{ duration: 0.8 }} className={`h-full rounded-full ${tone}`} />
-            </div>
-          </li>
-        ))}
-        {!data.length && <li className="text-xs text-slate-400">Not enough data yet.</li>}
-      </ul>
-    );
-  };
-
   return (
     <div className="grid gap-6 p-5 md:grid-cols-3">
       <div>
         <p className="mb-3 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-brand-600 dark:text-brand-400"><TrendingUp size={14} /> Most offered</p>
-        <Bars data={offered} tone="bg-gradient-to-r from-brand-500 to-violet-500" />
+        <PulseBars data={offered} tone="bg-gradient-to-r from-brand-500 to-violet-500" />
       </div>
       <div>
         <p className="mb-3 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-carmel-600 dark:text-carmel-400"><Flame size={14} /> Most wanted</p>
-        <Bars data={wanted} tone="bg-gradient-to-r from-carmel-500 to-amber-500" />
+        <PulseBars data={wanted} tone="bg-gradient-to-r from-carmel-500 to-amber-500" />
       </div>
       <div>
         <p className="mb-3 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400"><Lightbulb size={14} /> Teaching opportunities</p>

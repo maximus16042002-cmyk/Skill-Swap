@@ -1,0 +1,59 @@
+name: Accessibility Regression Audit (WCAG 2.1 AA)
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'index.html'
+      - 'vite.config.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accessibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  a11y-audit:
+    name: WCAG 2.1 AA DOM & Contrast Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build staging preview
+        env:
+          VITE_USE_EMULATORS: 'false'
+          VITE_ENABLE_DEMO_AUTH: 'false'
+          VITE_FIREBASE_API_KEY: 'ci-placeholder'
+          VITE_FIREBASE_AUTH_DOMAIN: 'demo-skill-swap.firebaseapp.com'
+          VITE_FIREBASE_PROJECT_ID: 'demo-skill-swap'
+        run: npx vite build
+
+      - name: Run Accessibility Verification Suite
+        run: npx playwright test tests/e2e/app.spec.js -g "accessibility audit" --project=chromium
+
+      - name: Upload Accessibility Audit Summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-audit-report
+          path: playwright-report/
+          retention-days: 14

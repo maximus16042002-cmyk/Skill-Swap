@@ -1,0 +1,84 @@
+name: Scheduled Comprehensive QA & Synthetic Performance
+
+on:
+  schedule:
+    - cron: '0 5 * * 1' # Weekly on Monday at 05:00 UTC
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Target Staging URL for Exploration & Smoke Testing'
+        required: false
+        default: 'https://skill-swap-e22dc--skillswap-staging-lp0nkknw.web.app'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  k6-performance-smoke:
+    name: Grafana k6 Synthetic Protocol Smoke & Latency
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Grafana k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run k6 synthetic smoke checks
+        env:
+          STAGING_URL: ${{ github.event.inputs.target_url || 'https://skill-swap-e22dc--skillswap-staging-lp0nkknw.web.app' }}
+        run: |
+          k6 run scripts/k6-smoke-test.js --summary-export=k6-summary.json
+
+      - name: Upload k6 Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-performance-summary
+          path: k6-summary.json
+          retention-days: 14
+
+  checkquest-exploratory-qa:
+    name: CheckQuest Autonomous Exploratory QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [k6-performance-smoke]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Execute CheckQuest Autonomous Explorer
+        env:
+          STAGING_URL: ${{ github.event.inputs.target_url || 'https://skill-swap-e22dc--skillswap-staging-lp0nkknw.web.app' }}
+        run: |
+          node scripts/run-checkquest-explorer.mjs
+          npx playwright test tests/e2e/checkquest-sanity.spec.js --project=chromium
+
+      - name: Upload CheckQuest Artifacts & Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkquest-qa-artifacts
+          path: |
+            audit-results/github-qa-tools/checkquest/
+            tests/e2e/checkquest-sanity.spec.js
+          retention-days: 14

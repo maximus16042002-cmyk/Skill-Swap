@@ -95,6 +95,12 @@ export const createUserProfile = async (uid, initialData = {}) => {
 
   const userDocRef = doc(db, 'users', uid);
 
+  // Idempotent guard: never overwrite or duplicate an existing student profile
+  const existingSnap = await getDoc(userDocRef);
+  if (existingSnap.exists()) {
+    return existingSnap.data();
+  }
+
   const newProfile = {
     uid,
     fullName: (initialData.fullName || '').trim(),

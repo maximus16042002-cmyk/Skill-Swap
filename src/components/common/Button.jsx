@@ -24,7 +24,7 @@ const Button = ({
     white: 'bg-white text-slate-950 hover:bg-slate-100 active:bg-slate-200 border border-transparent shadow-xs font-bold focus-visible:ring-white',
     'ghost-white': 'text-white hover:bg-white/15 active:bg-white/25 border border-white/20 backdrop-blur-xs focus-visible:ring-white',
     danger: 'bg-rose-600 hover:bg-rose-500 text-white shadow-xs focus-visible:ring-rose-500',
-    success: 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs focus-visible:ring-emerald-500',
+    success: 'bg-emerald-700 hover:bg-emerald-600 text-white shadow-xs focus-visible:ring-emerald-500',
   };
 
   const sizes = {

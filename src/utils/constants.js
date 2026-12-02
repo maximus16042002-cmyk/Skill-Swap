@@ -34,7 +34,9 @@ export const ADMIN_CONFIG = {
  */
 export const isValidMccEmail = (email) => {
   if (!email || typeof email !== 'string') return false;
-  return email.trim().toLowerCase().endsWith(ALLOWED_EMAIL_DOMAIN.toLowerCase());
+  const clean = email.trim().toLowerCase();
+  const escapedDomain = ALLOWED_EMAIL_DOMAIN.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^[a-z0-9._%+-]+${escapedDomain}$`).test(clean);
 };
 
 

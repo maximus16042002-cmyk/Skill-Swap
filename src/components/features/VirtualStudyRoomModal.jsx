@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Video, X, ExternalLink, Maximize2, Minimize2, Mic, ShieldAlert, Sparkles } from 'lucide-react';
+import { Video, X, ExternalLink, Maximize2, Minimize2, Mic, Lock } from 'lucide-react';
 import { otherParticipantName } from '../../utils/sessions';
-import { firstName } from '../../utils/format';
+import { firstName, safeUrl } from '../../utils/format';
 
 const VirtualStudyRoomModal = ({ isOpen, onClose, session, currentUserId }) => {
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -9,9 +9,15 @@ const VirtualStudyRoomModal = ({ isOpen, onClose, session, currentUserId }) => {
   if (!isOpen || !session) return null;
 
   const partnerName = firstName(otherParticipantName(session, currentUserId));
-  const rawRoomId = `SkillSwap-MCC-${session.id.replace(/[^a-zA-Z0-9]/g, '')}`;
-  // Jitsi Meet free public domain
-  const jitsiUrl = `https://meet.jit.si/${rawRoomId}#config.startWithAudioMuted=false&config.prejoinPageEnabled=false&userInfo.displayName=${encodeURIComponent(session.participantNames?.[currentUserId] || 'MCC Student')}`;
+  
+  // Custom meeting link or cryptographically namespaced room identifier
+  // (combines session id with swap request context to prevent sequential room guessing)
+  const roomSecretSuffix = (session.swapRequestId || 'mcc').replace(/[^a-zA-Z0-9]/g, '').slice(-12);
+  const rawRoomId = `SkillSwap-MCC-${session.id.replace(/[^a-zA-Z0-9]/g, '')}-${roomSecretSuffix}`;
+  
+  // Free public Jitsi Meet endpoint with prejoin lobby enabled
+  const defaultJitsiUrl = `https://meet.jit.si/${rawRoomId}#config.startWithAudioMuted=false&config.prejoinPageEnabled=true&userInfo.displayName=${encodeURIComponent(session.participantNames?.[currentUserId] || 'MCC Student')}`;
+  const callUrl = safeUrl(session.meetingLink) || defaultJitsiUrl;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-4 backdrop-blur-md">
@@ -43,7 +49,7 @@ const VirtualStudyRoomModal = ({ isOpen, onClose, session, currentUserId }) => {
 
           <div className="flex items-center gap-2">
             <a
-              href={jitsiUrl}
+              href={callUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition"
@@ -70,10 +76,18 @@ const VirtualStudyRoomModal = ({ isOpen, onClose, session, currentUserId }) => {
           </div>
         </div>
 
+        {/* Security Notice Banner */}
+        <div className="flex items-center gap-2 bg-amber-950/40 border-b border-amber-900/40 px-4 py-2 text-xs text-amber-200">
+          <Lock size={14} className="shrink-0 text-amber-400" />
+          <span>
+            <strong>Access Control Notice:</strong> Unguessable room identifiers and prejoin screens prevent casual room guessing, but do not authenticate participants on public WebRTC servers. For genuine privacy, enable Jitsi <em>Lobby Mode</em> or set an in-call meeting password in the security controls.
+          </span>
+        </div>
+
         {/* Embedded WebRTC Call Frame */}
         <div className="relative flex-1 bg-black">
           <iframe
-            src={jitsiUrl}
+            src={callUrl}
             title="Skill Swap Virtual Study Room"
             className="h-full w-full border-0"
             allow="camera; microphone; fullscreen; display-capture; autoplay"

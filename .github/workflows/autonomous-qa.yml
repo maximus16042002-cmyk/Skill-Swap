@@ -1,0 +1,79 @@
+name: Autonomous Exploratory QA & Security Hardening
+
+on:
+  workflow_dispatch:
+    inputs:
+      headless:
+        description: 'Run Chromium in headless mode'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: autonomous-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  autonomous-audit:
+    name: Autonomous Exploratory QA & Regression Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Java 21 for Firebase Emulators
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Build application in emulator mode
+        env:
+          VITE_USE_EMULATORS: 'true'
+          VITE_ENABLE_DEMO_AUTH: 'true'
+          VITE_FIREBASE_API_KEY: 'demo-api-key'
+          VITE_FIREBASE_AUTH_DOMAIN: 'demo-skill-swap.firebaseapp.com'
+          VITE_FIREBASE_PROJECT_ID: 'demo-skill-swap'
+        run: npx vite build --mode emulator
+
+      - name: Run Autonomous QA & Regression Suite inside Firebase Emulators
+        env:
+          VITE_USE_EMULATORS: 'true'
+          AUTONOMOUS_OUTPUT_DIR: './autonomous-output'
+          PLAYWRIGHT_PORT: '4173'
+        run: |
+          mkdir -p autonomous-output/screenshots autonomous-output/traces
+          npx -y firebase-tools@15.31.0 emulators:exec --only auth,firestore --project demo-skill-swap "node scripts/seed-emulator.mjs && npx vite preview --host 127.0.0.1 --port 4173 & sleep 4 && node scripts/run-autonomous-qa.mjs && npx playwright test tests/e2e/autonomous-repro.spec.js --project=chromium"
+
+      - name: Copy latest reports into artifact bundle
+        if: always()
+        run: |
+          cp AUTONOMOUS_QA_REPORT.md autonomous-output/ 2>/dev/null || true
+          cp autonomous-qa-report.html autonomous-output/ 2>/dev/null || true
+
+      - name: Upload Autonomous QA Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autonomous-qa-report-and-evidence
+          path: |
+            autonomous-output/
+            autonomous-qa-report.html
+            AUTONOMOUS_QA_REPORT.md
+          retention-days: 30

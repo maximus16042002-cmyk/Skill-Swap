@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, Code2, Link as LinkIcon, CheckSquare, Save, X, Sparkles, Copy, Check } from 'lucide-react';
+import { FileText, Code2, X, Copy, Check } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 
 const SharedScratchpadDrawer = ({ isOpen, onClose, conversationId, partnerName, onShareToChat }) => {

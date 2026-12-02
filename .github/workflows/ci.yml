@@ -5,11 +5,20 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    name: Unit Tests & Build Verification
+    name: Static Analysis, Unit Tests & Build Verification
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -21,14 +30,22 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Install dependencies
+      - name: Install dependencies (frozen lockfile)
         run: npm ci
 
-      - name: Run pure-logic unit tests
-        run: node --test tests/logic.test.mjs
+      - name: Run ESLint static analysis
+        run: npm run lint
 
-      - name: Run Sprint 6 regression checks
-        run: node test-sprint6-requests.mjs
+      - name: Run pure-logic and security unit tests
+        run: npm test
 
       - name: Verify production Vite build
+        env:
+          VITE_USE_EMULATORS: 'false'
+          VITE_FIREBASE_API_KEY: 'ci-build-placeholder-key'
+          VITE_FIREBASE_AUTH_DOMAIN: 'demo-skill-swap.firebaseapp.com'
+          VITE_FIREBASE_PROJECT_ID: 'demo-skill-swap'
         run: npm run build
+
+      - name: Check production bundle sizes
+        run: node scripts/check-bundle-size.mjs

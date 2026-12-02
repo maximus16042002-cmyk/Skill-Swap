@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, AlertTriangle, Info, X, Sparkles } from 'lucide-react';
 
 const ToastContext = createContext(null);
@@ -55,41 +54,34 @@ export const ToastProvider = ({ children }) => {
       {children}
       {createPortal(
         <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[90] flex flex-col items-center gap-2 px-4 sm:bottom-6 sm:right-6 sm:left-auto sm:items-end" aria-live="polite">
-          <AnimatePresence initial={false}>
-            {toasts.map((t) => {
-              const Icon = ICONS[t.type] || Info;
-              return (
-                <motion.div
-                  key={t.id}
-                  layout
-                  initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: 40, scale: 0.96 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3.5 pr-2.5 shadow-lift backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/95"
-                  role={t.type === 'error' ? 'alert' : 'status'}
-                >
-                  {t.avatar || <Icon size={20} className={`mt-0.5 shrink-0 ${TONES[t.type]}`} />}
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-slate-900 dark:text-white">{t.title}</p>
-                    {t.description && <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t.description}</p>}
-                    {t.action && (
-                      <button
-                        type="button"
-                        onClick={() => { t.action.onClick(); dismiss(t.id); }}
-                        className="mt-2 text-xs font-bold text-brand-600 hover:underline dark:text-brand-400"
-                      >
-                        {t.action.label} →
-                      </button>
-                    )}
-                  </div>
-                  <button type="button" onClick={() => dismiss(t.id)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10" aria-label="Dismiss notification">
-                    <X size={14} />
-                  </button>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
+          {toasts.map((t) => {
+            const Icon = ICONS[t.type] || Info;
+            return (
+              <div
+                key={t.id}
+                className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3.5 pr-2.5 shadow-lift backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/95 transition-all duration-300 ease-out animate-in fade-in slide-in-from-bottom-2"
+                role={t.type === 'error' ? 'alert' : 'status'}
+              >
+                {t.avatar || <Icon size={20} className={`mt-0.5 shrink-0 ${TONES[t.type]}`} />}
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">{t.title}</p>
+                  {t.description && <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t.description}</p>}
+                  {t.action && (
+                    <button
+                      type="button"
+                      onClick={() => { t.action.onClick(); dismiss(t.id); }}
+                      className="mt-2 text-xs font-bold text-brand-600 hover:underline dark:text-brand-400"
+                    >
+                      {t.action.label} →
+                    </button>
+                  )}
+                </div>
+                <button type="button" onClick={() => dismiss(t.id)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10" aria-label="Dismiss notification">
+                  <X size={14} />
+                </button>
+              </div>
+            );
+          })}
         </div>,
         document.body
       )}

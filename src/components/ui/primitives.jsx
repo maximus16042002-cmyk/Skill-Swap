@@ -34,11 +34,8 @@ export const CardSkeleton = ({ lines = 3 }) => (
 export const EmptyState = ({ icon: Icon, title, description, action, compact = false, className = '' }) => (
   <div className={`flex flex-col items-center justify-center text-center ${compact ? 'px-4 py-8' : 'px-6 py-14'} ${className}`}>
     {Icon && (
-      <div className="relative mb-4">
-        <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-brand-500/30 to-carmel-500/30 blur-xl" />
-        <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 bg-white text-brand-600 shadow-card dark:border-white/10 dark:bg-slate-900 dark:text-brand-300">
-          <Icon size={24} />
-        </div>
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-brand-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-brand-300">
+        <Icon size={22} />
       </div>
     )}
     <h3 className="text-base font-black text-slate-900 dark:text-white">{title}</h3>
@@ -272,8 +269,8 @@ export const PageHeader = ({ eyebrow, title, description, actions, icon: Icon })
       {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
       <h1 className="flex items-center gap-3 text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">
         {Icon && (
-          <span className="hidden h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 via-violet-600 to-carmel-600 text-white shadow-glow-brand sm:flex">
-            <Icon size={20} />
+          <span className="hidden h-9 w-9 items-center justify-center rounded-xl border border-brand-200/80 bg-brand-50 text-brand-600 dark:border-brand-400/20 dark:bg-brand-500/15 dark:text-brand-300 sm:flex">
+            <Icon size={18} />
           </span>
         )}
         {title}
@@ -318,7 +315,7 @@ export const StatTile = ({ icon: Icon, label, value, hint, tone = 'brand', onCli
     carmel: 'from-carmel-500/15 to-carmel-500/0 text-carmel-600 dark:text-carmel-300',
     gold: 'from-amber-500/20 to-amber-500/0 text-amber-600 dark:text-amber-300',
     emerald: 'from-emerald-500/15 to-emerald-500/0 text-emerald-600 dark:text-emerald-300',
-    violet: 'from-violet-500/15 to-violet-500/0 text-violet-600 dark:text-violet-300',
+    violet: 'from-brand-500/15 to-carmel-500/0 text-brand-600 dark:text-brand-300',
   };
   const Comp = onClick ? 'button' : 'div';
   return (

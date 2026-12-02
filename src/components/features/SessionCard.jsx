@@ -10,7 +10,7 @@ import { useToast } from '../../context/ToastContext';
 import { updateSessionStatus } from '../../services/sessionService';
 import { canSkipTime, skipSessionToStart } from '../../services/demoService';
 import { SESSION_STATUS_META, otherParticipantId, otherParticipantName, hasSessionStarted, hasUserCompletedSession, hasPartnerCompletedSession, buildIcs, googleCalendarUrl } from '../../utils/sessions';
-import { toDate, formatTime, formatDuration, timeUntil, firstName } from '../../utils/format';
+import { toDate, formatTime, formatDuration, timeUntil, firstName, safeUrl } from '../../utils/format';
 import { celebrate } from '../../utils/celebrate';
 import VirtualStudyRoomModal from './VirtualStudyRoomModal';
 
@@ -147,8 +147,8 @@ const SessionCard = ({ session, onReview, compact = false, index = 0 }) => {
           <span className="flex items-center gap-1.5"><Clock size={13} /> {formatTime(start)} · {formatDuration(session.durationMinutes)}</span>
           <span className="flex min-w-0 items-center gap-1.5">
             {session.mode === 'online' ? <Video size={13} /> : <MapPin size={13} />}
-            {session.mode === 'online' && session.meetingLink ? (
-              <a href={session.meetingLink} target="_blank" rel="noopener noreferrer" className="truncate text-brand-600 hover:underline dark:text-brand-400">Join call</a>
+            {session.mode === 'online' && safeUrl(session.meetingLink) ? (
+              <a href={safeUrl(session.meetingLink)} target="_blank" rel="noopener noreferrer" className="truncate text-brand-600 hover:underline dark:text-brand-400">Join call</a>
             ) : (
               <span className="truncate">{session.venue}</span>
             )}

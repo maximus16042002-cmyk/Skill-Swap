@@ -30,7 +30,15 @@ const AuthLoadingScreen = () => {
  * If unauthenticated, redirects to /login preserving target location in state
  */
 export const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, loading, currentUser, adminSession } = useAuth();
+  const {
+    isAuthenticated,
+    loading,
+    profileLoading,
+    currentUser,
+    adminSession,
+    needsEmailVerification,
+    needsProfileRecovery,
+  } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -46,23 +54,41 @@ export const ProtectedRoute = ({ children }) => {
     return <Navigate to="/admin" replace />;
   }
 
+  // Unverified students cannot access student routes until email verification completes
+  if (needsEmailVerification) {
+    return <Navigate to="/verify-email" state={{ from: location }} replace />;
+  }
+
+  if (profileLoading) {
+    return <AuthLoadingScreen />;
+  }
+
+  // Verified students whose Firestore profile is incomplete must complete recovery first
+  if (needsProfileRecovery) {
+    return <Navigate to="/verify-email" state={{ from: location, recovery: true }} replace />;
+  }
+
   return children ? children : <Outlet />;
 };
 
 /**
  * PublicOnlyRoute: For /login and /register
- * If user is already authenticated, redirects directly to /dashboard
+ * Only redirects to /dashboard when the student is verified and profile-ready (or admin).
  */
 export const PublicOnlyRoute = ({ children }) => {
-  const { isAuthenticated, isAdmin, loading } = useAuth();
+  const { isStudentReady, isAdmin, loading, needsEmailVerification, needsProfileRecovery } = useAuth();
   const location = useLocation();
 
   if (loading) {
     return <AuthLoadingScreen />;
   }
 
+  if (needsEmailVerification || needsProfileRecovery) {
+    return <Navigate to="/verify-email" replace />;
+  }
+
   // If navigating from an explicit sign out action, render public auth screen immediately
-  if (isAuthenticated && !location.state?.fromLogout) {
+  if ((isStudentReady || isAdmin) && !location.state?.fromLogout) {
     return <Navigate to={isAdmin ? '/admin' : '/dashboard'} replace />;
   }
 

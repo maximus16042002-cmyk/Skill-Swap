@@ -10,18 +10,25 @@
  * - User-friendly Firebase error mapping
  */
 
-import { auth, isFirebaseConfigured, usingEmulators } from './firebase.js';
-import { createUserProfile } from './firestoreService.js';
+import { auth, isFirebaseConfigured, isDemoAuthEnabled, usingEmulators } from './firebase.js';
+import { createUserProfile, getUserProfile } from './firestoreService.js';
+import { checkIsFirestoreAdmin } from './announcementService.js';
+import { isValidMccEmail } from '../utils/constants.js';
 import { 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
   signOut, 
   sendPasswordResetEmail,
+  sendEmailVerification,
+  applyActionCode,
+  reload,
   updateProfile,
+  getIdTokenResult,
   onAuthStateChanged 
 } from 'firebase/auth';
 
 const PROFILE_STORAGE_PREFIX = 'skillswap_profile_';
+const PENDING_REG_PREFIX = 'skillswap_pending_reg_';
 
 /** Administrator accounts (admin@…) never get a student profile. */
 export const isReservedAdminEmail = (email = '') => String(email).trim().toLowerCase().startsWith('admin@');
@@ -60,137 +67,309 @@ export const saveStoredUserProfile = (profileData) => {
 };
 
 /**
- * Retrieve stored admin session
- * @returns {object|null}
+ * Browser storage must NEVER independently establish administrator authorization.
+ * Returns null and purges any legacy stored admin session token.
+ * @returns {null}
  */
 export const getStoredAdminSession = () => {
-  try {
-    const raw = sessionStorage.getItem(ADMIN_SESSION_KEY) || localStorage.getItem(ADMIN_SESSION_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (err) {
-    console.warn('Could not read admin session:', err);
-  }
+  clearAdminSession();
   return null;
 };
 
 /**
- * Save active admin session
- * @param {object} adminData 
+ * No-op retained for backward compatibility; admin authority is never persisted in browser storage.
  */
-export const saveAdminSession = (adminData) => {
-  try {
-    const payload = JSON.stringify(adminData);
-    sessionStorage.setItem(ADMIN_SESSION_KEY, payload);
-    localStorage.setItem(ADMIN_SESSION_KEY, payload);
-  } catch (err) {
-    console.warn('Could not save admin session:', err);
-  }
-};
+export const saveAdminSession = () => {};
 
 /**
- * Clear active admin session
+ * Clear any legacy admin session entry from browser storage
  */
 export const clearAdminSession = () => {
   try {
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
-    localStorage.removeItem(ADMIN_SESSION_KEY);
+    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(ADMIN_SESSION_KEY);
   } catch (err) {
     console.warn('Could not clear admin session:', err);
   }
 };
 
 /**
- * Authenticate administrator into the Skill Swap Admin Control Center
- * @param {string} email 
- * @param {string} password 
- * @returns {Promise<object>} Admin session
+ * Verifies whether a Firebase-authenticated user holds server-trusted admin authority
+ * (custom token claim `admin === true` or `/admins/{uid}` Firestore allow-list membership).
  */
-export const loginAdmin = async (email, password) => {
-  const cleanEmail = (email || '').trim().toLowerCase();
-  
-  if (!cleanEmail.startsWith('admin@')) {
-    throw new Error('Access Denied: Only designated Mount Carmel College administrators can log in here.');
-  }
-
-  // Attempt real Firebase sign-in first
+export const verifyFirebaseAdminClaims = async (firebaseUser) => {
+  if (!firebaseUser?.uid) return false;
   try {
-    if (auth) {
-      await signInWithEmailAndPassword(auth, cleanEmail, password);
-    }
-  } catch (err) {
-    console.log('Admin Firebase login fallback note:', err.message);
-    const validDemoPass = ['admin', 'admin123', 'admin@mccblr', 'mccadmin'].includes(password);
-    if (!validDemoPass) {
-      throw new Error('Invalid administrative password. Enter your password or demo password "admin123".');
-    }
+    const tokenResult = await getIdTokenResult(firebaseUser);
+    if (tokenResult?.claims?.admin === true) return true;
+  } catch {
+    // Fall back to Firestore allow-list check below
   }
-
-  const adminSession = {
-    uid: 'mcc_admin_master',
-    email: cleanEmail,
-    displayName: 'MCC Administrator',
-    role: 'admin',
-    department: 'Academic Affairs & IT Coordination',
-    isAdmin: true,
-    authenticatedAt: new Date().toISOString(),
-  };
-
-  saveAdminSession(adminSession);
-  return adminSession;
+  return await checkIsFirestoreAdmin(firebaseUser.uid);
 };
 
 /**
- * Register a new Mount Carmel College student using Firebase Auth
+ * Authenticate administrator into the Skill Swap Admin Control Center.
+ * Production builds always enforce Firebase Auth + server-trusted claims or `/admins/{uid}`.
+ * Demo fallback is strictly disabled unless `isDemoAuthEnabled` is true (non-production explicit opt-in).
+ *
+ * @param {string} email
+ * @param {string} password
+ * @param {{ demoEnabled?: boolean, firebaseReady?: boolean, authClient?: object }} [options]
+ * @returns {Promise<object>} Verified admin metadata
+ */
+export const loginAdmin = async (email, password, options = {}) => {
+  const cleanEmail = (email || '').trim().toLowerCase();
+  const demoAllowed = options.demoEnabled ?? isDemoAuthEnabled;
+  const firebaseReady = options.firebaseReady ?? isFirebaseConfigured;
+  const authClient = options.authClient !== undefined ? options.authClient : auth;
+
+  if (!cleanEmail.startsWith('admin@')) {
+    throw new Error('Access Denied: Only designated Mount Carmel College administrators can log in here.');
+  }
+  if (!password) {
+    throw new Error('Administrator password is required.');
+  }
+
+  // Live / production path: fail closed if Firebase is missing or credentials fail
+  if (!demoAllowed) {
+    if (!authClient || !firebaseReady) {
+      throw new Error('Administrative authentication service is not configured. Demo login is disabled.');
+    }
+    const cred = await signInWithEmailAndPassword(authClient, cleanEmail, password);
+    const authorized = await verifyFirebaseAdminClaims(cred.user);
+    if (!authorized) {
+      await signOut(authClient).catch(() => {});
+      throw new Error('Access Denied: This account does not have verified administrator privileges.');
+    }
+    return {
+      uid: cred.user.uid,
+      email: cred.user.email,
+      displayName: cred.user.displayName || 'MCC Administrator',
+      role: 'admin',
+      isAdmin: true,
+      isDemo: false,
+      authenticatedAt: new Date().toISOString(),
+    };
+  }
+
+  // Explicit dev-only opt-in (`VITE_ENABLE_DEMO_AUTH=true` outside production builds)
+  if (authClient && firebaseReady) {
+    try {
+      const cred = await signInWithEmailAndPassword(authClient, cleanEmail, password);
+      const authorized = await verifyFirebaseAdminClaims(cred.user);
+      if (!authorized) {
+        await signOut(authClient).catch(() => {});
+        throw new Error('Access Denied: This account is not on the administrator allow-list.');
+      }
+      return {
+        uid: cred.user.uid,
+        email: cred.user.email,
+        displayName: cred.user.displayName || 'MCC Administrator',
+        role: 'admin',
+        isAdmin: true,
+        isDemo: false,
+        authenticatedAt: new Date().toISOString(),
+      };
+    } catch (err) {
+      if (usingEmulators) {
+        throw err;
+      }
+      console.log('Admin Firebase login fallback note (dev demo opt-in only):', err.message);
+    }
+  }
+
+  const validDemoPass = ['admin', 'admin123', 'admin@mccblr', 'mccadmin'].includes(password);
+  if (!validDemoPass) {
+    throw new Error('Invalid administrative password.');
+  }
+
+  // Memory-only dev preview session (never saved to localStorage)
+  return {
+    uid: 'mcc_admin_demo_preview',
+    email: cleanEmail,
+    displayName: 'MCC Administrator (Dev Demo)',
+    role: 'admin',
+    department: 'Academic Affairs & IT Coordination',
+    isAdmin: true,
+    isDemo: true,
+    authenticatedAt: new Date().toISOString(),
+  };
+};
+
+const buildVerificationActionSettings = () => {
+  if (typeof window === 'undefined') return undefined;
+  return {
+    url: `${window.location.origin}/verify-email`,
+    handleCodeInApp: false,
+  };
+};
+
+export const savePendingRegistrationMeta = (uid, meta = {}) => {
+  if (!uid || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(`${PENDING_REG_PREFIX}${uid}`, JSON.stringify(meta));
+  } catch (err) {
+    console.warn('Could not store pending registration metadata:', err);
+  }
+};
+
+export const getPendingRegistrationMeta = (uid) => {
+  if (!uid || typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(`${PENDING_REG_PREFIX}${uid}`);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const clearPendingRegistrationMeta = (uid) => {
+  if (!uid || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem(`${PENDING_REG_PREFIX}${uid}`);
+  } catch {}
+};
 
 /**
- * Register a new Mount Carmel College student using Firebase Auth and initialize their Firestore profile
- * 
+ * Register a new Mount Carmel College student using Firebase Auth and send email verification.
+ * Firestore profile initialization is deferred until the email is genuinely verified.
+ *
  * @param {string} email - Student email (@mccblr.edu.in)
  * @param {string} password - Minimum 6 characters
  * @param {object} metadata - Student metadata: { fullName, course, year }
- * @returns {Promise<object>} - { user, profile }
+ * @returns {Promise<object>} - { user, requiresVerification }
  */
 export const registerStudent = async (email, password, metadata = {}) => {
   if (!auth) {
     throw new Error('Firebase Auth is not initialized. Please verify your .env credentials.');
   }
-  if (isReservedAdminEmail(email)) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (isReservedAdminEmail(cleanEmail)) {
     throw new Error('This address is reserved for college administrators. Please use your student email.');
+  }
+  if (!isValidMccEmail(cleanEmail)) {
+    throw new Error('Registration is restricted to valid Mount Carmel College (@mccblr.edu.in) emails.');
   }
 
   // 1. Create the Firebase Authentication account
-  const userCredential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  const userCredential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
   const user = userCredential.user;
 
   // 2. Set Firebase displayName on the auth profile
-  if (metadata.fullName) {
+  const cleanName = (metadata.fullName || '').trim();
+  if (cleanName) {
     try {
-      await updateProfile(user, {
-        displayName: metadata.fullName.trim(),
-      });
+      await updateProfile(user, { displayName: cleanName });
     } catch (profileErr) {
       console.warn('Notice: Display name could not be updated on Firebase Auth:', profileErr);
     }
   }
 
-  // 3. Create initial student profile document in Cloud Firestore (users/{uid})
-  let firestoreProfile;
-  try {
-    firestoreProfile = await createUserProfile(user.uid, {
-      fullName: metadata.fullName || user.displayName || 'Carmel Student',
-      email: user.email,
-      course: metadata.course || 'BCA (Bachelor of Computer Applications)',
-      year: metadata.year || '3rd Year (Sem 5-6)',
-    });
-  } catch (firestoreErr) {
-    console.error('Failed to create student Firestore document:', firestoreErr);
-    throw new Error(`Account created, but database profile initialization failed: ${firestoreErr.message}`);
+  // 3. Persist pending profile metadata locally so profile initialization after verification preserves course/year
+  savePendingRegistrationMeta(user.uid, {
+    fullName: cleanName || user.displayName || 'Carmel Student',
+    email: user.email || cleanEmail,
+    course: metadata.course || 'BCA (Bachelor of Computer Applications)',
+    year: metadata.year || '3rd Year (Sem 5-6)',
+  });
+
+  // 4. Send Firebase email verification link before any Firestore profile write
+  await sendEmailVerification(user, buildVerificationActionSettings());
+
+  return { user, requiresVerification: !user.emailVerified };
+};
+
+/**
+ * Resend Firebase email verification to the signed-in user.
+ */
+export const resendVerificationEmail = async (user = null) => {
+  if (!auth) {
+    throw new Error('Firebase Auth is not initialized.');
+  }
+  const targetUser = user || auth.currentUser;
+  if (!targetUser) {
+    throw new Error('Please sign in first so we can resend your verification link.');
+  }
+  await sendEmailVerification(targetUser, buildVerificationActionSettings());
+};
+
+/**
+ * Reload the Firebase Auth user and force-refresh their ID token so the
+ * latest `email_verified` claim is available to Firestore Security Rules.
+ */
+export const refreshVerifiedUser = async (user = null) => {
+  if (!auth) {
+    throw new Error('Firebase Auth is not initialized.');
+  }
+  const targetUser = user || auth.currentUser;
+  if (!targetUser) return null;
+  await reload(targetUser);
+  await targetUser.getIdToken(true);
+  return auth.currentUser || targetUser;
+};
+
+/**
+ * Apply an incoming Firebase email verification action code (`oobCode`) and
+ * refresh the signed-in user's token if present.
+ */
+export const verifyEmailActionCode = async (oobCode) => {
+  if (!auth) {
+    throw new Error('Firebase Auth is not initialized.');
+  }
+  if (!oobCode) {
+    throw new Error('Missing verification code.');
+  }
+  await applyActionCode(auth, oobCode);
+  if (auth.currentUser) {
+    await refreshVerifiedUser(auth.currentUser);
+  }
+  return auth.currentUser || null;
+};
+
+/**
+ * Idempotently initialize the Firestore student profile (`users/{uid}`) ONLY after
+ * confirming the user's email is genuinely verified and refreshing their ID token.
+ */
+export const ensureVerifiedStudentProfile = async (user = null, metadata = {}) => {
+  if (!auth) {
+    throw new Error('Firebase Auth is not initialized.');
+  }
+  let targetUser = user || auth.currentUser;
+  if (!targetUser?.uid) {
+    throw new Error('Authenticated user is required to initialize a student profile.');
   }
 
-  // Cache initial profile for immediate UI hydration across tabs and refreshes
-  saveStoredUserProfile(firestoreProfile);
+  targetUser = await refreshVerifiedUser(targetUser);
+  if (!targetUser?.emailVerified) {
+    throw new Error('Please verify your @mccblr.edu.in email address before initializing your profile.');
+  }
 
-  return { user, profile: firestoreProfile };
+  // Check if profile already exists (idempotent recovery)
+  const existing = await getUserProfile(targetUser.uid);
+  if (existing && !existing.isDemo) {
+    clearPendingRegistrationMeta(targetUser.uid);
+    saveStoredUserProfile(existing);
+    return existing;
+  }
+
+  const pending = getPendingRegistrationMeta(targetUser.uid) || {};
+  const created = await createUserProfile(targetUser.uid, {
+    fullName: metadata.fullName || pending.fullName || targetUser.displayName || 'Carmel Student',
+    email: targetUser.email || pending.email || '',
+    course: metadata.course || pending.course || 'BCA (Bachelor of Computer Applications)',
+    year: metadata.year || pending.year || '3rd Year (Sem 5-6)',
+  });
+
+  // Confirm the write actually persisted in Firestore
+  const confirmed = await getUserProfile(targetUser.uid);
+  if (!confirmed || confirmed.isDemo) {
+    throw new Error('Profile initialization could not be confirmed in Cloud Firestore.');
+  }
+
+  clearPendingRegistrationMeta(targetUser.uid);
+  saveStoredUserProfile(confirmed);
+  return confirmed || created;
 };
 
 /**
@@ -259,7 +438,13 @@ export const mapFirebaseAuthError = (error) => {
 
   switch (code) {
     case 'auth/email-already-in-use':
-      return 'An account with this Mount Carmel College email already exists. Please log in instead.';
+      return 'An account with this Mount Carmel College email already exists. Please log in to verify your email or complete your profile.';
+    
+    case 'auth/expired-action-code':
+      return 'This email verification link has expired. Please request a new verification email.';
+
+    case 'auth/invalid-action-code':
+      return 'This email verification link is invalid or has already been used.';
     
     case 'auth/invalid-email':
       return 'Please enter a valid college email address format.';

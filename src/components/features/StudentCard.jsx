@@ -34,14 +34,11 @@ const StudentCard = ({ student, saved = false, onToggleSave, layout = 'grid', in
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: Math.min(index, 12) * 0.03 }}
-      className={`surface surface-interactive group relative flex overflow-hidden ${layout === 'list' ? 'flex-col gap-4 p-4 sm:flex-row sm:items-center' : 'flex-col p-5'}`}
+      className={`surface surface-interactive group relative flex overflow-hidden ${student.isTwoWay ? 'border-t-2 border-t-emerald-500/80' : ''} ${layout === 'list' ? 'flex-col gap-4 p-4 sm:flex-row sm:items-center' : 'flex-col p-5'}`}
     >
-      {student.isTwoWay && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-brand-500 to-carmel-500" />
-      )}
 
       <div className={`flex items-start gap-3.5 ${layout === 'list' ? 'sm:w-72 sm:shrink-0' : ''}`}>
-        <Link to={`/student/${student.uid}`} className="shrink-0">
+        <Link to={`/student/${student.uid}`} aria-label={`View ${student.fullName}'s profile`} className="shrink-0">
           <Avatar name={student.fullName} uid={student.uid} avatarId={student.avatar} size="lg" online={isActiveRecently(student)} />
         </Link>
         <div className="min-w-0 flex-1">
@@ -76,19 +73,20 @@ const StudentCard = ({ student, saved = false, onToggleSave, layout = 'grid', in
         <div>
           <p className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">Teaches</p>
           <div className="flex flex-wrap gap-1.5">
-            {teaches.slice(0, 4).map((skill) => (
+            {teaches.slice(0, 3).map((skill) => (
               <SkillChip key={skill} skill={skill} size="sm" highlight={theyTeach.has(skill.toLowerCase())} level={getSkillLevel(student, skill)} />
             ))}
-            {teaches.length > 4 && <span className="chip border-dashed border-slate-300 px-2 py-0.5 text-[11px] text-slate-500 dark:border-white/15">+{teaches.length - 4}</span>}
+            {teaches.length > 3 && <span className="chip border-dashed border-slate-300 px-2 py-0.5 text-[11px] text-slate-500 dark:border-white/15">+{teaches.length - 3}</span>}
             {teaches.length === 0 && <span className="text-xs text-slate-400">No skills listed yet</span>}
           </div>
         </div>
         <div>
           <p className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">Wants to learn</p>
           <div className="flex flex-wrap gap-1.5">
-            {(student.skillsToLearn || []).slice(0, 3).map((skill) => (
+            {(student.skillsToLearn || []).slice(0, 2).map((skill) => (
               <SkillChip key={skill} skill={skill} size="sm" highlight={(student.matchedICanTeach || []).some((s) => s.toLowerCase() === skill.toLowerCase())} />
             ))}
+            {(student.skillsToLearn || []).length > 2 && <span className="chip border-dashed border-slate-300 px-2 py-0.5 text-[11px] text-slate-500 dark:border-white/15">+{(student.skillsToLearn || []).length - 2}</span>}
             {(student.skillsToLearn || []).length === 0 && <span className="text-xs text-slate-400">—</span>}
           </div>
         </div>

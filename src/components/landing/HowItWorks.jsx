@@ -1,6 +1,5 @@
 import React from 'react';
 import { Compass, Users, ArrowLeftRight } from 'lucide-react';
-import Card from '../common/Card';
 
 const HowItWorks = () => {
   const steps = [
@@ -69,7 +68,7 @@ const HowItWorks = () => {
                     <div className={`w-14 h-14 rounded-2xl ${accentColors.iconBg} ring-1 border border-slate-200/60 dark:border-white/10 flex items-center justify-center font-bold shadow-sm group-hover:scale-105 transition-all duration-300`}>
                       <Icon size={26} />
                     </div>
-                    <span className="font-mono text-3xl font-black text-slate-300 dark:text-slate-700 select-none">
+                    <span aria-hidden="true" className="font-mono text-3xl font-black text-slate-500 dark:text-slate-400 select-none">
                       {item.step}
                     </span>
                   </div>

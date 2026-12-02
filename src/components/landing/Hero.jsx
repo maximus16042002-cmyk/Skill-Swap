@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Repeat, GraduationCap, CheckCircle2, Compass } from 'lucide-react';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
-import { COLLEGE_NAME, HERO_TAGLINE } from '../../utils/constants';
+import { COLLEGE_NAME } from '../../utils/constants';
 
 const Hero = () => {
   return (
@@ -19,14 +19,14 @@ const Hero = () => {
             
             {/* Campus exclusivity pill */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-carmel-800/60 text-carmel-300 text-xs font-semibold mb-6 shadow-sm backdrop-blur-md">
-              <GraduationCap size={15} className="text-gold-400" />
-              <span>{COLLEGE_NAME} • Official Peer Skill Exchange</span>
-              <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <GraduationCap size={15} className="shrink-0 text-gold-400" />
+              <span className="sm:hidden">{COLLEGE_NAME}</span>
+              <span className="hidden sm:inline">{COLLEGE_NAME} · Official Peer Skill Exchange</span>
             </div>
 
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.08] mb-6">
-              Find Skills. <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-brand-300 to-carmel-400">Share Skills.</span> Grow Together.
+              Find Skills. <span className="text-gold-400">Share Skills.</span> Grow Together.
             </h1>
 
             {/* Short explanation */}
@@ -68,21 +68,19 @@ const Hero = () => {
           <div className="lg:col-span-5">
             <div className="relative mx-auto max-w-md lg:max-w-none">
               
-              {/* Outer soft glow border */}
-              <div className="absolute -inset-1 bg-gradient-to-r from-brand-600 via-carmel-600 to-gold-500 rounded-3xl blur-xl opacity-40" />
-              
+              {/* Subtle frame border */}
               <div className="relative bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-2xl p-6 sm:p-7 space-y-5">
                 
                 {/* Header of Visual Preview */}
                 <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                    <Repeat size={14} className="text-brand-400" />
                     <span className="text-xs font-bold text-slate-700 dark:text-slate-300 tracking-wide uppercase">
-                      Live Exchange Pairing
+                      How a Two-Way Swap Works
                     </span>
                   </div>
                   <Badge variant="emerald" size="sm" className="font-bold">
-                    98% Match Compatibility
+                    Example Exchange
                   </Badge>
                 </div>
 

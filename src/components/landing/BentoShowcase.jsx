@@ -1,15 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { 
   Sparkles, 
   ArrowLeftRight, 
   ShieldCheck, 
-  GraduationCap, 
-  Repeat, 
-  CheckCircle2, 
   MapPin, 
-  Zap, 
-  Layers, 
-  Users2,
   Clock,
   ArrowRight
 } from 'lucide-react';
@@ -23,8 +17,6 @@ import { COLLEGE_NAME } from '../../utils/constants';
  * Features an asymmetric 6-tile bento layout with an interactive reciprocal matching demonstration.
  */
 const BentoShowcase = () => {
-  const [activeTab, setActiveTab] = useState('match');
-
   return (
     <section className="py-24 bg-slate-50/70 dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-850 transition-colors relative overflow-hidden">
       
@@ -52,7 +44,7 @@ const BentoShowcase = () => {
         {/* 1. Inspo-Style Hairline Stat Row */}
         <div className="mb-14 grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
           <div className="p-6 sm:p-7 text-center sm:text-left">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
               Tuition Cost
             </span>
             <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-mono">
@@ -64,7 +56,7 @@ const BentoShowcase = () => {
           </div>
 
           <div className="p-6 sm:p-7 text-center sm:text-left">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
               Account Security
             </span>
             <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-mono">
@@ -76,7 +68,7 @@ const BentoShowcase = () => {
           </div>
 
           <div className="p-6 sm:p-7 text-center sm:text-left">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
               Active Domains
             </span>
             <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-mono">
@@ -88,7 +80,7 @@ const BentoShowcase = () => {
           </div>
 
           <div className="p-6 sm:p-7 text-center sm:text-left">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
               Matching Engine
             </span>
             <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-mono">

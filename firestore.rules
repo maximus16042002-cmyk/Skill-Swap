@@ -87,9 +87,15 @@ service cloud.firestore {
 
     function isValidEmail(email) {
       return email is string &&
-        email.size() >= 3 &&
+        email.size() >= 15 &&
         email.size() <= 100 &&
-        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+        email.matches("^[a-zA-Z0-9._%+-]+@mccblr\\.edu\\.in$");
+    }
+
+    function isValidMeetingLink(link) {
+      return link is string &&
+        link.size() <= 300 &&
+        (link == '' || link.matches("^https?://[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}(/.*)?$"));
     }
 
     function isValidAvailability(avail) {
@@ -154,6 +160,9 @@ service cloud.firestore {
 
       allow create: if isOwner(userId) &&
                        request.resource.data.uid == userId &&
+                       request.resource.data.email == request.auth.token.email &&
+                       request.auth.token.email.matches("^[a-zA-Z0-9._%+-]+@mccblr\\.edu\\.in$") &&
+                       (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'anonymous') &&
                        isValidUser(request.resource.data) &&
                        request.resource.data.createdAt <= request.time;
 
@@ -380,7 +389,7 @@ service cloud.firestore {
         data.durationMinutes <= 480 &&
         data.mode in ['in-person', 'online'] &&
         isShortString(data.venue, 0, 200) &&
-        (!('meetingLink' in data) || isShortString(data.meetingLink, 0, 300)) &&
+        (!('meetingLink' in data) || isValidMeetingLink(data.meetingLink)) &&
         (!('notes' in data) || isShortString(data.notes, 0, 1000)) &&
         (!('cancelledBy' in data) || isUid(data.cancelledBy)) &&
         (!('completedAt' in data) || data.completedAt is timestamp) &&

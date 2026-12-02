@@ -7,14 +7,15 @@ import { AppDataProvider } from './context/AppDataContext';
 import { ProtectedRoute, PublicOnlyRoute, AdminRoute } from './components/common/ProtectedRoute';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import AppShell from './layouts/AppShell';
-import { Spinner } from './components/ui/primitives';
 
-// Public pages load eagerly (first paint); app pages are code-split per route.
+// Eager first-paint pages
 import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
 import NotFoundPage from './pages/NotFoundPage';
 
+// Code-split route pages
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const DiscoverPage = lazy(() => import('./pages/DiscoverPage'));
 const StudentProfilePage = lazy(() => import('./pages/StudentProfilePage'));
@@ -30,7 +31,7 @@ const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 
 const PageFallback = () => (
   <div className="flex min-h-[50vh] items-center justify-center text-slate-400">
-    <Spinner size={22} />
+    <div role="status" className="w-6 h-6 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" aria-label="Loading..." />
   </div>
 );
 
@@ -54,9 +55,10 @@ function App() {
                   {/* Public Landing route (always accessible) */}
                   <Route path="/" element={<LandingPage />} />
 
-                  {/* Public Auth routes (redirect to /dashboard if already logged in) */}
+                  {/* Public Auth routes (redirect to /dashboard if already logged in & verified) */}
                   <Route path="/login" element={<PublicOnlyRoute><LoginPage /></PublicOnlyRoute>} />
                   <Route path="/register" element={<PublicOnlyRoute><RegisterPage /></PublicOnlyRoute>} />
+                  <Route path="/verify-email" element={<VerifyEmailPage />} />
 
                   {/* Protected student app — persistent shell with live data */}
                   <Route element={<StudentApp />}>

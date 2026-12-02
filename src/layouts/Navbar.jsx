@@ -24,19 +24,19 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { getReceivedSwapRequests } from '../services/firestoreService';
 
-const Navbar = ({ isAuthenticatedLayout = false }) => {
+const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { currentUser, userProfile, logout, isAuthenticated, isAdmin, adminSession } = useAuth();
+  const { currentUser, userProfile, logout, isAuthenticated, isStudentReady, isAdmin, adminSession } = useAuth();
   const { theme, toggleTheme, isDark } = useTheme();
   const [inboundCount, setInboundCount] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
     const fetchPendingCount = async () => {
-      if (!currentUser?.uid) {
+      if (!currentUser?.uid || !isStudentReady) {
         setInboundCount(0);
         return;
       }
@@ -55,7 +55,7 @@ const Navbar = ({ isAuthenticatedLayout = false }) => {
     return () => {
       isMounted = false;
     };
-  }, [currentUser?.uid, location.pathname]);
+  }, [currentUser?.uid, isStudentReady, location.pathname]);
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
@@ -111,7 +111,7 @@ const Navbar = ({ isAuthenticatedLayout = false }) => {
           
           {/* Logo & Campus Tag */}
           <div className="flex items-center gap-3">
-            <Link to="/" className="flex items-center gap-2.5 group">
+            <Link to="/" className="flex items-center gap-2.5 group" aria-label="Skill Swap Home">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white flex items-center justify-center shadow-md shadow-brand-900/30 ring-1 ring-gold-500/30 group-hover:scale-105 transition-transform">
                 <Repeat size={19} className="group-hover:rotate-180 transition-transform duration-500 text-amber-200" />
               </div>
@@ -131,6 +131,7 @@ const Navbar = ({ isAuthenticatedLayout = false }) => {
           </div>
 
           {/* Desktop Navigation Links */}
+          {!minimal && (
           <nav className="hidden md:flex items-center gap-1.5 bg-slate-100/70 dark:bg-slate-900/90 p-1 rounded-2xl border border-slate-200/70 dark:border-white/10 backdrop-blur-md">
             {navLinks.map((item) => {
               const Icon = item.icon;
@@ -156,6 +157,7 @@ const Navbar = ({ isAuthenticatedLayout = false }) => {
               );
             })}
           </nav>
+          )}
 
           {/* Desktop Right Action Area: Theme Toggle + Profile / Auth */}
           <div className="hidden md:flex items-center gap-2.5">
@@ -170,13 +172,22 @@ const Navbar = ({ isAuthenticatedLayout = false }) => {
               {isDark ? <Sun size={17} className="text-amber-400" /> : <Moon size={17} />}
             </button>
 
+            {minimal ? (
+              currentUser ? (
+                <Button variant="ghost" size="sm" onClick={handleLogout} disabled={isLoggingOut}>
+                  {isLoggingOut ? <Loader2 size={15} className="animate-spin" /> : <LogOut size={15} />}
+                  Sign Out
+                </Button>
+              ) : null
+            ) : (
+            <>
             {/* Admin Portal Access Button */}
             <Link
               to={isAdmin ? "/admin" : "/admin/login"}
-              className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900/80 transition-colors flex items-center gap-1.5"
+              className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 hover:text-carmel-700 dark:hover:text-carmel-300 hover:border-carmel-300/60 transition-colors flex items-center gap-1.5"
               title={isAdmin ? "Open Admin Control Center" : "Administrative Login Portal"}
             >
-              <ShieldAlert size={14} className="text-rose-600 dark:text-rose-400" />
+              <ShieldAlert size={14} className="text-carmel-600 dark:text-carmel-400" />
               <span>Admin</span>
             </Link>
 
@@ -193,7 +204,7 @@ const Navbar = ({ isAuthenticatedLayout = false }) => {
                     <span className="font-bold text-slate-900 dark:text-slate-100 block leading-tight max-w-[130px] truncate">
                       {displayName}
                     </span>
-                    <span className="text-[10px] text-slate-400 dark:text-slate-500 block truncate">
+                    <span className="text-[10px] text-slate-600 dark:text-slate-400 block truncate">
                       {courseSnippet}
                     </span>
                   </div>
@@ -229,6 +240,8 @@ const Navbar = ({ isAuthenticatedLayout = false }) => {
                 </Link>
               </div>
             )}
+            </>
+            )}
           </div>
 
           {/* Mobile Actions: Theme Toggle + Menu Button */}
@@ -242,6 +255,14 @@ const Navbar = ({ isAuthenticatedLayout = false }) => {
             >
               {isDark ? <Sun size={18} className="text-amber-400" /> : <Moon size={18} />}
             </button>
+            {minimal ? (
+              currentUser ? (
+                <Button variant="ghost" size="sm" onClick={handleLogout} disabled={isLoggingOut}>
+                  {isLoggingOut ? <Loader2 size={15} className="animate-spin" /> : <LogOut size={15} />}
+                  Sign Out
+                </Button>
+              ) : null
+            ) : (
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -250,13 +271,14 @@ const Navbar = ({ isAuthenticatedLayout = false }) => {
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
+            )}
           </div>
 
         </div>
       </div>
 
       {/* Mobile Menu Drawer */}
-      {mobileMenuOpen && (
+      {!minimal && mobileMenuOpen && (
         <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-2 pb-5 space-y-2 shadow-lg animate-fadeIn">
           <div className="space-y-1">
             {navLinks.map((item) => {

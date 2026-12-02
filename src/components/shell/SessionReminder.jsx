@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AlarmClock, Radio, MapPin, Video, X, ArrowRight } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { getSessionEnd, otherParticipantName } from '../../utils/sessions';
-import { toDate, formatTime, firstName } from '../../utils/format';
+import { toDate, formatTime, firstName, safeUrl } from '../../utils/format';
 
 const SOON_MS = 60 * 60000;
 
@@ -14,7 +14,7 @@ const SOON_MS = 60 * 60000;
  */
 const SessionReminder = () => {
   const { sessions, uid } = useAppData();
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   const [dismissed, setDismissed] = useState(() => new Set());
 
   useEffect(() => {
@@ -59,8 +59,8 @@ const SessionReminder = () => {
               {s.mode === 'online' ? <Video size={13} className="mb-0.5 inline" /> : <MapPin size={13} className="mb-0.5 inline" />} {s.venue}
             </span>
           </p>
-          {s.mode === 'online' && s.meetingLink ? (
-            <a href={s.meetingLink} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-black text-slate-900 hover:bg-amber-50">
+          {s.mode === 'online' && safeUrl(s.meetingLink) ? (
+            <a href={safeUrl(s.meetingLink)} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-black text-slate-900 hover:bg-amber-50">
               Join <ArrowRight size={13} />
             </a>
           ) : (
