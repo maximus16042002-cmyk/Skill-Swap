@@ -145,15 +145,48 @@ const authRequest = async (path, body) => {
 };
 
 const ensureAuthUser = async (email, password, displayName) => {
+  let idToken;
+  let localId;
   try {
     const created = await authRequest('accounts:signUp', { email, password, returnSecureToken: true });
-    await authRequest('accounts:update', { idToken: created.idToken, displayName, returnSecureToken: false });
-    return created.localId;
+    idToken = created.idToken;
+    localId = created.localId;
   } catch (err) {
     if (!String(err.message).includes('EMAIL_EXISTS')) throw err;
     const signedIn = await authRequest('accounts:signInWithPassword', { email, password, returnSecureToken: true });
-    return signedIn.localId;
+    idToken = signedIn.idToken;
+    localId = signedIn.localId;
   }
+
+  await authRequest('accounts:update', {
+    idToken,
+    displayName,
+    returnSecureToken: false,
+  });
+
+  await authRequest('accounts:sendOobCode', {
+    requestType: 'VERIFY_EMAIL',
+    idToken,
+  });
+  // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request -- Local Firebase Auth Emulator requires HTTP on 127.0.0.1:9099
+  const oobRes = await fetch(`${AUTH_HOST}/emulator/v1/projects/${PROJECT_ID}/oobCodes`);
+  const oobJson = await oobRes.json();
+  const oobMatches = (oobJson.oobCodes || []).filter(
+    (c) => c.email?.toLowerCase() === email.toLowerCase() && c.requestType === 'VERIFY_EMAIL',
+  );
+  const oobCode = oobMatches[oobMatches.length - 1]?.oobCode;
+  if (!oobCode) {
+    throw new Error(`Expected verification oobCode for ${email} in Auth Emulator`);
+  }
+  await authRequest('accounts:update', { oobCode });
+
+  const lookup = await authRequest('accounts:lookup', { idToken });
+  const userRecord = lookup?.users?.[0];
+  if (!userRecord?.emailVerified) {
+    throw new Error(`Expected seeded emulator account ${email} to have emailVerified=true`);
+  }
+
+  return localId;
 };
 
 const emailFor = (s) => `${s.fullName.toLowerCase().split(' ').join('.')}@mccblr.edu.in`;

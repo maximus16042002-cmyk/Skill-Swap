@@ -16,12 +16,12 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole('heading', { name: /Hey Ananya/i })).toBeVisible();
 
-    // Open AI Study Planner modal and generate a roadmap
-    await page.getByRole('button', { name: /AI Study Planner/i }).click();
+    // Open Study Planner modal and generate a roadmap
+    await page.getByRole('button', { name: /(?:AI )?Study Planner/i }).click();
     await page.getByPlaceholder(/React\.js, Python/i).fill('Python');
     await page.getByRole('button', { name: /Generate Roadmap/i }).click();
     await expect(page.getByText(/Python for Beginners & Data Science/i)).toBeVisible();
-    await page.locator('button').filter({ has: page.locator('svg') }).first().click().catch(() => {});
+    await page.getByRole('button', { name: /Close/i }).first().click();
 
     // Navigate to Discover and filter
     await page.goto('/discover');

@@ -7,9 +7,15 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     const consoleErrors = [];
     const failedRequests = [];
 
+    const isExpectedGapiCspError = (text) =>
+      text.includes('https://apis.google.com/js/api.js') &&
+      text.includes('Content Security Policy');
+
     page.on('pageerror', (err) => pageErrors.push(err.message));
     page.on('console', (msg) => {
-      if (msg.type() === 'error') consoleErrors.push(msg.text());
+      if (msg.type() === 'error' && !isExpectedGapiCspError(msg.text())) {
+        consoleErrors.push(msg.text());
+      }
     });
     page.on('requestfailed', (req) => {
       // Ignore external font/third-party failures in isolated offline test environments

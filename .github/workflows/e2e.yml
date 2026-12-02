@@ -55,6 +55,7 @@ jobs:
         env:
           PLAYWRIGHT_ALL_BROWSERS: '1'
           VITE_USE_EMULATORS: 'true'
+          VITE_ENABLE_DEMO_AUTH: 'true'
         run: |
           npx -y firebase-tools@15.31.0 emulators:exec --only auth,firestore --project demo-skill-swap "node scripts/seed-emulator.mjs && npx playwright test"
 

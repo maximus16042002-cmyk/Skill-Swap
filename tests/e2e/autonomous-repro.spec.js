@@ -22,8 +22,8 @@ test.describe('Autonomous QA — Verified Remediation & Regression Suite', () =>
     }
     await page.waitForURL(url => url.pathname.includes('/dashboard'), { timeout: 15000 });
 
-    // Open AI Study Planner Modal
-    await page.getByRole('button', { name: /AI Study Planner/i }).click();
+    // Open Study Planner Modal
+    await page.getByRole('button', { name: /(?:AI )?Study Planner/i }).click();
 
     // Verify modal close button has an accessible name
     const modalCloseBtn = page.locator('div.fixed.z-50 button:has(svg.lucide-x)').first();

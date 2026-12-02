@@ -59,9 +59,10 @@ const AchievementsPage = () => {
 
           {/* Level ladder */}
           <div
+            tabIndex={0}
             role="region"
             aria-label="Level progression milestones"
-            className="relative mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4"
+            className="relative mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4 rounded-2xl focus:outline-hidden focus:ring-1 focus:ring-amber-400/50"
           >
             {LEVELS.map((l) => {
               const reached = xp.total >= l.min;
