@@ -38,7 +38,7 @@ jobs:
 
       - name: Upload k6 Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: k6-performance-summary
           path: k6-summary.json
@@ -75,7 +75,7 @@ jobs:
 
       - name: Upload CheckQuest Artifacts & Screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: checkquest-qa-artifacts
           path: |
