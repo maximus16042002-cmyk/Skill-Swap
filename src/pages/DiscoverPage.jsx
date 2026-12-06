@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { Compass, Search, LayoutGrid, List, SlidersHorizontal, X, Bookmark, ArrowLeftRight, Users, RotateCcw } from 'lucide-react';
+import { Compass, Search, LayoutGrid, List, SlidersHorizontal, X, Bookmark, ArrowLeftRight, Users, RotateCcw, School } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -11,7 +11,7 @@ import { getIcon } from '../components/ui/iconRegistry';
 import { advancedFilterStudents, extractUniqueTeachingSkills } from '../utils/matching';
 import { SKILL_CATALOG, SKILL_CATEGORY_NAMES, categorizeSkill } from '../utils/skillCatalog';
 import { WEEK_DAYS, ACADEMIC_YEARS } from '../utils/profile';
-import { MCC_COURSES } from '../utils/constants';
+import { COURSES, collegeDomain, collegeLabel } from '../utils/constants';
 import { toggleSavedStudent } from '../services/firestoreService';
 import { readPreference, writePreference } from '../utils/preferences';
 
@@ -51,6 +51,8 @@ const DiscoverPage = () => {
   const matchType = params.get('match') || 'all';
   const sortBy = params.get('sort') || 'best';
   const savedOnly = params.get('saved') === '1';
+  const myCollegeOnly = params.get('college') === 'mine';
+  const myCollege = collegeDomain(me?.email);
 
   const setParam = (key, value, fallback) => {
     const next = new URLSearchParams(params);
@@ -62,7 +64,7 @@ const DiscoverPage = () => {
   const savedIds = me?.savedStudents || [];
   const teachingSkills = useMemo(() => extractUniqueTeachingSkills(peers), [peers]);
 
-  const results = useMemo(() => advancedFilterStudents(peers, {
+  const matched = useMemo(() => advancedFilterStudents(peers, {
     searchQuery: q,
     selectedSkill: skill,
     category,
@@ -78,6 +80,11 @@ const DiscoverPage = () => {
     xpByUid,
     currentUserProfile: me,
   }), [peers, q, skill, category, course, year, day, matchType, savedOnly, savedIds, sortBy, ratings, xpByUid, me]);
+
+  const results = useMemo(
+    () => (myCollegeOnly && myCollege ? matched.filter((s) => collegeDomain(s.email) === myCollege) : matched),
+    [matched, myCollegeOnly, myCollege],
+  );
 
   const counts = useMemo(() => {
     const base = advancedFilterStudents(peers, { currentUserProfile: me });
@@ -95,6 +102,7 @@ const DiscoverPage = () => {
     year !== 'All' && { key: 'year', label: year.split('(')[0].trim() },
     day !== 'Any' && { key: 'day', label: `Free ${day}` },
     savedOnly && { key: 'saved', label: 'Saved' },
+    myCollegeOnly && { key: 'college', label: collegeLabel(myCollege) || 'My college' },
   ].filter(Boolean);
 
   const resetAll = () => setParams(new URLSearchParams(), { replace: true });
@@ -120,10 +128,9 @@ const DiscoverPage = () => {
   return (
     <div>
       <PageHeader
-        eyebrow="Mount Carmel College"
         title="Discover"
         icon={Compass}
-        description="Find classmates who teach what you want to learn and want what you can teach."
+        description="Find students who teach what you want to learn and want what you can teach."
         actions={(
           <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-white/[0.03]">
             {[{ id: 'grid', icon: LayoutGrid }, { id: 'list', icon: List }].map((l) => (
@@ -173,6 +180,16 @@ const DiscoverPage = () => {
             >
               <Bookmark size={14} /> Saved {savedIds.length > 0 && `(${savedIds.length})`}
             </button>
+            {myCollege && (
+              <button
+                type="button"
+                onClick={() => setParam('college', myCollegeOnly ? '' : 'mine', '')}
+                aria-pressed={myCollegeOnly}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${myCollegeOnly ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-400/40 dark:bg-brand-500/15 dark:text-brand-200' : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'}`}
+              >
+                <School size={14} /> My college
+              </button>
+            )}
             <button type="button" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters} className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${showFilters || activeFilters.length ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-400/40 dark:bg-brand-500/15 dark:text-brand-200' : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'}`}>
               <SlidersHorizontal size={14} /> Filters {activeFilters.length > 0 && `· ${activeFilters.length}`}
             </button>
@@ -204,7 +221,7 @@ const DiscoverPage = () => {
             </Select>
             <Select label="Course" value={course} onChange={(v) => setParam('course', v, 'All')}>
               <option value="All">All courses</option>
-              {MCC_COURSES.map((c) => <option key={c} value={c}>{c}</option>)}
+              {COURSES.map((c) => <option key={c} value={c}>{c}</option>)}
             </Select>
             <Select label="Year" value={year} onChange={(v) => setParam('year', v, 'All')}>
               <option value="All">Any year</option>

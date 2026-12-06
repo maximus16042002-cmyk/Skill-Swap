@@ -7,6 +7,7 @@ import { SkillChip, ProgressRing, StarRating, Pill } from '../ui/primitives';
 import { shortCourse, toMillis } from '../../utils/format';
 import { getSkillLevel } from '../../utils/skillCatalog';
 import { getLevelInfo } from '../../utils/gamification';
+import { collegeLabel } from '../../utils/constants';
 
 const isActiveRecently = (student) => Date.now() - toMillis(student.lastActiveAt) < 24 * 3600000;
 
@@ -48,6 +49,9 @@ const StudentCard = ({ student, saved = false, onToggleSave, layout = 'grid', in
           <p className="truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
             {student.headline || `${shortCourse(student.course)} · ${String(student.year || '').split('(')[0].trim()}`}
           </p>
+          {student.email && (
+            <p className="truncate text-[11px] text-slate-400 dark:text-slate-500">{collegeLabel(student.email)}</p>
+          )}
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {student.rating?.count ? (
               <StarRating value={student.rating.average} size={12} showValue count={student.rating.count} />

@@ -6,7 +6,7 @@ import { useAppData } from '../context/AppDataContext';
 import Avatar from '../components/ui/Avatar';
 import { PageHeader, Pill, StarRating, EmptyState, CardSkeleton } from '../components/ui/primitives';
 import { rankStudents } from '../utils/gamification';
-import { MCC_COURSES } from '../utils/constants';
+import { COURSES } from '../utils/constants';
 import { shortCourse } from '../utils/format';
 
 const PODIUM = [
@@ -41,7 +41,7 @@ const LeaderboardPage = () => {
         actions={(
           <select value={course} onChange={(e) => setCourse(e.target.value)} className="field h-10 w-auto py-2 text-sm font-semibold" aria-label="Filter by course">
             <option value="All">All courses</option>
-            {MCC_COURSES.map((c) => <option key={c} value={c}>{c}</option>)}
+            {COURSES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         )}
       />

@@ -40,7 +40,7 @@ export { calculateProfileCompletion };
 const formatSampleStudent = (s) => ({
   uid: s.id,
   fullName: s.name,
-  email: `${s.name.toLowerCase().replace(/[^a-z0-9]/g, '.')}@mccblr.edu.in`,
+  email: `${s.name.toLowerCase().replace(/[^a-z0-9]/g, '.')}@mountcarmeluniversity.edu.in`,
   course: s.course,
   year: s.year,
   bio: s.bio,
@@ -49,7 +49,7 @@ const formatSampleStudent = (s) => ({
   interests: s.category ? [s.category] : [],
   availability: {
     days: ['Monday', 'Wednesday', 'Friday'],
-    preferredTime: s.availability || 'MCC Library after class',
+    preferredTime: s.availability || 'Library after class',
   },
   headline: s.department ? `${s.department} · ${s.category}` : '',
   createdAt: null,
@@ -345,7 +345,7 @@ const mapStudentDoc = (docSnap) => {
   const data = docSnap.data();
   return {
     uid: data.uid || docSnap.id,
-    fullName: data.fullName || 'Mount Carmel Student',
+    fullName: data.fullName || 'Student',
     email: data.email || '',
     course: data.course || 'BCA (Bachelor of Computer Applications)',
     year: data.year || '3rd Year',
@@ -480,7 +480,7 @@ export const mapFirestoreError = (error) => {
 
   switch (code) {
     case 'permission-denied':
-      return 'Permission denied. Please verify you are signed in with an authorized Mount Carmel College account.';
+      return 'Permission denied. Make sure you are signed in with a verified college account.';
     case 'not-found':
       return 'The requested record could not be found.';
     case 'already-exists':
@@ -631,9 +631,9 @@ export const createSwapRequest = async ({
 
   const payload = {
     senderId,
-    senderName: (senderName || 'Mount Carmel Student').trim(),
+    senderName: (senderName || 'Student').trim(),
     receiverId,
-    receiverName: (receiverName || 'Mount Carmel Student').trim(),
+    receiverName: (receiverName || 'Student').trim(),
     senderSkillsToTeach: Array.isArray(senderSkillsToTeach) ? senderSkillsToTeach : [],
     senderSkillsToLearn: Array.isArray(senderSkillsToLearn) ? senderSkillsToLearn : [],
     receiverSkillsToTeach: Array.isArray(receiverSkillsToTeach) ? receiverSkillsToTeach : [],
@@ -815,8 +815,8 @@ export const updateSwapRequestStatus = async (requestId, newStatus, currentUserI
 export const buildConversationDoc = (requestId, request) => ({
   participants: [request.senderId, request.receiverId],
   participantNames: {
-    [request.senderId]: request.senderName || 'Mount Carmel Student',
-    [request.receiverId]: request.receiverName || 'Mount Carmel Student',
+    [request.senderId]: request.senderName || 'Student',
+    [request.receiverId]: request.receiverName || 'Student',
   },
   swapRequestId: requestId,
   lastMessage: '',

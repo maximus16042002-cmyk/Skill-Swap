@@ -32,6 +32,7 @@ import { getSkillLevel } from '../utils/skillCatalog';
 import { WEEK_DAYS, isDemoProfile } from '../utils/profile';
 import { shortCourse, timeAgo, toDate, firstName, toMillis, safeUrl } from '../utils/format';
 import { celebrate } from '../utils/celebrate';
+import { collegeLabel } from '../utils/constants';
 
 const LINK_ICONS = { github: Github, linkedin: Linkedin, portfolio: Globe, instagram: Instagram };
 
@@ -336,6 +337,7 @@ const StudentProfilePage = () => {
                 {student.headline && <p className="mt-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{student.headline}</p>}
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
                   <span className="flex items-center gap-1.5"><GraduationCap size={14} /> {shortCourse(student.course)} · {String(student.year || '').split('(')[0].trim()}</span>
+                  {student.email && <span>{collegeLabel(student.email)}</span>}
                   {rating ? <StarRating value={rating.average} size={13} showValue count={rating.count} /> : <span>No reviews yet</span>}
                   {activeToday && <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Active today</span>}
                 </div>

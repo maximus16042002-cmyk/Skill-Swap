@@ -87,9 +87,16 @@ service cloud.firestore {
 
     function isValidEmail(email) {
       return email is string &&
-        email.size() >= 15 &&
+        email.size() >= 8 &&
         email.size() <= 100 &&
-        email.matches("^[a-zA-Z0-9._%+-]+@mccblr\\.edu\\.in$");
+        isCollegeEmail(email);
+    }
+
+    // Any college email: the domain must end in .edu.in, .ac.in or .edu.
+    // Keep in step with ALLOWED_EMAIL_SUFFIXES in src/utils/constants.js.
+    function isCollegeEmail(email) {
+      return email is string &&
+        email.lower().matches("^[a-z0-9._%+-]+@([a-z0-9-]+\\.)+(edu\\.in|ac\\.in|edu)$");
     }
 
     function isValidMeetingLink(link) {
@@ -161,7 +168,7 @@ service cloud.firestore {
       allow create: if isOwner(userId) &&
                        request.resource.data.uid == userId &&
                        request.resource.data.email == request.auth.token.email &&
-                       request.auth.token.email.matches("^[a-zA-Z0-9._%+-]+@mccblr\\.edu\\.in$") &&
+                       isCollegeEmail(request.auth.token.email) &&
                        (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'anonymous') &&
                        isValidUser(request.resource.data) &&
                        request.resource.data.createdAt <= request.time;

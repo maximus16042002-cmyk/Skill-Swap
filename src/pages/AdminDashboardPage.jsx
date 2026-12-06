@@ -16,7 +16,7 @@ import { loadAdminData, adminDeleteReview } from '../services/adminService';
 import { adminOverrideSwapRequestStatus } from '../services/firestoreService';
 import { subscribeToAnnouncements, publishAnnouncement, deleteAnnouncement } from '../services/announcementService';
 import { aggregateRatings, rankStudents } from '../utils/gamification';
-import { MCC_COURSES, APP_NAME, COLLEGE_NAME } from '../utils/constants';
+import { COURSES, APP_NAME } from '../utils/constants';
 import { shortCourse, timeAgo, toMillis, toDate } from '../utils/format';
 import { usingEmulators } from '../services/firebase';
 
@@ -178,7 +178,7 @@ const AdminDashboardPage = () => {
     e.preventDefault();
     setPublishing(true);
     try {
-      await publishAnnouncement({ ...draft, authorName: 'MCC Academic Affairs' });
+      await publishAnnouncement({ ...draft, authorName: 'Skill Swap admin' });
       setDraft({ title: '', body: '', tone: 'info' });
       toast.success('Announcement published', { description: 'Every student sees it on their dashboard.' });
     } catch (err) {
@@ -196,7 +196,6 @@ const AdminDashboardPage = () => {
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-700 via-violet-600 to-carmel-600 text-amber-200 shadow-glow-brand"><Repeat size={18} /></span>
             <span className="leading-tight">
               <span className="block text-sm font-black text-slate-900 dark:text-white">{APP_NAME} Admin</span>
-              <span className="block text-[10px] font-bold text-carmel-600 dark:text-carmel-400">{COLLEGE_NAME}</span>
             </span>
           </Link>
           <Pill tone={live ? 'emerald' : 'amber'} className="ml-2 hidden sm:inline-flex">
@@ -206,7 +205,7 @@ const AdminDashboardPage = () => {
             <button type="button" onClick={refresh} className="rounded-xl p-2.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]" aria-label="Refresh data"><RefreshCw size={18} className={loading ? 'animate-spin' : ''} /></button>
             <button type="button" onClick={toggleTheme} className="rounded-xl p-2.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/[0.06]" aria-label="Toggle theme">{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
             <span className="hidden items-center gap-2 px-2 text-xs font-bold text-slate-600 dark:text-slate-300 md:flex">
-              <Avatar name="MCC Admin" uid="admin" avatarId="midnight" size="sm" />
+              <Avatar name="Admin" uid="admin" avatarId="midnight" size="sm" />
               {currentUser?.email || adminSession?.email}
             </span>
             <Button variant="outline" size="sm" onClick={signOut}><LogOut size={14} /> Sign out</Button>
@@ -310,7 +309,7 @@ const AdminDashboardPage = () => {
                     <input value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} placeholder="Search name, email, skill" className="field h-9 w-48 py-1.5 text-xs sm:w-64" aria-label="Search students" />
                     <select value={courseFilter} onChange={(e) => setCourseFilter(e.target.value)} className="field hidden h-9 w-auto py-1.5 text-xs sm:block" aria-label="Filter by course">
                       <option value="All">All courses</option>
-                      {MCC_COURSES.map((c) => <option key={c} value={c}>{shortCourse(c)}</option>)}
+                      {COURSES.map((c) => <option key={c} value={c}>{shortCourse(c)}</option>)}
                     </select>
                   </div>
                 )}

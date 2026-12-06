@@ -8,9 +8,9 @@ How to run the checks for Skill Swap, locally and in CI.
 |---|---|---|---|
 | Lint | ESLint 9 (`eslint.config.js`) | React hooks rules, unused code, `eval` and `javascript:` URLs | `npm run lint` |
 | Logic | Node test runner (`node:test`) | Matching, affinity ranking, XP and levels, sessions, `.ics` export, formatting | `node --test tests/logic.test.mjs` |
-| Auth and input guards | Node test runner (`node:test`) | `safeUrl`, the `@mccblr.edu.in` check, auth error messages | `node --test tests/security-and-auth.test.mjs` |
+| Auth and input guards | Node test runner (`node:test`) | `safeUrl`, the college email check, auth error messages | `node --test tests/security-and-auth.test.mjs` |
 | Swap request checks | Plain Node script | Swap request rules, service exports, status values | `node test-sprint6-requests.mjs` |
-| Firestore rules | `@firebase/rules-unit-testing` + emulator | 70 allow/deny tests across all collections | `npm run test:rules` |
+| Firestore rules | `@firebase/rules-unit-testing` + emulator | 72 allow/deny tests across all collections | `npm run test:rules` |
 | End-to-end and accessibility | Playwright + `@axe-core/playwright` | Routing, route guards, form validation, WCAG 2.1 AA checks, mobile sizes | `npm run test:e2e` |
 | Build size | Vite + `scripts/check-bundle-size.mjs` | Fails if a chunk goes over budget | `npm run build && npm run check:bundle` |
 

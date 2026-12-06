@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Award, Printer, X, ShieldCheck } from 'lucide-react';
-import { COLLEGE_NAME, APP_NAME } from '../../utils/constants';
+import { APP_NAME, collegeLabel } from '../../utils/constants';
 
 const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo, xp, completedSessionsCount = 0 }) => {
   const certRef = useRef(null);
@@ -13,7 +13,7 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
     year: 'numeric',
   });
 
-  const certId = `MCC-SS-${(studentProfile.uid || 'STUDENT').slice(0, 6).toUpperCase()}-${new Date().getFullYear()}`;
+  const certId = `SS-${(studentProfile.uid || 'STUDENT').slice(0, 6).toUpperCase()}-${new Date().getFullYear()}`;
   const skillsTaught = (studentProfile.skillsToTeach || []).slice(0, 4).join(', ') || 'Peer Knowledge Exchange';
 
   const handlePrint = () => {
@@ -65,10 +65,10 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
             <div className="relative space-y-2">
               <div className="flex justify-center items-center gap-2 mb-2">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-800 text-white font-black text-xl shadow">
-                  MCC
+                  SS
                 </span>
                 <span className="text-xs font-black text-brand-800 dark:text-brand-300">
-                  {COLLEGE_NAME}
+                  {collegeLabel(studentProfile.email) || APP_NAME}
                 </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">

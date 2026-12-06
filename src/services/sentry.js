@@ -35,9 +35,9 @@ export const initSentry = async () => {
           delete event.request.headers['Authorization'];
           delete event.request.headers['Cookie'];
         }
-        // Scrub email addresses matching student campus domains from exception messages
+        // Scrub email addresses matching any domain from exception messages
         if (event.message && typeof event.message === 'string') {
-          event.message = event.message.replace(/[a-zA-Z0-9._%+-]+@mccblr\.edu\.in/gi, '[REDACTED_CAMPUS_EMAIL]');
+          event.message = event.message.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/gi, '[REDACTED_EMAIL]');
         }
         return event;
       },

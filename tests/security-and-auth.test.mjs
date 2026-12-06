@@ -6,7 +6,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { safeUrl } from '../src/utils/format.js';
-import { isValidMccEmail } from '../src/utils/constants.js';
+import { isValidCollegeEmail, collegeDomain, collegeLabel } from '../src/utils/constants.js';
 import { resolveFirebaseEnvironment } from '../src/services/firebase.js';
 import {
   isReservedAdminEmail,
@@ -43,25 +43,31 @@ describe('URL sanitization (XSS prevention)', () => {
 });
 
 describe('Domain & role email validation', () => {
-  test('isValidMccEmail accepts valid @mccblr.edu.in addresses only', () => {
-    assert.equal(isValidMccEmail('ananya.sharma@mccblr.edu.in'), true);
-    assert.equal(isValidMccEmail('  Student_01@MCCBLR.EDU.IN  '), true);
+  test('isValidCollegeEmail accepts .edu.in, .ac.in and .edu college addresses', () => {
+    assert.equal(isValidCollegeEmail('ananya.sharma@mountcarmeluniversity.edu.in'), true);
+    assert.equal(isValidCollegeEmail('  Student_01@MountCarmelUniversity.EDU.IN  '), true);
+    assert.equal(isValidCollegeEmail('farah.khan@samplecollege.ac.in'), true);
+    assert.equal(isValidCollegeEmail('student@cs.example.edu'), true);
+    assert.equal(collegeDomain(' Ananya@MountCarmelUniversity.edu.in'), 'mountcarmeluniversity.edu.in');
+    assert.equal(collegeLabel('ananya@mountcarmeluniversity.edu.in'), 'Mount Carmel University');
+    assert.equal(collegeLabel('someone@other.ac.in'), 'other.ac.in');
   });
 
-  test('isValidMccEmail rejects external, empty-local-part, and spoofed domains', () => {
-    assert.equal(isValidMccEmail('student@gmail.com'), false);
-    assert.equal(isValidMccEmail('@mccblr.edu.in'), false);
-    assert.equal(isValidMccEmail('user@fake-mccblr.edu.in'), false);
-    assert.equal(isValidMccEmail('a@b@mccblr.edu.in'), false);
-    assert.equal(isValidMccEmail('bad email@mccblr.edu.in'), false);
-    assert.equal(isValidMccEmail(''), false);
-    assert.equal(isValidMccEmail(null), false);
+  test('isValidCollegeEmail rejects personal, empty-local-part and lookalike domains', () => {
+    assert.equal(isValidCollegeEmail('student@gmail.com'), false);
+    assert.equal(isValidCollegeEmail('@mountcarmeluniversity.edu.in'), false);
+    assert.equal(isValidCollegeEmail('user@edu.in.evil.com'), false);
+    assert.equal(isValidCollegeEmail('user@edu.in'), false);
+    assert.equal(isValidCollegeEmail('a@b@mountcarmeluniversity.edu.in'), false);
+    assert.equal(isValidCollegeEmail('bad email@mountcarmeluniversity.edu.in'), false);
+    assert.equal(isValidCollegeEmail(''), false);
+    assert.equal(isValidCollegeEmail(null), false);
   });
 
   test('isReservedAdminEmail detects admin@ prefix safely', () => {
-    assert.equal(isReservedAdminEmail('admin@mccblr.edu.in'), true);
-    assert.equal(isReservedAdminEmail('  ADMIN@mccblr.edu.in '), true);
-    assert.equal(isReservedAdminEmail('student@mccblr.edu.in'), false);
+    assert.equal(isReservedAdminEmail('admin@mountcarmeluniversity.edu.in'), true);
+    assert.equal(isReservedAdminEmail('  ADMIN@mountcarmeluniversity.edu.in '), true);
+    assert.equal(isReservedAdminEmail('student@mountcarmeluniversity.edu.in'), false);
   });
 });
 
@@ -74,9 +80,9 @@ describe('Auth error mapping & uninitialized guards', () => {
   });
 
   test('auth helpers fail cleanly when Firebase Auth is not configured', async () => {
-    await assert.rejects(() => registerStudent('a@mccblr.edu.in', 'Pass123!'), /not initialized/i);
-    await assert.rejects(() => loginStudent('a@mccblr.edu.in', 'Pass123!'), /not initialized/i);
-    await assert.rejects(() => resetStudentPassword('a@mccblr.edu.in'), /not initialized/i);
+    await assert.rejects(() => registerStudent('a@mountcarmeluniversity.edu.in', 'Pass123!'), /not initialized/i);
+    await assert.rejects(() => loginStudent('a@mountcarmeluniversity.edu.in', 'Pass123!'), /not initialized/i);
+    await assert.rejects(() => resetStudentPassword('a@mountcarmeluniversity.edu.in'), /not initialized/i);
   });
 });
 
@@ -116,15 +122,15 @@ describe('Admin authentication hardening & negative security tests (Priority 1)'
 
   test('loginAdmin fails closed in production mode and rejects demo credentials or unconfigured auth', async () => {
     await assert.rejects(
-      () => loginAdmin('admin@mccblr.edu.in', 'admin123', { demoEnabled: false, firebaseReady: false, authClient: null }),
+      () => loginAdmin('admin@mountcarmeluniversity.edu.in', 'admin123', { demoEnabled: false, firebaseReady: false, authClient: null }),
       /not configured|disabled/i
     );
     await assert.rejects(
-      () => loginAdmin('student@mccblr.edu.in', 'admin123', { demoEnabled: false, firebaseReady: true, authClient: {} }),
+      () => loginAdmin('student@mountcarmeluniversity.edu.in', 'admin123', { demoEnabled: false, firebaseReady: true, authClient: {} }),
       /Access Denied/i
     );
     await assert.rejects(
-      () => loginAdmin('admin@mccblr.edu.in', '', { demoEnabled: false, firebaseReady: true, authClient: {} }),
+      () => loginAdmin('admin@mountcarmeluniversity.edu.in', '', { demoEnabled: false, firebaseReady: true, authClient: {} }),
       /password is required/i
     );
   });

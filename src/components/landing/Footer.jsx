@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Repeat } from 'lucide-react';
-import { APP_NAME, COLLEGE_NAME } from '../../utils/constants';
+import { APP_NAME } from '../../utils/constants';
 
 const Footer = () => {
   return (
@@ -18,7 +18,7 @@ const Footer = () => {
             </Link>
             
             <p className="text-sm text-slate-400 max-w-sm leading-relaxed">
-              A skill exchange app for students of {COLLEGE_NAME}, Bengaluru.
+              A skill exchange app for college students.
             </p>
 
           </div>
@@ -66,14 +66,14 @@ const Footer = () => {
               About
             </h2>
             <p className="text-sm leading-relaxed text-slate-400">
-              Built as a 5th semester mini-project for the Agile Software Engineering course at {COLLEGE_NAME}. Sign-up needs a college email.
+              Built as a 5th semester mini-project for the Agile Software Engineering course at Mount Carmel College, Bengaluru (now Mount Carmel University). Sign-up needs a college email.
             </p>
           </div>
 
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-          <p>© {new Date().getFullYear()} {APP_NAME}. Made for {COLLEGE_NAME} students.</p>        </div>
+          <p>© {new Date().getFullYear()} {APP_NAME}. </p>        </div>
       </div>
     </footer>
   );

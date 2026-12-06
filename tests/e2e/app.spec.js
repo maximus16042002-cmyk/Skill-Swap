@@ -76,7 +76,7 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     await page.addInitScript(() => {
       localStorage.setItem('skillswap_admin_session', JSON.stringify({
         uid: 'forged_admin',
-        email: 'admin@mccblr.edu.in',
+        email: 'admin@mountcarmeluniversity.edu.in',
         isAdmin: true,
         role: 'admin',
       }));
@@ -91,7 +91,7 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     }
   });
 
-  test('registration form rejects non-MCC emails, weak/mismatched passwords, and unchecked terms', async ({ page }) => {
+  test('registration form rejects non-college emails, weak/mismatched passwords, and unchecked terms', async ({ page }) => {
     await page.goto('/register');
 
     await page.locator('#reg-fullName').fill('Test Student');
@@ -100,9 +100,9 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     await page.locator('#reg-confirmPassword').fill('DifferentPass123!');
     await page.getByRole('button', { name: /Create Student Account/i }).click();
 
-    await expect(page.getByText(/Mount Carmel College emails/i)).toBeVisible();
+    await expect(page.getByText(/Use your college email/i)).toBeVisible();
     await expect(page.getByText(/Passwords do not match/i)).toBeVisible();
-    await expect(page.getByText(/agree to Mount Carmel College collaboration guidelines/i)).toBeVisible();
+    await expect(page.getByText(/must agree to the community guidelines/i)).toBeVisible();
   });
 
   test('login form validates inputs and opens forgot password modal', async ({ page }) => {

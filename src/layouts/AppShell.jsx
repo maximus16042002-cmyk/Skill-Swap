@@ -17,7 +17,7 @@ import CommandPalette from '../components/shell/CommandPalette';
 import NotificationItem from '../components/shell/NotificationItem';
 import { markAllNotificationsRead, markNotificationRead } from '../services/notificationService';
 import { shortCourse } from '../utils/format';
-import { APP_NAME, COLLEGE_NAME } from '../utils/constants';
+import { APP_NAME } from '../utils/constants';
 import { usingEmulators } from '../services/firebase';
 import { DEMO_ACCOUNTS, DEMO_ADMIN } from '../utils/demoAccounts';
 import SessionReminder from '../components/shell/SessionReminder';
@@ -30,7 +30,6 @@ const Logo = ({ compact = false }) => (
     {!compact && (
       <span className="leading-tight">
         <span className="block text-base font-black tracking-tight text-slate-900 dark:text-white">{APP_NAME}</span>
-        <span className="block text-[10px] font-bold text-carmel-600 dark:text-carmel-400">{COLLEGE_NAME}</span>
       </span>
     )}
   </Link>
@@ -171,7 +170,7 @@ const UserMenu = ({ onSignOut, onSwitch }) => {
   const { userProfile, currentUser } = useAuth();
   const { levelInfo } = useAppData();
   const navigate = useNavigate();
-  const name = userProfile?.fullName || currentUser?.displayName || 'Carmel Student';
+  const name = userProfile?.fullName || currentUser?.displayName || 'Student';
   return (
     <Menu
       trigger={({ toggle }) => (

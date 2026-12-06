@@ -10,10 +10,10 @@ const INITIAL_CIRCLES = [
     hostName: 'Ananya Sharma',
     hostCourse: 'BCA 3rd Year',
     skill: 'Python',
-    venue: 'MCC Central Library Lab 2',
+    venue: 'Central Library Lab 2',
     dayTime: 'Every Tuesday & Thursday, 4:30 PM',
     maxSeats: 8,
-    members: ['ananya.s@mccblr.edu.in', 'pooja.h@mccblr.edu.in', 'rhea.m@mccblr.edu.in'],
+    members: ['ananya.s@mountcarmeluniversity.edu.in', 'pooja.h@mountcarmeluniversity.edu.in', 'rhea.m@mountcarmeluniversity.edu.in'],
     description: 'Weekly peer code-along focusing on real dataset wrangling, Pandas functions, and project building.',
   },
   {
@@ -25,7 +25,7 @@ const INITIAL_CIRCLES = [
     venue: 'Media Studies Common Room',
     dayTime: 'Every Wednesday, 3:30 PM',
     maxSeats: 6,
-    members: ['pooja.h@mccblr.edu.in', 'kavya.r@mccblr.edu.in'],
+    members: ['pooja.h@mountcarmeluniversity.edu.in', 'kavya.r@mountcarmeluniversity.edu.in'],
     description: 'Bring your laptop! We design portfolio components together and review each other’s user interfaces.',
   },
   {
@@ -37,7 +37,7 @@ const INITIAL_CIRCLES = [
     venue: 'Auditorium Quadrangle Garden',
     dayTime: 'Every Friday, 4:00 PM',
     maxSeats: 10,
-    members: ['diya.m@mccblr.edu.in'],
+    members: ['diya.m@mountcarmeluniversity.edu.in'],
     description: 'Low-stress impromptu speaking drills, body language feedback, and confidence building.',
   },
 ];
@@ -57,13 +57,13 @@ const StudyCirclesModal = ({ isOpen, onClose }) => {
   const [showHostForm, setShowHostForm] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newSkill, setNewSkill] = useState('');
-  const [newVenue, setNewVenue] = useState('MCC Central Library');
+  const [newVenue, setNewVenue] = useState('Central Library');
   const [newDayTime, setNewDayTime] = useState('Thursdays at 4:30 PM');
   const [newDesc, setNewDesc] = useState('');
 
   if (!isOpen) return null;
 
-  const userEmail = currentUser?.email || 'me@mccblr.edu.in';
+  const userEmail = currentUser?.email || 'me@mountcarmeluniversity.edu.in';
 
   const handleToggleRsvp = (circleId) => {
     setCircles((prev) => {
@@ -91,7 +91,7 @@ const StudyCirclesModal = ({ isOpen, onClose }) => {
     const newCircle = {
       id: `circle-${Date.now()}`,
       title: newTitle.trim(),
-      hostName: userProfile?.fullName || 'MCC Student',
+      hostName: userProfile?.fullName || 'Student',
       hostCourse: userProfile?.course || 'Student Mentor',
       skill: newSkill.trim(),
       venue: newVenue.trim(),

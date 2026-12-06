@@ -6,7 +6,7 @@
 import { toDate } from './format.js';
 
 export const CAMPUS_VENUES = [
-  'MCC Central Library — Reading Hall',
+  'Central Library — Reading Hall',
   'Computer Science Lab (Block C)',
   'Seminar Hall 2',
   'College Cafeteria',
@@ -111,7 +111,7 @@ export const buildIcs = (session, myUid, now = new Date()) => {
   const start = toDate(session.scheduledAt);
   const end = getSessionEnd(session);
   const partner = otherParticipantName(session, myUid);
-  const location = session.mode === 'online' ? (session.meetingLink || 'Online') : (session.venue || 'Mount Carmel College');
+  const location = session.mode === 'online' ? (session.meetingLink || 'Online') : (session.venue || 'On campus');
   const description = [
     `Skill Swap session with ${partner}.`,
     session.notes ? `Notes: ${session.notes}` : '',
@@ -121,7 +121,7 @@ export const buildIcs = (session, myUid, now = new Date()) => {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Mount Carmel College//Skill Swap//EN',
+    'PRODID:-//Skill Swap//Skill Swap//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -151,7 +151,7 @@ export const googleCalendarUrl = (session, myUid) => {
     text: `Skill Swap: ${session.skill} with ${partner}`,
     dates: `${toIcsDate(start)}/${toIcsDate(end)}`,
     details: `Skill Swap session with ${partner}.${session.notes ? `\n${session.notes}` : ''}`,
-    location: session.mode === 'online' ? (session.meetingLink || 'Online') : (session.venue || 'Mount Carmel College'),
+    location: session.mode === 'online' ? (session.meetingLink || 'Online') : (session.venue || 'On campus'),
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 };

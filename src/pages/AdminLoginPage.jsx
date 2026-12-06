@@ -17,7 +17,6 @@ import Card from '../components/common/Card';
 import PublicLayout from '../layouts/PublicLayout';
 import { 
   APP_NAME, 
-  COLLEGE_NAME, 
   ADMIN_CONFIG 
 } from '../utils/constants';
 import { useAuth } from '../context/AuthContext';
@@ -107,7 +106,7 @@ const AdminLoginPage = () => {
               Administrative Console
             </h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              {COLLEGE_NAME} • Moderation, Override & Supervision
+              Moderation for Skill Swap
             </p>
           </div>
 
@@ -135,7 +134,7 @@ const AdminLoginPage = () => {
                 placeholder={ADMIN_CONFIG.email}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                helperText="Official MCC IT / Department Administrator ID"
+                helperText="An email on the admin allow-list"
               />
 
               <Input
