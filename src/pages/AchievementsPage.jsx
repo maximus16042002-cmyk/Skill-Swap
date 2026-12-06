@@ -21,7 +21,6 @@ const AchievementsPage = () => {
       <PageHeader eyebrow="Your progress" title="Achievements" icon={Award} description="Earn XP by sharing skills and completing reviewed sessions. Unlock badges as you grow." />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Level card */}
         <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-900 p-6 text-white shadow-lift dark:border-white/10 dark:bg-gradient-to-br dark:from-slate-900 dark:to-brand-950 lg:col-span-2">
           <div className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-amber-400/10 blur-2xl" />
           <div className="relative flex flex-col items-center gap-6 sm:flex-row">
@@ -57,7 +56,6 @@ const AchievementsPage = () => {
             </div>
           </div>
 
-          {/* Level ladder */}
           <div
             tabIndex={0}
             role="region"
@@ -78,7 +76,6 @@ const AchievementsPage = () => {
           </div>
         </section>
 
-        {/* XP breakdown */}
         <Section title="Where your XP comes from" icon={Zap}>
           <ul className="space-y-3.5">
             {xp.breakdown.map((b) => (
@@ -105,7 +102,6 @@ const AchievementsPage = () => {
         </Section>
       </div>
 
-      {/* Badges */}
       <h2 className="mb-4 mt-10 flex items-center gap-2 text-lg font-black text-slate-900 dark:text-white"><Award size={20} className="text-amber-500" /> Badges</h2>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {sorted.map((a, i) => {

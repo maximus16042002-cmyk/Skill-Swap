@@ -179,7 +179,7 @@ const VerifyEmailPage = () => {
               </div>
             )}
 
-            {/* Case 1: Verified via action link while signed out */}
+            {/* 1. Verified through the email link while signed out */}
             {codeVerifiedSignedOut && !currentUser && (
               <div className="text-center space-y-4">
                 <Link
@@ -192,7 +192,7 @@ const VerifyEmailPage = () => {
               </div>
             )}
 
-            {/* Case 2: Signed in, email NOT verified yet */}
+            {/* 2. Signed in, email not verified yet */}
             {needsEmailVerification && (
               <div className="space-y-4">
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-brand-50/70 dark:bg-brand-950/40 border border-brand-200/70 dark:border-brand-800/50">
@@ -242,7 +242,7 @@ const VerifyEmailPage = () => {
               </div>
             )}
 
-            {/* Case 3: Signed in & verified, but Firestore profile incomplete (Recovery) */}
+            {/* 3. Verified, but the Firestore profile was never created */}
             {needsProfileRecovery && (
               <div className="space-y-4">
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50">
@@ -313,7 +313,7 @@ const VerifyEmailPage = () => {
               </div>
             )}
 
-            {/* Case 4: Visited /verify-email directly while signed out without an action code */}
+            {/* 4. Opened /verify-email directly, signed out, no action code */}
             {!currentUser && !oobCode && !codeVerifiedSignedOut && (
               <div className="text-center space-y-4">
                 <p className="text-sm text-slate-600 dark:text-slate-400">

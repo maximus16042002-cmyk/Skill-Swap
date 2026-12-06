@@ -116,7 +116,6 @@ const SessionCard = ({ session, onReview, compact = false, index = 0 }) => {
     >
       <div className={`absolute inset-y-0 left-0 w-1 bg-gradient-to-b ${tone}`} />
 
-      {/* Date block */}
       <div className="flex w-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 py-2 dark:border-white/[0.08] dark:bg-white/[0.03]">
         <span className="text-[10px] font-black uppercase tracking-wider text-carmel-600 dark:text-carmel-400">{start?.toLocaleDateString(undefined, { month: 'short' })}</span>
         <span className="text-2xl font-black leading-none tabular-nums text-slate-900 dark:text-white">{start?.getDate()}</span>
@@ -157,7 +156,6 @@ const SessionCard = ({ session, onReview, compact = false, index = 0 }) => {
 
         {session.notes && !compact && <p className="mt-2.5 line-clamp-2 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:bg-white/[0.03] dark:text-slate-300">“{session.notes}”</p>}
 
-        {/* Actions */}
         <div className="mt-3.5 flex flex-wrap items-center gap-2">
           {session.status === 'proposed' && isInvitee && (
             <>

@@ -41,7 +41,6 @@ const RegisterPage = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
 
-  // Password strength calculation
   const getPasswordStrength = (pwd) => {
     if (!pwd) return { score: 0, label: '', color: '', text: '' };
     let score = 0;
@@ -72,7 +71,6 @@ const RegisterPage = () => {
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
-    // Clear field-specific validation error
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
@@ -84,14 +82,12 @@ const RegisterPage = () => {
   const validate = () => {
     const newErrors = {};
 
-    // 1. Validate full name
     if (!formData.fullName.trim()) {
       newErrors.fullName = 'Full name is required';
     } else if (formData.fullName.trim().length < 2) {
       newErrors.fullName = 'Please enter your complete full name';
     }
 
-    // 2. Validate college email (Mount Carmel College domain check)
     if (!formData.email.trim()) {
       newErrors.email = 'College email is required';
     } else if (!formData.email.includes('@')) {
@@ -100,31 +96,26 @@ const RegisterPage = () => {
       newErrors.email = `Registration restricted to Mount Carmel College emails (${ALLOWED_EMAIL_DOMAIN})`;
     }
 
-    // 3. Validate course
     if (!formData.course) {
       newErrors.course = 'Please select your academic course';
     }
 
-    // 4. Validate year/semester
     if (!formData.yearSemester) {
       newErrors.yearSemester = 'Please select your year / semester';
     }
 
-    // 5. Validate password
     if (!formData.password) {
       newErrors.password = 'Password is required';
     } else if (formData.password.length < 6) {
       newErrors.password = 'Password must be at least 6 characters long';
     }
 
-    // 6. Validate confirm password
     if (!formData.confirmPassword) {
       newErrors.confirmPassword = 'Confirm your password';
     } else if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = 'Passwords do not match';
     }
 
-    // 7. Validate agreement checkbox
     if (!formData.agreeTerms) {
       newErrors.agreeTerms = 'You must agree to Mount Carmel College collaboration guidelines';
     }
@@ -168,13 +159,11 @@ const RegisterPage = () => {
   return (
     <PublicLayout>
       <div className="min-h-[calc(100vh-16rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        {/* Inspo ambient atmospheric lighting */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-brand-600/15 via-carmel-600/15 to-gold-500/15 blur-3xl pointer-events-none rounded-full" />
         <div className="absolute bottom-10 right-10 w-80 h-80 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-xl w-full space-y-6 relative z-10">
           
-          {/* Header */}
           <div className="text-center">
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group" aria-label="Skill Swap Home">
               <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white flex items-center justify-center shadow-lg shadow-brand-900/40 ring-1 ring-gold-500/30 group-hover:scale-105 group-hover:shadow-brand-900/50 transition-all duration-300">
@@ -196,7 +185,6 @@ const RegisterPage = () => {
           </div>
 
           <div className="bg-white/85 dark:bg-slate-900/85 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 rounded-3xl shadow-2xl p-7 sm:p-9 relative">
-            {/* Firebase Error Alert */}
             {firebaseError && (
               <div
                 role="alert"
@@ -236,7 +224,6 @@ const RegisterPage = () => {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 
-                {/* Full Name & Email */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
                     label="Full Name"
@@ -265,7 +252,6 @@ const RegisterPage = () => {
                   />
                 </div>
 
-                {/* Course & Year/Semester */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="reg-course" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider">
@@ -313,7 +299,6 @@ const RegisterPage = () => {
                   </div>
                 </div>
 
-                {/* Password & Confirm Password */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Input
                     label="Password"
@@ -346,7 +331,6 @@ const RegisterPage = () => {
                   />
                 </div>
 
-                {/* Password Strength Gauge */}
                 {formData.password && (
                   <div className="space-y-1.5 pt-1">
                     <div className="flex items-center justify-between text-xs">
@@ -364,7 +348,6 @@ const RegisterPage = () => {
                   </div>
                 )}
 
-                {/* Terms and Conditions Checkbox */}
                 <div className="pt-2">
                   <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600 dark:text-slate-400">
                     <input
@@ -385,7 +368,6 @@ const RegisterPage = () => {
                   )}
                 </div>
 
-                {/* Submit Button */}
                 <Button
                   type="submit"
                   size="lg"
@@ -397,7 +379,6 @@ const RegisterPage = () => {
                   <ArrowRight size={17} />
                 </Button>
 
-                {/* Link to Login */}
                 <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
                   Already registered?{' '}
                   <Link to="/login" className="font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300">

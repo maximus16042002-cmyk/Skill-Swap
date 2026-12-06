@@ -192,12 +192,12 @@ const PlatformTour = () => {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
-            <GraduationCap size={14} /> The complete exchange, in one app
+            <GraduationCap size={14} /> What the app does
           </span>
           <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
             From first match to <span className="text-brand-600 dark:text-brand-400">five-star session</span>
           </h2>
-          <p className="mt-3 text-base text-slate-600 dark:text-slate-400">Everything happens live — no WhatsApp groups, no lost messages, no forgotten meetups.</p>
+          <p className="mt-3 text-base text-slate-600 dark:text-slate-400">Matching, chat, scheduling and reviews all update live, so you don't need a separate WhatsApp group.</p>
         </div>
 
         <div className="mt-12 grid items-center gap-8 lg:grid-cols-2 lg:gap-14">

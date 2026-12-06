@@ -19,7 +19,7 @@ export const ThemeProvider = ({ children }) => {
       // LocalStorage access fallback
     }
 
-    // Default to Modern Collegiate Dark Mode
+    // Dark mode by default
     return 'dark';
   });
 

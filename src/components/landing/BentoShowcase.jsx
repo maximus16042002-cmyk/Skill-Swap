@@ -12,36 +12,32 @@ import Badge from '../common/Badge';
 import { COLLEGE_NAME } from '../../utils/constants';
 
 /**
- * BentoShowcase Component
- * Architectural UI component inspired by Inspo MCP Bento-Grid & Stat-Row archetypes.
- * Features an asymmetric 6-tile bento layout with an interactive reciprocal matching demonstration.
+ * Landing page section: a stat row and a 6-tile grid that explains how
+ * matching, sign-up, requests and admin moderation work.
  */
 const BentoShowcase = () => {
   return (
     <section className="py-24 bg-slate-50/70 dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-850 transition-colors relative overflow-hidden">
       
-      {/* Subtle ambient lighting */}
       <div className="absolute top-1/4 right-0 w-96 h-96 bg-brand-500/10 dark:bg-brand-500/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 left-0 w-96 h-96 bg-carmel-500/10 dark:bg-carmel-500/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         
-        {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 dark:bg-brand-950/80 border border-brand-200/80 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold mb-4 shadow-2xs">
             <Sparkles size={14} className="text-gold-400" />
-            <span>Collegiate Campus Architecture</span>
+            <span>How it fits together</span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.15] mb-5">
-            The Anatomy of a <span className="text-brand-500 dark:text-brand-400">Reciprocal</span> Skill Exchange
+            How a <span className="text-brand-500 dark:text-brand-400">Reciprocal</span> Skill Exchange
           </h2>
           <p className="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed">
-            Engineered exclusively for {COLLEGE_NAME}. We replace noisy chat groups with a structured barter economy, verified peer matching, and transparent exchange proposals.
+            Built for {COLLEGE_NAME}. Instead of asking around in chat groups, you find a match, send a request, and plan the session in one place.
           </p>
         </div>
 
-        {/* 1. Inspo-Style Hairline Stat Row */}
         <div className="mb-14 grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
           <div className="p-6 sm:p-7 text-center sm:text-left">
             <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-1">
@@ -51,7 +47,7 @@ const BentoShowcase = () => {
               ₹0<span className="text-brand-600 dark:text-brand-400 font-sans text-xl">.00</span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-              Strictly non-monetary. 1 hour of mentoring = 1 hour of learning.
+              No payments. You trade time and skills.
             </p>
           </div>
 
@@ -63,7 +59,7 @@ const BentoShowcase = () => {
               100<span className="text-gold-500 font-sans text-xl">%</span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-              Locked to official <strong className="text-slate-700 dark:text-slate-300">@mccblr.edu.in</strong> student credentials.
+              Sign-up needs a <strong className="text-slate-700 dark:text-slate-300">@mccblr.edu.in</strong> email.
             </p>
           </div>
 
@@ -72,10 +68,10 @@ const BentoShowcase = () => {
               Active Domains
             </span>
             <div className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight font-mono">
-              40<span className="text-carmel-500 font-sans text-xl">+</span>
+              75
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-              Spanning Tech, Business Analytics, Design, Languages, and Media.
+              Skills in the catalog, across tech, design, languages, music and more.
             </p>
           </div>
 
@@ -87,15 +83,13 @@ const BentoShowcase = () => {
               2-Way
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-              Deterministic mutual overlap scoring for balanced partnerships.
+              Scores both directions: what they teach you and what you teach them.
             </p>
           </div>
         </div>
 
-        {/* 2. Asymmetric Bento Grid (6 Irregular Tiles) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           
-          {/* Tile 1: Lead Card (Spans 2 columns on desktop) */}
           <div className="md:col-span-2 bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 text-white rounded-3xl p-7 sm:p-9 border border-brand-900/60 shadow-xl flex flex-col justify-between relative overflow-hidden group">
             
             <div className="absolute top-0 right-0 w-80 h-80 bg-brand-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -103,27 +97,25 @@ const BentoShowcase = () => {
             <div>
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs font-mono uppercase tracking-widest text-brand-300 bg-brand-900/70 border border-brand-700/60 px-3 py-1 rounded-full">
-                  Lead Architecture • Core Match Engine
+                  Matching
                 </span>
                 <span className="flex items-center gap-1.5 text-xs text-gold-400 font-semibold">
                   <span className="h-2 w-2 rounded-full bg-gold-400 animate-pulse" />
-                  Live Deterministic Engine
+                  Runs in the browser
                 </span>
               </div>
 
               <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3 text-white">
-                Two-Way Reciprocal Compatibility
+                Two-way matching
               </h3>
               <p className="text-slate-300 text-sm max-w-xl leading-relaxed mb-6">
-                Our algorithm evaluates both directions simultaneously. When Student A offers what Student B needs (+50%), and Student B offers what Student A needs (+50%), the platform highlights an exact <strong>100% Two-Way Synergy</strong>.
+                The score checks both directions. If A teaches something B wants, that's +50%. If B teaches something A wants, that's another +50%. Both together make a <strong>100% two-way match</strong>.
               </p>
             </div>
 
-            {/* Simulated Live Pair Exchange Box */}
             <div className="bg-slate-900/90 rounded-2xl p-4 sm:p-5 border border-brand-800/60 shadow-inner space-y-3">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                 
-                {/* Student A */}
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                   <div className="w-10 h-10 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-xs shadow-xs ring-1 ring-gold-500/30">
                     AS
@@ -134,13 +126,11 @@ const BentoShowcase = () => {
                   </div>
                 </div>
 
-                {/* Exchange Icon */}
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-900/60 border border-brand-700 text-brand-300 text-xs font-bold shrink-0">
                   <ArrowLeftRight size={14} className="text-gold-400" />
-                  <span>100% Mutual Synergy</span>
+                  <span>100% match</span>
                 </div>
 
-                {/* Student B */}
                 <div className="flex items-center gap-3 w-full sm:w-auto sm:text-right sm:flex-row-reverse">
                   <div className="w-10 h-10 rounded-xl bg-carmel-600 text-white font-bold flex items-center justify-center text-xs shadow-xs ring-1 ring-gold-500/30">
                     PR
@@ -154,14 +144,13 @@ const BentoShowcase = () => {
               </div>
 
               <div className="pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-                <span>Outcome: Both students learn without spending ₹1 in coaching fees.</span>
+                <span>Both of them learn something, and nobody pays.</span>
                 <span className="text-emerald-400 font-semibold">Matched in &lt; 2 minutes</span>
               </div>
             </div>
 
           </div>
 
-          {/* Tile 2: Domain Lockdown (1 column) */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-7 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:border-brand-300 dark:hover:border-brand-700 transition-colors">
             <div>
               <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-5 shadow-2xs">
@@ -171,10 +160,10 @@ const BentoShowcase = () => {
                 Zero Strangers
               </span>
               <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                Campus-Gated Security
+                College email only
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Sign-up is permanently restricted to official Mount Carmel College email IDs. Every student profile is authentic, accountable, and verified on campus.
+                You can only sign up with a Mount Carmel College email, and you have to verify it before your profile is created.
               </p>
             </div>
 
@@ -184,7 +173,6 @@ const BentoShowcase = () => {
             </div>
           </div>
 
-          {/* Tile 3: Structured Proposal Lifecycle (1 column) */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-7 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:border-brand-300 dark:hover:border-brand-700 transition-colors">
             <div>
               <div className="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-5 shadow-2xs">
@@ -194,10 +182,10 @@ const BentoShowcase = () => {
                 Exchange Workflow
               </span>
               <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                Formal Request Lifecycle
+                Swap requests
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Send targeted swap requests with customized session goals. Review incoming proposals with 1-click Accept or Decline actions, eliminating ghosting.
+                Send a request that says which skills you want to swap. The other student accepts or declines it.
               </p>
             </div>
 
@@ -208,20 +196,19 @@ const BentoShowcase = () => {
             </div>
           </div>
 
-          {/* Tile 4: Cross-Department Bridges (Spans 2 columns) */}
           <div className="md:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-7 sm:p-8 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 hover:border-brand-300 dark:hover:border-brand-700 transition-colors">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-brand-600 dark:text-brand-400 font-bold">
-                  Interdepartmental Synergy
+                  Across departments
                 </span>
                 <Badge variant="carmel" size="sm">Cross-Faculty</Badge>
               </div>
               <h4 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                Breaking Academic Silos Across Campus
+                Meet people outside your course
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 max-w-lg leading-relaxed">
-                Connect BCA coders with Journalism writers, B.Com accountants with Psychology researchers, and Data Scientists with digital creators.
+                A BCA student can learn writing from a Journalism student, or Excel from someone in B.Com.
               </p>
             </div>
 
@@ -241,7 +228,6 @@ const BentoShowcase = () => {
             </div>
           </div>
 
-          {/* Tile 5: Physical Campus Study Hubs (1 column) */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-7 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col justify-between hover:border-brand-300 dark:hover:border-brand-700 transition-colors">
             <div>
               <div className="w-11 h-11 rounded-2xl bg-gold-50 dark:bg-gold-950/70 text-gold-600 dark:text-gold-400 flex items-center justify-center mb-5 shadow-2xs">
@@ -254,31 +240,30 @@ const BentoShowcase = () => {
                 Campus Learning Hubs
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Coordinate in-person study slots at the Mount Carmel Central Library, Golden Jubilee block, or the quadrangle during free hours.
+                Pick a time and a place on campus, like the library, during free hours.
               </p>
             </div>
 
             <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Safe, vibrant, on-campus peer learning.
+              Or meet online if that's easier.
             </div>
           </div>
 
-          {/* Tile 6: Faculty & Administrative Oversight (Spans 2 columns) */}
           <div className="md:col-span-2 bg-gradient-to-r from-carmel-950/40 via-slate-900 to-brand-950/40 rounded-3xl p-7 sm:p-8 border border-carmel-900/50 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-mono uppercase tracking-widest text-carmel-400 font-bold">
-                  Administrative Supervision
+                  Admin
                 </span>
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-carmel-900/80 text-carmel-200 border border-carmel-700/60">
                   Moderator Console
                 </span>
               </div>
               <h4 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-                College Administration & Moderation
+                Admin console
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-400 max-w-lg leading-relaxed">
-                Department supervisors and administrators retain override controls to maintain decorum, resolve disputes, and analyze peer exchange metrics.
+                Admins can see usage charts, override a swap request's status, remove reviews and post announcements.
               </p>
             </div>
 

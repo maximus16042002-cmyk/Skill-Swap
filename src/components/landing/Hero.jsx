@@ -8,33 +8,27 @@ import { COLLEGE_NAME } from '../../utils/constants';
 const Hero = () => {
   return (
     <section className="relative overflow-hidden pt-12 pb-24 md:pt-20 md:pb-32 bg-gradient-to-b from-brand-950/20 via-slate-950 to-slate-950 text-slate-100 transition-colors">
-      {/* Background collegiate radial glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-tr from-brand-600/15 via-carmel-600/15 to-transparent blur-3xl pointer-events-none -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           
-          {/* Left Column: Headline, Description & CTAs */}
           <div className="lg:col-span-7 text-center lg:text-left">
             
-            {/* Campus exclusivity pill */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-carmel-800/60 text-carmel-300 text-xs font-semibold mb-6 shadow-sm backdrop-blur-md">
               <GraduationCap size={15} className="shrink-0 text-gold-400" />
               <span className="sm:hidden">{COLLEGE_NAME}</span>
-              <span className="hidden sm:inline">{COLLEGE_NAME} · Official Peer Skill Exchange</span>
+              <span className="hidden sm:inline">{COLLEGE_NAME} · Student skill exchange</span>
             </div>
 
-            {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.08] mb-6">
               Find Skills. <span className="text-gold-400">Share Skills.</span> Grow Together.
             </h1>
 
-            {/* Short explanation */}
             <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed font-normal">
-              Skill Swap connects Mount Carmel College students for mutual peer-to-peer learning. Teach what you excel at, learn what you're curious about — with zero money exchanged.
+              Skill Swap pairs Mount Carmel College students who can teach each other. You teach something you know, they teach something you want to learn. No money involved.
             </p>
 
-            {/* Primary & Secondary CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 mb-10">
               <Link to="/register" className="w-full sm:w-auto">
                 <Button size="lg" className="w-full sm:w-auto shadow-lg shadow-brand-900/50 bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-500 hover:to-brand-600 text-white border-0">
@@ -50,28 +44,24 @@ const Hero = () => {
               </Link>
             </div>
 
-            {/* Trust Badges */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-y-2.5 gap-x-6 text-xs text-slate-400 font-medium">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 size={15} className="text-gold-400" /> 100% Free Peer Learning
+                <CheckCircle2 size={15} className="text-gold-400" /> Free to use
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 size={15} className="text-gold-400" /> Mount Carmel College Students Only
+                <CheckCircle2 size={15} className="text-gold-400" /> MCC students only
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 size={15} className="text-gold-400" /> Direct Skill-for-Skill Trade
+                <CheckCircle2 size={15} className="text-gold-400" /> Skill for skill
               </span>
             </div>
           </div>
 
-          {/* Right Column: Visual Skill Exchange Preview Between Two Students */}
           <div className="lg:col-span-5">
             <div className="relative mx-auto max-w-md lg:max-w-none">
               
-              {/* Subtle frame border */}
               <div className="relative bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-3xl border border-slate-200/80 dark:border-white/10 shadow-2xl p-6 sm:p-7 space-y-5">
                 
-                {/* Header of Visual Preview */}
                 <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-2">
                     <Repeat size={14} className="text-brand-400" />
@@ -84,7 +74,6 @@ const Hero = () => {
                   </Badge>
                 </div>
 
-                {/* Student A Card Preview */}
                 <div className="bg-slate-50/90 dark:bg-slate-800/80 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700/80 hover:border-brand-400 dark:hover:border-brand-500 transition-colors">
                   <div className="flex items-center justify-between mb-2.5">
                     <div className="flex items-center gap-3">
@@ -114,15 +103,13 @@ const Hero = () => {
                   </div>
                 </div>
 
-                {/* Swap Match Connector */}
                 <div className="flex items-center justify-center -my-2 relative z-10">
                   <div className="flex items-center gap-2 px-3.5 py-1 bg-white dark:bg-slate-800 rounded-full border border-slate-200 dark:border-slate-700 shadow-md text-xs font-bold text-brand-600 dark:text-brand-400">
                     <Repeat size={14} className="text-gold-500 animate-spin-slow" />
-                    <span>Reciprocal Match Identified</span>
+                    <span>Two-way match</span>
                   </div>
                 </div>
 
-                {/* Student B Card Preview */}
                 <div className="bg-slate-50/90 dark:bg-slate-800/80 rounded-2xl p-4 border border-slate-200/70 dark:border-slate-700/80 hover:border-carmel-400 dark:hover:border-carmel-500 transition-colors">
                   <div className="flex items-center justify-between mb-2.5">
                     <div className="flex items-center gap-3">
@@ -152,11 +139,10 @@ const Hero = () => {
                   </div>
                 </div>
 
-                {/* Summary note */}
                 <div className="pt-1 text-center">
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     <Sparkles size={13} className="inline text-gold-500 mr-1" />
-                    Complementary skills paired directly without middleman costs.
+                    Each one teaches what the other wants to learn.
                   </p>
                 </div>
 

@@ -309,7 +309,6 @@ const StudentProfilePage = () => {
         <ArrowLeft size={16} /> Back to Discover
       </button>
 
-      {/* Hero */}
       <section className="surface overflow-hidden">
         <div className="relative h-36 sm:h-44" style={{ backgroundImage: avatarGradient(preset) }}>
           <div className="bg-grid absolute inset-0 opacity-30" />
@@ -376,7 +375,6 @@ const StudentProfilePage = () => {
         </div>
       </section>
 
-      {/* Quick stats */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {!isSelf && (
           <div className="surface flex items-center gap-3 p-4">

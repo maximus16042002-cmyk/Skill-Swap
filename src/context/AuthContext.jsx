@@ -79,13 +79,12 @@ export const AuthProvider = ({ children }) => {
   }, [currentUser?.uid]);
 
   useEffect(() => {
-    // Subscribe to Firebase Auth state listener
     const unsubscribe = subscribeToAuth(async (firebaseUser) => {
       if (firebaseUser) {
         setCurrentUser(firebaseUser);
         setProfileLoading(true);
 
-        // Immediate optimistic hydration from local cache
+        // Show the cached profile straight away
         const cached = getStoredUserProfile(firebaseUser.uid);
         if (cached) {
           setUserProfile(cached);
@@ -114,7 +113,7 @@ export const AuthProvider = ({ children }) => {
         }
 
         try {
-          // Authoritative fetch from Cloud Firestore: users/{uid}
+          // Then load the real profile from users/{uid}
           const firestoreDoc = await getUserProfile(firebaseUser.uid);
 
           if (firestoreDoc && !firestoreDoc.isDemo) {

@@ -13,7 +13,7 @@ import App from './App';
 import './index.css';
 import { initSentry } from './services/sentry';
 
-// Initialize privacy-safe Sentry error monitoring if configured
+// Sentry only starts if a DSN is set
 initSentry();
 
 ReactDOM.createRoot(document.getElementById('root')).render(

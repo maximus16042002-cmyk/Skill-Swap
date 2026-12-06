@@ -41,7 +41,6 @@ const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [quickEmail, setQuickEmail] = useState('');
   
-  // Forgot password modal state
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotLoading, setForgotLoading] = useState(false);
@@ -141,8 +140,7 @@ const LoginPage = () => {
     setForgotLoading(true);
 
     try {
-      // Real Firebase sendPasswordResetEmail
-      await resetPassword(forgotEmail.trim());
+        await resetPassword(forgotEmail.trim());
       setForgotSuccess(true);
     } catch (err) {
       console.error('Password reset error:', err);
@@ -160,13 +158,11 @@ const LoginPage = () => {
   return (
     <PublicLayout>
       <div className="min-h-[calc(100vh-16rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        {/* Inspo ambient atmospheric lighting */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-brand-600/15 via-carmel-600/15 to-gold-500/15 blur-3xl pointer-events-none rounded-full" />
         <div className="absolute bottom-10 right-10 w-80 h-80 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-md w-full space-y-6 relative z-10">
           
-          {/* Brand & College Header */}
           <div className="text-center">
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group" aria-label="Skill Swap Home">
               <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white flex items-center justify-center shadow-lg shadow-brand-900/40 ring-1 ring-gold-500/30 group-hover:scale-105 group-hover:shadow-brand-900/50 transition-all duration-300">
@@ -188,7 +184,6 @@ const LoginPage = () => {
           </div>
 
           <div className="bg-white/85 dark:bg-slate-900/85 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 rounded-3xl shadow-2xl p-7 sm:p-9 relative">
-            {/* Friendly Firebase Error Message */}
             {firebaseError && (
               <div
                 role="alert"
@@ -228,7 +223,6 @@ const LoginPage = () => {
                 autoComplete="current-password"
               />
 
-              {/* Remember Me & Forgot Password UI */}
               <div className="flex items-center justify-between text-xs pt-1">
                 <label className="flex items-center gap-2 cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
                   <input
@@ -257,7 +251,7 @@ const LoginPage = () => {
                 <DemoModePanel onSignIn={quickLogin} busyEmail={quickEmail} />
               ) : isDemoAuthEnabled ? (
                 <>
-              {/* Quick Fill Demo Presets for Presentations (dev opt-in only) */}
+              {/* Demo presets, only shown when enabled in dev */}
               <div className="p-2 sm:p-2.5 rounded-2xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-white/5 flex items-center justify-between text-xs backdrop-blur-xs">
                 <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 pl-1">
                   Demo Presets:
@@ -293,7 +287,6 @@ const LoginPage = () => {
                 </>
               ) : null}
 
-              {/* Primary Login Button */}
               <Button
                 type="submit"
                 size="lg"
@@ -306,7 +299,6 @@ const LoginPage = () => {
               </Button>
             </form>
 
-            {/* Link to Registration */}
             <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
               New to Skill Swap?{' '}
               <Link to="/register" className="font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300">
@@ -314,7 +306,6 @@ const LoginPage = () => {
               </Link>
             </div>
 
-            {/* Link to Admin Portal */}
             <div className="mt-3 text-center">
               <Link
                 to="/admin/login"
@@ -325,7 +316,6 @@ const LoginPage = () => {
             </div>
           </div>
 
-          {/* Campus exclusivity reminder */}
           <div className="text-center text-xs text-slate-500 dark:text-slate-400">
             Platform exclusive to Mount Carmel College students & faculty.
           </div>
@@ -333,7 +323,6 @@ const LoginPage = () => {
         </div>
       </div>
 
-      {/* Forgot Password Modal (Connected to Firebase sendPasswordResetEmail) */}
       <Modal
         isOpen={isForgotModalOpen}
         onClose={() => setIsForgotModalOpen(false)}

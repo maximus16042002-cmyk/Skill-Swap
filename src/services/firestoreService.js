@@ -386,8 +386,7 @@ export const getStudentProfiles = async (currentUid = null) => {
 
       querySnapshot.forEach((docSnap) => {
         const student = mapStudentDoc(docSnap);
-        // Skip the current logged-in user if specified
-        if (currentUid && (student.uid === currentUid || docSnap.id === currentUid)) return;
+            if (currentUid && (student.uid === currentUid || docSnap.id === currentUid)) return;
         profiles.push(student);
       });
     } catch (error) {
@@ -763,7 +762,6 @@ export const updateSwapRequestStatus = async (requestId, newStatus, currentUserI
 
     const data = snap.data();
 
-    // Verify current user is receiver
     if (currentUserId && data.receiverId !== currentUserId) {
       throw new Error('Only the recipient of this request can accept or reject it.');
     }
@@ -1045,14 +1043,12 @@ export const adminGetAllSwapRequests = async () => {
     }
   }
 
-  // Retrieve cached / demo requests
   let localRequests = getStoredAdminRequests();
   if (!localRequests) {
     localRequests = DEFAULT_DEMO_SWAP_REQUESTS;
     saveStoredAdminRequests(localRequests);
   }
 
-  // Merge unique by ID
   const map = new Map();
   localRequests.forEach((req) => map.set(req.id, req));
   firestoreList.forEach((req) => map.set(req.id, req));
@@ -1173,12 +1169,10 @@ export const adminGetAllStudents = async () => {
   }
 
   const map = new Map();
-  // Add sample students
   SAMPLE_STUDENTS.forEach((s) => {
     const formatted = formatSampleStudent(s);
     map.set(formatted.uid, formatted);
   });
-  // Overlay Firestore students
   firestoreStudents.forEach((s) => map.set(s.uid, s));
 
   return Array.from(map.values());

@@ -9,7 +9,6 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-slate-850">
           
-          {/* Brand Info */}
           <div className="md:col-span-2 space-y-4">
             <Link to="/" className="inline-flex items-center gap-2.5 text-white font-bold text-lg group">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 flex items-center justify-center text-white shadow-md shadow-brand-900/40 ring-1 ring-gold-500/30 group-hover:scale-105 transition-transform">
@@ -19,18 +18,17 @@ const Footer = () => {
             </Link>
             
             <p className="text-sm text-slate-400 max-w-sm leading-relaxed">
-              A peer-to-peer student skill exchange barter network engineered exclusively for the students of {COLLEGE_NAME} (Bengaluru).
+              A skill exchange app for students of {COLLEGE_NAME}, Bengaluru.
             </p>
 
             <div className="inline-flex items-center gap-2 text-xs text-brand-300 font-mono bg-white/5 px-3 py-1.5 rounded-xl border border-white/10 backdrop-blur-xs">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>{SPRINT_INFO.currentSprint}</span>
               <span>•</span>
-              <span>Inspo UI Architecture</span>
+              <span>Student project</span>
             </div>
           </div>
 
-          {/* Quick Links */}
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
               Platform Pages
@@ -72,7 +70,6 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Academic & College Details */}
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
               Academic Context
@@ -83,18 +80,17 @@ const Footer = () => {
               <li>Individual Mini-Project (5th Semester)</li>
               <li>2-Week Development Cycle</li>
               <li className="pt-2 text-slate-400">
-                Exclusive to enrolled students with official college credentials.
+                Only for students with a college email.
               </li>
             </ul>
           </div>
 
         </div>
 
-        {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-          <p>© {new Date().getFullYear()} {APP_NAME}. Crafted for {COLLEGE_NAME} students.</p>
+          <p>© {new Date().getFullYear()} {APP_NAME}. Made for {COLLEGE_NAME} students.</p>
           <p className="flex items-center gap-1.5">
-            Built with <Heart size={13} className="text-rose-500 fill-rose-500" /> following Agile Software Engineering principles
+            Built with <Heart size={13} className="text-rose-500 fill-rose-500" /> for the ASE course
           </p>
         </div>
       </div>

@@ -52,15 +52,14 @@ function App() {
             <AuthProvider>
               <Suspense fallback={<PageFallback />}>
                 <Routes>
-                  {/* Public Landing route (always accessible) */}
                   <Route path="/" element={<LandingPage />} />
 
-                  {/* Public Auth routes (redirect to /dashboard if already logged in & verified) */}
+                  {/* Logged-in, verified users get redirected to /dashboard */}
                   <Route path="/login" element={<PublicOnlyRoute><LoginPage /></PublicOnlyRoute>} />
                   <Route path="/register" element={<PublicOnlyRoute><RegisterPage /></PublicOnlyRoute>} />
                   <Route path="/verify-email" element={<VerifyEmailPage />} />
 
-                  {/* Protected student app — persistent shell with live data */}
+                  {/* Student pages share one shell and one live data context */}
                   <Route element={<StudentApp />}>
                     <Route path="/dashboard" element={<DashboardPage />} />
                     <Route path="/discover" element={<DiscoverPage />} />
@@ -75,12 +74,10 @@ function App() {
                     <Route path="/notifications" element={<NotificationsPage />} />
                   </Route>
 
-                  {/* Administrative Routes */}
                   <Route path="/admin/login" element={<AdminLoginPage />} />
                   <Route path="/admin" element={<AdminRoute><AdminDashboardPage /></AdminRoute>} />
                   <Route path="/admin/dashboard" element={<Navigate to="/admin" replace />} />
 
-                  {/* 404 Catch-all */}
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </Suspense>

@@ -135,7 +135,6 @@ const DiscoverPage = () => {
         )}
       />
 
-      {/* Search + quick controls */}
       <div className="surface sticky top-[4.5rem] z-10 mb-5 p-3 backdrop-blur-xl sm:p-4">
         <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center">
           <div className="relative flex-1 min-w-0">
@@ -180,7 +179,6 @@ const DiscoverPage = () => {
           </div>
         </div>
 
-        {/* Category chips */}
         <div className="mask-fade-x -mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-0.5 no-scrollbar">
           {['All', ...SKILL_CATEGORY_NAMES].map((c) => {
             const Icon = c === 'All' ? Users : getIcon(SKILL_CATALOG[c].icon);
@@ -220,7 +218,6 @@ const DiscoverPage = () => {
         )}
       </div>
 
-      {/* Result summary */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <p className="text-sm font-bold text-slate-600 dark:text-slate-300">
           {ready.students ? `${results.length} student${results.length === 1 ? '' : 's'}` : 'Loading students…'}

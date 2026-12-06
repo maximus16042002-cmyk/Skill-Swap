@@ -77,7 +77,6 @@ const CategoryShowcase = () => {
     <section className="py-24 bg-white dark:bg-slate-950 border-y border-slate-200/80 dark:border-slate-800 transition-colors relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-50 dark:bg-brand-950/80 border border-brand-200/80 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold mb-3 shadow-2xs">
@@ -87,7 +86,7 @@ const CategoryShowcase = () => {
               Popular Skill Categories
             </h2>
             <p className="mt-3 text-slate-600 dark:text-slate-300 text-base leading-relaxed">
-              Find peers offering practical knowledge across technical, creative, academic, and personal domains.
+              Some of the things students teach each other.
             </p>
           </div>
 
@@ -96,13 +95,12 @@ const CategoryShowcase = () => {
               to="/discover"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 text-xs font-bold text-slate-800 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-500/30 transition-all shadow-xs group"
             >
-              <span>Explore all skills directory</span>
+              <span>See all skills</span>
               <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
         </div>
 
-        {/* Categories Bento Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {categories.map((cat, idx) => {
             const Icon = cat.icon;

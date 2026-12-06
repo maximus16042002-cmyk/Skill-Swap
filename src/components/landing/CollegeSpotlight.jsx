@@ -5,7 +5,6 @@ import { COLLEGE_NAME } from '../../utils/constants';
 const CollegeSpotlight = () => {
   return (
     <section className="py-24 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100 transition-colors relative overflow-hidden">
-      {/* Ambient background glow */}
       <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -13,7 +12,6 @@ const CollegeSpotlight = () => {
         <div className="bg-slate-900/90 backdrop-blur-xl rounded-3xl border border-white/10 shadow-xl overflow-hidden">
           <div className="grid lg:grid-cols-12 gap-8 items-center p-8 sm:p-12 lg:p-14">
             
-            {/* Left Content */}
             <div className="lg:col-span-7 space-y-6">
               
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-950/80 border border-brand-800 text-brand-300 text-xs font-semibold shadow-2xs">
@@ -22,11 +20,11 @@ const CollegeSpotlight = () => {
               </div>
 
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
-                Crafted Exclusively For The Mount Carmel Student Community
+                Made for Mount Carmel College students
               </h2>
 
               <p className="text-slate-300 text-base leading-relaxed">
-                Unlike open public platforms where you interact with strangers, Skill Swap is built specifically for the students of {COLLEGE_NAME}. We provide a trusted, secure, and familiar environment to collaborate with your fellow Carmelite peers.
+                Skill Swap is only for students of {COLLEGE_NAME}. Everyone you match with is someone from your own college.
               </p>
 
               <div className="grid sm:grid-cols-2 gap-4 pt-2">
@@ -36,7 +34,7 @@ const CollegeSpotlight = () => {
                   <div>
                     <h3 className="text-xs font-bold text-slate-100">Verified Campus Access</h3>
                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                       Restricted to MCC student accounts, ensuring authentic peer exchanges.
+                       Only MCC student emails can sign up.
                     </p>
                   </div>
                 </div>
@@ -44,9 +42,9 @@ const CollegeSpotlight = () => {
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-800/60 border border-white/5">
                   <MapPin size={20} className="text-brand-400 shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="text-xs font-bold text-slate-100">In-Person Campus Hubs</h3>
+                    <h3 className="text-xs font-bold text-slate-100">Meet on campus</h3>
                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                      Coordinate study sessions at the college library, quadrangle, or cafeteria.
+                      Plan sessions at the library, the quadrangle or the canteen.
                     </p>
                   </div>
                 </div>
@@ -54,9 +52,9 @@ const CollegeSpotlight = () => {
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-800/60 border border-white/5">
                   <Building2 size={20} className="text-brand-400 shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="text-xs font-bold text-slate-100">Cross-Department Synergy</h3>
+                    <h3 className="text-xs font-bold text-slate-100">Across departments</h3>
                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                      Bridge Computer Science, Commerce, Media, and Life Sciences for unique skill blends.
+                      Learn from students in other courses.
                     </p>
                   </div>
                 </div>
@@ -64,9 +62,9 @@ const CollegeSpotlight = () => {
                 <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-800/60 border border-white/5">
                   <Sparkles size={20} className="text-gold-400 shrink-0 mt-0.5" />
                   <div>
-                    <h3 className="text-xs font-bold text-slate-100">Zero Monetary Cost</h3>
+                    <h3 className="text-xs font-bold text-slate-100">No money</h3>
                     <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-                      Pure barter economy: exchange one hour of your skill for one hour of theirs.
+                      You teach what you know and learn what they know.
                     </p>
                   </div>
                 </div>
@@ -75,7 +73,6 @@ const CollegeSpotlight = () => {
 
             </div>
 
-            {/* Right Graphic / Campus Card */}
             <div className="lg:col-span-5">
               <div className="bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 rounded-3xl p-7 text-white shadow-2xl border border-white/10 space-y-6 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-48 h-48 bg-brand-500/20 rounded-full blur-2xl pointer-events-none" />
@@ -95,7 +92,7 @@ const CollegeSpotlight = () => {
                     Learn together, right here on campus.
                   </h3>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    "Skill Swap turns our Mount Carmel campus into a decentralized, collaborative learning exchange where every student is both a mentor and a learner."
+                    Every student here can teach something and learn something.
                   </p>
                 </div>
 

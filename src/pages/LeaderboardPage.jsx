@@ -52,7 +52,6 @@ const LeaderboardPage = () => {
         <div className="surface"><EmptyState icon={Trophy} title="No students in this course yet" /></div>
       ) : (
         <>
-          {/* Podium */}
           {top3.length === 3 && !query && (
             <div className="surface relative mb-6 overflow-hidden px-4 pb-0 pt-8 sm:px-10">
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-amber-400/10 via-transparent to-transparent" />
@@ -80,7 +79,6 @@ const LeaderboardPage = () => {
             </div>
           )}
 
-          {/* Your standing */}
           {me && (
             <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-brand-200 bg-gradient-to-r from-brand-50 to-violet-50 p-4 dark:border-brand-400/20 dark:from-brand-500/10 dark:to-violet-500/10 sm:flex-row sm:items-center">
               <span className="text-3xl font-black tabular-nums text-brand-700 dark:text-brand-300">#{me.rank}</span>

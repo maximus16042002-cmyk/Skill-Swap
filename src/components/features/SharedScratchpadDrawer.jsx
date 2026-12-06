@@ -37,7 +37,6 @@ const SharedScratchpadDrawer = ({ isOpen, onClose, conversationId, partnerName, 
 
   return (
     <div className="absolute right-0 top-0 bottom-0 z-30 w-full sm:w-96 border-l border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 flex flex-col animate-slideLeft">
-      {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-100 p-4 dark:border-slate-800">
         <div className="flex items-center gap-2">
           <FileText size={18} className="text-brand-500" />
@@ -64,7 +63,6 @@ const SharedScratchpadDrawer = ({ isOpen, onClose, conversationId, partnerName, 
         </div>
       </div>
 
-      {/* Tabs */}
       <div className="flex border-b border-slate-100 px-4 text-xs font-bold dark:border-slate-800">
         <button
           type="button"
@@ -90,7 +88,6 @@ const SharedScratchpadDrawer = ({ isOpen, onClose, conversationId, partnerName, 
         </button>
       </div>
 
-      {/* Content */}
       <div className="flex-1 p-4 flex flex-col">
         {activeTab === 'notes' ? (
           <div className="flex-1 flex flex-col">

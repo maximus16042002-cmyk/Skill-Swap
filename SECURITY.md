@@ -1,61 +1,43 @@
-# Security Policy & Hardening Guide — Skill Swap
+# Security
 
-## 1. Reporting a Vulnerability
+## Reporting a problem
 
-If you discover a security vulnerability, exposed secret, or authorization flaw in **Skill Swap**:
+If you find a security bug or a leaked secret, please don't open a public issue with the details. Contact me (the repo owner) directly, or the project coordinator in the Department of Computer Science at Mount Carmel College. Say which files are affected and how to reproduce it.
 
-1. **Do not** open a public GitHub Issue containing exploit details or credentials.
-2. Report findings privately to the repository maintainer or Department of Computer Science & Applications project coordinator at Mount Carmel College.
-3. Include affected file paths, reproduction steps, and potential impact.
+## How access is controlled
 
----
+**Students** sign in with Firebase email/password. The register page only accepts `@mccblr.edu.in` emails (`isValidMccEmail`) and blocks reserved prefixes like `admin@`. A Firestore profile is only created after the email is verified.
 
-## 2. Security Architecture & Controls
+**Admins** are checked on the server through the `/admins/{uid}` allow-list in [`firestore.rules`](firestore.rules). The demo admin password only works when Firebase isn't configured or when running on the emulators. It's turned off on a real deployment.
 
-### Authentication & Role-Based Access Control
-- **Student Authentication**: Enforced via Firebase Authentication (`Email/Password`). Institutional restriction (`@mccblr.edu.in`) is checked on registration in the UI (`isValidMccEmail`) and reserved prefixes (`admin@`) are blocked from student registration.
-- **Administrator Authorization**: Production admin access is enforced server-side via the `/admins/{uid}` allow-list in [`firestore.rules`](firestore.rules). Local presentation/demo fallback passwords are strictly gated behind `!isFirebaseConfigured || usingEmulators` and disabled in configured live Firebase deployments.
+## Firestore rules
 
-### Cloud Firestore Security Rules (`firestore.rules`)
-- **Default Deny**: `match /{document=**} { allow read, write: if false; }` denies all unmapped collections.
-- **Schema & Bounds Validation**: Every collection enforces required keys, allowed keys, string lengths, and array size limits.
-- **Server-Side State Machines**:
-  - `swapRequests`: `pending -> accepted | rejected` (receiver only) or `cancelled` (sender only); proposal details cannot be altered during state transitions.
-  - `conversations` & `messages`: Restricted strictly to the two swap participants; messages are immutable (`update` and `delete` denied); admins cannot read private messages.
-  - `sessions`: Dual-confirmation completion requires both participants to append only their own UID after `scheduledAt <= request.time`.
-  - `reviews`: One review per participant per completed session enforced by composite document ID `${sessionId}_${reviewerUid}`.
-  - `notifications`: Internal app route regex (`^/[A-Za-z0-9/_?=&-]*$`) prevents phishing redirects.
+- Anything not matched explicitly is denied (`match /{document=**} { allow read, write: if false; }`).
+- Each collection checks required fields, allowed fields, string lengths and array sizes.
+- `users`: creating a profile needs a `@mccblr.edu.in` email and a verified email in the auth token.
+- `swapRequests`: `pending` can go to `accepted` or `rejected` (receiver only) or `cancelled` (sender only). The proposal itself can't be edited while changing status.
+- `conversations` and `messages`: only the two students in the swap can read or write. Messages can't be edited or deleted. Admins can't read them.
+- `sessions`: to mark a session complete, each student can only add their own UID, and only after `scheduledAt` has passed.
+- `reviews`: one review per student per session, using the document ID `${sessionId}_${reviewerUid}`.
+- `notifications`: links must be internal app routes (`^/[A-Za-z0-9/_?=&-]*$`), so a notification can't send you to another site.
 
-### Client-Side Input & Link Safety
-- External links (`student.links` and `session.meetingLink`) are validated through [`safeUrl()`](src/utils/format.js), allowing only `http:` and `https:` protocols and neutralizing `javascript:` or `data:` URI injection.
+## Links in the UI
 
----
+Profile links and meeting links go through [`safeUrl()`](src/utils/format.js). It only allows `http:` and `https:`, so `javascript:` and `data:` URLs are dropped.
 
-## 3. Secret-Handling Requirements
+## Secrets
 
-- **Never commit** `.env`, `.env.local`, `.env.production`, or Firebase Admin SDK service-account JSON files (`*serviceAccount*.json`, `*firebase-adminsdk*.json`). All are excluded in `.gitignore`.
-- **Firebase Web SDK Config vs. Private Secrets**: Values prefixed with `VITE_FIREBASE_*` identify the public Firebase project to browser clients and are not private backend secrets. However, API key HTTP referrer restrictions should still be configured in Google Cloud Console before public deployment.
-- **Zero Admin SDK in Frontend**: `firebase-admin` is never imported or bundled in frontend code.
-- **Secret Scanning**: [`.github/workflows/secrets.yml`](.github/workflows/secrets.yml) runs Gitleaks with full commit history scanning (`fetch-depth: 0`) against [`.gitleaks.toml`](.gitleaks.toml).
+- Never commit `.env`, `.env.local`, `.env.production` or any Firebase Admin service account JSON. They're all in `.gitignore`.
+- The `VITE_FIREBASE_*` values are the public web config, not private keys. The API key should still be restricted to the hosting domain in Google Cloud Console.
+- `firebase-admin` is not used anywhere in the frontend.
+- [`.github/workflows/secrets.yml`](.github/workflows/secrets.yml) runs Gitleaks over the full git history using [`.gitleaks.toml`](.gitleaks.toml).
 
----
+## Known gaps
 
-## 4. Known Limitations & Pre-Deployment Requirements
+These still need to be done before a real public launch:
 
-Before deploying **Skill Swap** to a public URL, the following manual controls must be completed:
+1. **Domain check outside profile creation.** The `@mccblr.edu.in` and verified-email checks are in the rules for creating a profile. Other collections only check that the user is signed in. A Firebase Auth blocking function, or the same check on every collection, would be stricter.
+2. **App Check.** Firebase App Check (reCAPTCHA) isn't turned on yet, so there's no protection against scripted abuse of the Firestore and Auth quotas.
+3. **API key restriction.** The Firebase web API key should be limited to the production domain in Google Cloud Console.
 
-1. **Server-Side Email Domain & Verification Enforcement**: Currently `@mccblr.edu.in` domain validation is enforced in the client UI, while `firestore.rules` validates general email syntax. Before public launch, update `firestore.rules` (or add a Firebase Auth Blocking Function) to require `request.auth.token.email.matches('.*@mccblr\\.edu\\.in$') && request.auth.token.email_verified == true`.
-2. **Content Security Policy (CSP)**: Security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`) are configured in [`firebase.json`](firebase.json). A strict `Content-Security-Policy` requires hashing or externalizing the inline theme script in [`index.html`](index.html) and testing against Vite chunks, Google Fonts, Firebase endpoints, and `meet.jit.si`.
-3. **Firebase App Check**: Enable Firebase App Check (reCAPTCHA Enterprise or v3) in Firebase Console to protect Firestore/Auth quotas against automated abuse.
-4. **Google Cloud API Key Restrictions**: Restrict the Firebase Web API key to your production hosting domain(s) in Google Cloud Console.
-
----
-
-## 5. Severity Classification & Remediation SLA
-
-| Severity | Examples | Target Action |
-|---|---|---|
-| **Critical** | Exposed private key/Admin SDK credential, public read/write Firestore rules, auth bypass in production | Immediate secret rotation / deployment halt; fix before any merge |
-| **High** | Stored/Reflected XSS, privilege escalation, high-severity production dependency CVE | Fix before release; block PR merge |
-| **Medium** | Missing security headers, weak client-only domain validation, dev dependency CVEs | Document, triage, and remediate in current sprint |
-| **Low / Info** | Bundle size warnings, minor accessibility hints, lint warnings | Track and resolve incrementally |
+Security headers, including a Content Security Policy, are set in [`firebase.json`](firebase.json).
