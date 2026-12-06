@@ -14,7 +14,7 @@ export const MatchBadge = ({ score, size = 52 }) => (
   <ProgressRing value={score / 100} size={size} stroke={5} tone={score === 100 ? 'emerald' : 'brand'}>
     <span className="text-center leading-none">
       <span className="block text-sm font-black tabular-nums text-slate-900 dark:text-white">{score}%</span>
-      <span className="block text-[8px] font-bold uppercase tracking-wider text-slate-400">match</span>
+      <span className="block text-[8px] font-bold text-slate-400">match</span>
     </span>
   </ProgressRing>
 );
@@ -71,7 +71,7 @@ const StudentCard = ({ student, saved = false, onToggleSave, layout = 'grid', in
           </p>
         )}
         <div>
-          <p className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">Teaches</p>
+          <p className="mb-1.5 text-[10px] font-black text-slate-400">Teaches</p>
           <div className="flex flex-wrap gap-1.5">
             {teaches.slice(0, 3).map((skill) => (
               <SkillChip key={skill} skill={skill} size="sm" highlight={theyTeach.has(skill.toLowerCase())} level={getSkillLevel(student, skill)} />
@@ -81,7 +81,7 @@ const StudentCard = ({ student, saved = false, onToggleSave, layout = 'grid', in
           </div>
         </div>
         <div>
-          <p className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">Wants to learn</p>
+          <p className="mb-1.5 text-[10px] font-black text-slate-400">Wants to learn</p>
           <div className="flex flex-wrap gap-1.5">
             {(student.skillsToLearn || []).slice(0, 2).map((skill) => (
               <SkillChip key={skill} skill={skill} size="sm" highlight={(student.matchedICanTeach || []).some((s) => s.toLowerCase() === skill.toLowerCase())} />

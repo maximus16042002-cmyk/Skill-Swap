@@ -17,7 +17,7 @@ const Group = ({ title, icon: Icon, sessions, onReview, tone = 'text-slate-500',
     <section>
       <div className="mb-3 flex items-center gap-2">
         <Icon size={16} className={tone} />
-        <h2 className="text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">{title}</h2>
+        <h2 className="text-sm font-black text-slate-700 dark:text-slate-200">{title}</h2>
         <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-black text-slate-600 dark:bg-white/10 dark:text-slate-300">{sessions.length}</span>
         {hint && <span className="text-xs text-slate-400">· {hint}</span>}
       </div>
@@ -62,7 +62,7 @@ const CalendarView = ({ sessions, onReview }) => {
             <button type="button" onClick={() => shift(1)} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" aria-label="Next month"><ChevronRight size={18} /></button>
           </div>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-black uppercase tracking-wider text-slate-400">
+        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-black text-slate-400">
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} className="py-1">{d}</div>)}
         </div>
         <div className="grid grid-cols-7 gap-1">
@@ -100,7 +100,7 @@ const CalendarView = ({ sessions, onReview }) => {
         </div>
       </div>
       <div>
-        <h3 className="mb-3 text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">{dayLabel(selected)}</h3>
+        <h3 className="mb-3 text-sm font-black text-slate-700 dark:text-slate-200">{dayLabel(selected)}</h3>
         {selectedSessions.length ? (
           <div className="space-y-3">{selectedSessions.map((s, i) => <SessionCard key={s.id} session={s} index={i} compact onReview={onReview} />)}</div>
         ) : (
@@ -179,7 +179,7 @@ const SessionsPage = () => {
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <History size={16} className="text-slate-400" />
-                  <h2 className="text-sm font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">History</h2>
+                  <h2 className="text-sm font-black text-slate-700 dark:text-slate-200">History</h2>
                 </div>
                 <div className="flex gap-1.5">
                   {['all', 'completed', 'cancelled', 'declined'].map((f) => (

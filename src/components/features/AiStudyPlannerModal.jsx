@@ -121,7 +121,7 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
 
         <div className="p-6 space-y-6">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">
               What skill or topic do you want to master?
             </label>
             <div className="flex gap-2">
@@ -197,7 +197,7 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
               </div>
 
               <div>
-                <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
+                <h4 className="text-xs font-black text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
                   <UserCheck size={14} className="text-emerald-500" />
                   Available Student Mentors for this Syllabus ({matchedMentors.length})
                 </h4>

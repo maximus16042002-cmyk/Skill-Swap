@@ -97,7 +97,7 @@ const NotificationsPage = () => {
         <div className="space-y-6">
           {groups.map((g) => (
             <section key={`${g.label}-${g.items[0].id}`}>
-              <h2 className="mb-2 px-1 text-[11px] font-black uppercase tracking-widest text-slate-400">{g.label}</h2>
+              <h2 className="mb-2 px-1 text-[11px] font-black text-slate-400">{g.label}</h2>
               <div className="surface space-y-0.5 p-2">
                 {g.items.map((n) => (
                   <NotificationItem

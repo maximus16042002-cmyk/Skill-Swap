@@ -103,7 +103,7 @@ const SessionsMock = () => (
       <motion.div key={s.skill} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.12 }} className="relative flex gap-3 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-slate-900">
         <div className={`absolute inset-y-0 left-0 w-1 bg-gradient-to-b ${s.bar}`} />
         <div className="flex w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-slate-200 py-1.5 dark:border-white/10">
-          <span className="text-[9px] font-black uppercase text-carmel-500">Oct</span>
+          <span className="text-[9px] font-black text-carmel-500">Oct</span>
           <span className="text-xl font-black leading-none text-slate-900 dark:text-white">{s.day}</span>
           <span className="text-[9px] font-bold text-slate-500">{s.dow}</span>
         </div>
@@ -133,7 +133,7 @@ const GrowMock = () => (
   <Frame>
     <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-slate-900 via-brand-950 to-violet-950 p-4 text-white">
       <ProgressRing value={0.66} size={72} stroke={7} tone="gold">
-        <span className="text-center leading-none"><span className="block text-[8px] font-black uppercase text-amber-200">Level</span><span className="text-xl font-black">4</span></span>
+        <span className="text-center leading-none"><span className="block text-[8px] font-black text-amber-200">Level</span><span className="text-xl font-black">4</span></span>
       </ProgressRing>
       <div>
         <p className="text-base font-black">Mentor</p>

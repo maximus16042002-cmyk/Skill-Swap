@@ -11,7 +11,7 @@ import { isReservedAdminEmail } from '../../services/authService';
 const AuthLoadingScreen = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4 transition-colors">
-      <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white flex items-center justify-center shadow-lg shadow-brand-900/30 ring-1 ring-gold-500/30 mb-4 animate-pulse">
+      <div className="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-900/30 ring-1 ring-gold-500/30 mb-4 animate-pulse">
         <Repeat size={24} />
       </div>
       <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1">

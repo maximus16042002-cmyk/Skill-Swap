@@ -41,7 +41,7 @@ const DemoModePanel = ({ onSignIn, busyEmail }) => {
   return (
     <div className="rounded-2xl border border-violet-200 bg-violet-50/70 p-3 dark:border-violet-500/20 dark:bg-violet-500/[0.07]">
       <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
-        <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-violet-700 dark:text-violet-300">
+        <p className="flex items-center gap-1.5 text-[11px] font-black text-violet-700 dark:text-violet-300">
           <Database size={13} /> Demo mode accounts
         </p>
         <button type="button" onClick={recheck} className="flex items-center gap-1.5 rounded-lg px-1.5 py-0.5 text-[11px] font-bold" title="Check again">

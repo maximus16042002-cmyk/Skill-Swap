@@ -30,7 +30,7 @@ const Logo = ({ compact = false }) => (
     {!compact && (
       <span className="leading-tight">
         <span className="block text-base font-black tracking-tight text-slate-900 dark:text-white">{APP_NAME}</span>
-        <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-carmel-600 dark:text-carmel-400">{COLLEGE_NAME}</span>
+        <span className="block text-[10px] font-bold text-carmel-600 dark:text-carmel-400">{COLLEGE_NAME}</span>
       </span>
     )}
   </Link>
@@ -53,7 +53,7 @@ const SidebarNav = ({ onNavigate }) => {
     <nav className="space-y-6" aria-label="Main navigation">
       {sections.map((section) => (
         <div key={section.title}>
-          <p className="mb-2 px-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">{section.title}</p>
+          <p className="mb-2 px-3 text-[10px] font-black text-slate-400 dark:text-slate-500">{section.title}</p>
           <ul className="space-y-0.5">
             {section.items.map((item) => {
               const Icon = item.icon;
@@ -98,9 +98,8 @@ const LevelCard = () => {
   const { levelInfo, xp } = useAppData();
   return (
     <Link to="/achievements" className="group relative block overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-3.5 transition hover:border-amber-300 dark:border-white/[0.08] dark:from-white/[0.05] dark:to-white/[0.01] dark:hover:border-amber-400/40">
-      <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-amber-400/20 blur-2xl" />
       <div className="relative flex items-center justify-between">
-        <span className="text-[10px] font-black uppercase tracking-[0.16em] text-amber-600 dark:text-amber-300">Level {levelInfo.level}</span>
+        <span className="text-[10px] font-black text-amber-600 dark:text-amber-300">Level {levelInfo.level}</span>
         <span className="text-xs font-black tabular-nums text-slate-700 dark:text-slate-200">{xp.total} XP</span>
       </div>
       <p className="relative mt-0.5 text-sm font-black text-slate-900 dark:text-white">{levelInfo.name}</p>
@@ -197,7 +196,7 @@ const UserMenu = ({ onSignOut, onSwitch }) => {
       {usingEmulators && (
         <>
           <MenuDivider />
-          <p className="px-3 pb-1 pt-1.5 text-[10px] font-black uppercase tracking-widest text-violet-500">Switch demo account</p>
+          <p className="px-3 pb-1 pt-1.5 text-[10px] font-black text-violet-500">Switch demo account</p>
           {DEMO_ACCOUNTS.filter((a) => a.email !== currentUser?.email).map((a) => (
             <MenuItem key={a.email} icon={Repeat} onClick={() => onSwitch(a.email)}>{a.name}</MenuItem>
           ))}

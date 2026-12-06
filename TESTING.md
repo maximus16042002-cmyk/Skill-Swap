@@ -95,7 +95,10 @@ The workflows are in `.github/workflows/`:
 
 ## When something fails
 
-- **ESLint:** go to the file and line it reports. It's usually an unused variable, a hook dependency, or a banned pattern.
-- **`npm run test:rules` complains about `java`:** install Java 21 (for example Eclipse Temurin) and check that `java -version` works.
-- **Playwright times out on `webServer`:** port 4173 is probably in use. Free it, or run `PLAYWRIGHT_PORT=4174 npm run test:e2e`. Screenshots and traces are in `test-results/` and `playwright-report/`.
-- **ZAP alerts:** download the `owasp-zap-baseline-report` artifact from the Actions run and open `report_html.html`.
+If ESLint fails, go to the file and line it reports. It's usually an unused variable, a hook dependency, or a banned pattern.
+
+If `npm run test:rules` complains about `java`, install Java 21 (for example Eclipse Temurin) and check that `java -version` works.
+
+If Playwright times out on `webServer`, port 4173 is probably in use. Free it, or run `PLAYWRIGHT_PORT=4174 npm run test:e2e`. Screenshots and traces end up in `test-results/` and `playwright-report/`.
+
+For ZAP alerts, download the `owasp-zap-baseline-report` artifact from the Actions run and open `report_html.html`.

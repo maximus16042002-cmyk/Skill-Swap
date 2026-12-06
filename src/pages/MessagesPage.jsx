@@ -181,7 +181,7 @@ const Thread = ({ conversation, uid, students, onBack }) => {
             <React.Fragment key={m.id}>
               {newDay && (
                 <div className="flex items-center justify-center py-3">
-                  <span className="rounded-full bg-white px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400 shadow-sm dark:bg-white/[0.06]">{dayLabel(m.createdAt)}</span>
+                  <span className="rounded-full bg-white px-3 py-1 text-[10px] font-black text-slate-400 shadow-sm dark:bg-white/[0.06]">{dayLabel(m.createdAt)}</span>
                 </div>
               )}
               <motion.div

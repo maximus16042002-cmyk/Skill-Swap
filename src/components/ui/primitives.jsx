@@ -263,10 +263,9 @@ export const Tabs = ({ tabs, value, onChange, layoutId = 'tabs', className = '',
 // -----------------------------------------------------------------
 // Page header
 // -----------------------------------------------------------------
-export const PageHeader = ({ eyebrow, title, description, actions, icon: Icon }) => (
+export const PageHeader = ({ title, description, actions, icon: Icon }) => (
   <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
     <div className="min-w-0">
-      {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
       <h1 className="flex items-center gap-3 text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">
         {Icon && (
           <span className="hidden h-9 w-9 items-center justify-center rounded-xl border border-brand-200/80 bg-brand-50 text-brand-600 dark:border-brand-400/20 dark:bg-brand-500/15 dark:text-brand-300 sm:flex">
@@ -320,10 +319,9 @@ export const StatTile = ({ icon: Icon, label, value, hint, tone = 'brand', onCli
   const Comp = onClick ? 'button' : 'div';
   return (
     <Comp onClick={onClick} className={`surface group relative overflow-hidden p-4 text-left ${onClick ? 'surface-interactive cursor-pointer' : ''}`}>
-      <div className={`pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-gradient-to-br blur-2xl ${tones[tone]}`} />
       <div className="relative flex items-start justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{label}</p>
+          <p className="text-xs font-bold text-slate-500 dark:text-slate-400">{label}</p>
           <p className="mt-1.5 text-2xl font-black tabular-nums text-slate-900 dark:text-white">{value}</p>
           {hint && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
         </div>

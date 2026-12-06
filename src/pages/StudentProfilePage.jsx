@@ -380,23 +380,23 @@ const StudentProfilePage = () => {
           <div className="surface flex items-center gap-3 p-4">
             <MatchBadge score={match.score} size={48} />
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Match</p>
+              <p className="text-xs font-bold text-slate-500">Match</p>
               <p className="text-sm font-black text-slate-900 dark:text-white">{match.isTwoWay ? 'Two-way' : match.score ? 'One-way' : 'No overlap'}</p>
             </div>
           </div>
         )}
         <div className="surface p-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Reputation</p>
+          <p className="text-xs font-bold text-slate-500">Reputation</p>
           <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">{rating ? `${rating.average.toFixed(1)}★` : '—'}</p>
           <p className="text-xs text-slate-500">{reviews.length} peer review{reviews.length === 1 ? '' : 's'}</p>
         </div>
         <div className="surface p-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Experience</p>
+          <p className="text-xs font-bold text-slate-500">Experience</p>
           <p className="mt-1 text-xl font-black tabular-nums text-slate-900 dark:text-white">{xp} XP</p>
           <p className="text-xs text-slate-500">{level.name}</p>
         </div>
         <div className="surface p-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Member since</p>
+          <p className="text-xs font-bold text-slate-500">Member since</p>
           <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">{toDate(student.createdAt)?.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) || '—'}</p>
           <p className="text-xs text-slate-500">{badges.filter((b) => b.unlocked).length} badges earned</p>
         </div>
@@ -457,7 +457,7 @@ const StudentProfilePage = () => {
                 {WEEK_DAYS.map((d) => {
                   const on = days.includes(d);
                   return (
-                    <div key={d} className={`rounded-lg py-2 text-center text-[10px] font-black uppercase ${on ? 'bg-gradient-to-b from-emerald-400 to-teal-500 text-white shadow-sm' : 'bg-slate-100 text-slate-400 dark:bg-white/[0.04]'}`} title={d}>
+                    <div key={d} className={`rounded-lg py-2 text-center text-[10px] font-black ${on ? 'bg-gradient-to-b from-emerald-400 to-teal-500 text-white shadow-sm' : 'bg-slate-100 text-slate-400 dark:bg-white/[0.04]'}`} title={d}>
                       {d.slice(0, 2)}
                     </div>
                   );

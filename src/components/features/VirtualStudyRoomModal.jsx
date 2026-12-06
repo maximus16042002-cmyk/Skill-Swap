@@ -36,7 +36,7 @@ const VirtualStudyRoomModal = ({ isOpen, onClose, session, currentUserId }) => {
                 <h3 className="font-bold text-sm text-white">
                   Virtual Study Room: <span className="text-amber-300">{session.skill}</span>
                 </h3>
-                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-400">
+                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-400">
                   Live Room
                 </span>
               </div>

@@ -159,8 +159,6 @@ const RegisterPage = () => {
   return (
     <PublicLayout>
       <div className="min-h-[calc(100vh-16rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-brand-600/15 via-carmel-600/15 to-gold-500/15 blur-3xl pointer-events-none rounded-full" />
-        <div className="absolute bottom-10 right-10 w-80 h-80 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-xl w-full space-y-6 relative z-10">
           
@@ -254,7 +252,7 @@ const RegisterPage = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="reg-course" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider">
+                    <label htmlFor="reg-course" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                       Course <span className="text-rose-500">*</span>
                     </label>
                     <div className="relative">
@@ -278,7 +276,7 @@ const RegisterPage = () => {
                   </div>
 
                   <div>
-                    <label htmlFor="reg-yearSemester" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider">
+                    <label htmlFor="reg-yearSemester" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                       Year / Semester <span className="text-rose-500">*</span>
                     </label>
                     <select

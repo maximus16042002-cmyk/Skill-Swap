@@ -44,7 +44,6 @@ const Hero = ({ onSchedule, onOpenPlanner, onOpenCircles }) => {
 
   return (
     <section className="surface relative overflow-hidden p-6 sm:p-8">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-600 via-carmel-600 to-gold-500" />
       <div className="relative flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
         <div className="max-w-2xl">
           <p className="eyebrow">{greeting()}</p>
@@ -176,7 +175,7 @@ const AttentionList = ({ onReview }) => {
             {copy.to ? (
               <Link to={copy.to} className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white hover:bg-brand-600 dark:bg-white dark:text-slate-900">{copy.cta}</Link>
             ) : (
-              <button type="button" onClick={() => onReview(data)} className="rounded-xl bg-gradient-to-r from-amber-400 to-gold-500 px-3 py-2 text-xs font-bold text-slate-950">{copy.cta}</button>
+              <button type="button" onClick={() => onReview(data)} className="rounded-xl bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950">{copy.cta}</button>
             )}
           </li>
         );
@@ -290,15 +289,15 @@ const CampusPulse = () => {
   return (
     <div className="grid gap-6 p-5 md:grid-cols-3">
       <div>
-        <p className="mb-3 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-brand-600 dark:text-brand-400"><TrendingUp size={14} /> Most offered</p>
+        <p className="mb-3 flex items-center gap-1.5 text-xs font-black text-brand-600 dark:text-brand-400"><TrendingUp size={14} /> Most offered</p>
         <PulseBars data={offered} tone="bg-gradient-to-r from-brand-500 to-violet-500" />
       </div>
       <div>
-        <p className="mb-3 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-carmel-600 dark:text-carmel-400"><Flame size={14} /> Most wanted</p>
+        <p className="mb-3 flex items-center gap-1.5 text-xs font-black text-carmel-600 dark:text-carmel-400"><Flame size={14} /> Most wanted</p>
         <PulseBars data={wanted} tone="bg-gradient-to-r from-carmel-500 to-amber-500" />
       </div>
       <div>
-        <p className="mb-3 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400"><Lightbulb size={14} /> Teaching opportunities</p>
+        <p className="mb-3 flex items-center gap-1.5 text-xs font-black text-amber-600 dark:text-amber-400"><Lightbulb size={14} /> Teaching opportunities</p>
         <ul className="space-y-2">
           {gaps.map((g) => (
             <li key={g.skill} className="rounded-xl border border-amber-200 bg-amber-50 p-2.5 dark:border-amber-500/20 dark:bg-amber-500/10">
@@ -328,7 +327,6 @@ const NextSession = ({ onSchedule }) => {
   const start = toDate(nextSession.scheduledAt);
   return (
     <Link to="/sessions" className="surface surface-interactive relative block overflow-hidden p-5">
-      <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-emerald-400/20 blur-2xl" />
       <div className="flex items-center justify-between">
         <p className="eyebrow !text-emerald-600 dark:!text-emerald-400">Next session</p>
         <Pill tone="emerald">{timeUntil(start)}</Pill>
