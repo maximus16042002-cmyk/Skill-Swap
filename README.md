@@ -5,7 +5,7 @@ A web app where Mount Carmel College students swap skills with each other. You l
 I built it for the Agile Software Engineering course in my 5th semester (BCA).
 
 **Staging preview:** https://skill-swap-e22dc--skillswap-staging-lp0nkknw.web.app
-(Firebase Hosting preview channel. It expires on 10 December 2026.)
+(Firebase Hosting preview channel. It expires on 5 January 2027.)
 
 ## What it does
 
