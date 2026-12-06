@@ -110,19 +110,17 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
           
           <div className="flex items-center gap-3">
             <Link to="/" className="flex items-center gap-2.5 group" aria-label="Skill Swap Home">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white flex items-center justify-center shadow-md shadow-brand-900/30 ring-1 ring-gold-500/30 group-hover:scale-105 transition-transform">
-                <Repeat size={19} className="group-hover:rotate-180 transition-transform duration-500 text-amber-200" />
+              <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center">
+                <Repeat size={19} className="text-amber-200" />
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="font-black text-slate-900 dark:text-white text-lg tracking-tight group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
                   {APP_NAME}
                 </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-gold-500" />
               </div>
             </Link>
             <div className="hidden sm:block">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-carmel-50 dark:bg-carmel-950/70 text-carmel-700 dark:text-carmel-300 border border-carmel-200/80 dark:border-carmel-800/80 shadow-2xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-gold-500" />
+              <span className="text-sm text-slate-500 dark:text-slate-400">
                 Mount Carmel College
               </span>
             </div>
@@ -146,7 +144,7 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
                   <Icon size={14} className={active ? 'text-white' : 'text-slate-400 dark:text-slate-500'} />
                   <span>{item.name}</span>
                   {item.badge > 0 && (
-                    <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-black bg-carmel-500 text-white leading-none shadow-xs animate-pulse">
+                    <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-black bg-carmel-500 text-white leading-none">
                       {item.badge}
                     </span>
                   )}
@@ -191,7 +189,7 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
                   to="/profile"
                   className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition-all border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white font-bold flex items-center justify-center text-xs shadow-xs ring-2 ring-gold-500/40">
+                  <div className="w-8 h-8 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-xs shadow-xs ring-2 ring-gold-500/40">
                     {initials}
                   </div>
                   <div className="text-left text-xs">

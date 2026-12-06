@@ -166,8 +166,8 @@ const RegisterPage = () => {
           
           <div className="text-center">
             <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group" aria-label="Skill Swap Home">
-              <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white flex items-center justify-center shadow-lg shadow-brand-900/40 ring-1 ring-gold-500/30 group-hover:scale-105 group-hover:shadow-brand-900/50 transition-all duration-300">
-                <Repeat size={24} className="group-hover:rotate-180 transition-transform duration-500 text-gold-300" />
+              <div className="w-13 h-13 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-900/40 group-hover:scale-105 group-hover:shadow-brand-900/50 transition-all duration-300">
+                <Repeat size={24} className="text-gold-300" />
               </div>
             </Link>
 
