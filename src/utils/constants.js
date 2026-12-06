@@ -1,11 +1,8 @@
 /**
- * Skill Swap - Application Constants & Demonstration Data
- * Mount Carmel College Peer Skill Exchange Mini-Project
+ * Skill Swap - application constants and demo data.
  */
 
 export const APP_NAME = 'Skill Swap';
-export const COLLEGE_NAME = 'Mount Carmel College';
-export const COLLEGE_TAGLINE = 'Exclusive to Mount Carmel College students';
 export const HERO_TAGLINE = 'Find Skills. Share Skills. Grow Together.';
 
 export const SPRINT_INFO = {
@@ -14,29 +11,52 @@ export const SPRINT_INFO = {
   version: '1.0.0',
 };
 
-// Mount Carmel College domain restriction
-export const ALLOWED_EMAIL_DOMAIN = '@mccblr.edu.in';
-export const COLLEGE_EMAIL_DOMAIN = '@mccblr.edu.in';
+// Sign-up is open to any college email on one of these domain endings.
+// firestore.rules enforces the same list on the server.
+export const ALLOWED_EMAIL_SUFFIXES = ['.edu.in', '.ac.in', '.edu'];
+export const ALLOWED_EMAIL_HINT = '.edu.in, .ac.in or .edu';
+export const EMAIL_PLACEHOLDER = 'you@yourcollege.edu.in';
+
+// Demo and seed accounts live on this domain.
+export const DEMO_EMAIL_DOMAIN = '@mountcarmeluniversity.edu.in';
+
+// Display names for college domains we know. Anything else shows its domain.
+export const KNOWN_COLLEGES = {
+  'mountcarmeluniversity.edu.in': 'Mount Carmel University',
+  'samplecollege.ac.in': 'Sample College',
+};
 
 // Administrator Configuration & Role Access
 export const ADMIN_CONFIG = {
-  email: 'admin@mccblr.edu.in',
-  displayName: 'MCC Administrator',
+  email: `admin${DEMO_EMAIL_DOMAIN}`,
+  displayName: 'Administrator',
   role: 'admin',
-  department: 'Academic Affairs & IT Coordination',
+  department: 'Skill Swap moderation',
   demoPassword: 'admin',
 };
 
+const COLLEGE_EMAIL_RE = /^[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+(?:edu\.in|ac\.in|edu)$/;
+
 /**
- * Validates whether an email belongs to the Mount Carmel College domain
+ * True for a college email address (domain ends in .edu.in, .ac.in or .edu).
  * @param {string} email
  * @returns {boolean}
  */
-export const isValidMccEmail = (email) => {
+export const isValidCollegeEmail = (email) => {
   if (!email || typeof email !== 'string') return false;
-  const clean = email.trim().toLowerCase();
-  const escapedDomain = ALLOWED_EMAIL_DOMAIN.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`^[a-z0-9._%+-]+${escapedDomain}$`).test(clean);
+  return COLLEGE_EMAIL_RE.test(email.trim().toLowerCase());
+};
+
+/** The college part of an email, e.g. "mountcarmeluniversity.edu.in". */
+export const collegeDomain = (email = '') => {
+  const at = String(email).trim().toLowerCase().lastIndexOf('@');
+  return at === -1 ? '' : String(email).trim().toLowerCase().slice(at + 1);
+};
+
+/** A readable college name for an email or domain. */
+export const collegeLabel = (emailOrDomain = '') => {
+  const domain = String(emailOrDomain).includes('@') ? collegeDomain(emailOrDomain) : String(emailOrDomain).toLowerCase();
+  return KNOWN_COLLEGES[domain] || domain;
 };
 
 
@@ -53,8 +73,8 @@ export const SKILL_CATEGORIES = [
   'Other',
 ];
 
-// Mount Carmel College Courses / Departments
-export const MCC_COURSES = [
+// Courses offered in the profile dropdowns
+export const COURSES = [
   'BCA (Bachelor of Computer Applications)',
   'B.Sc Computer Science & Mathematics',
   'B.Sc Data Science & AI',
@@ -64,8 +84,13 @@ export const MCC_COURSES = [
   'BA Journalism & Mass Communication',
   'BA Psychology & English Literature',
   'BA Economics & Political Science',
+  'B.Tech / B.E. (Engineering)',
+  'MCA (Master of Computer Applications)',
   'M.Sc Data Science',
+  'M.Com (Master of Commerce)',
   'MBA (Business Administration)',
+  'MA (Master of Arts)',
+  'Other',
 ];
 
 export const NAV_LINKS = [
@@ -100,7 +125,7 @@ export const SAMPLE_STUDENTS = [
     course: 'BA Journalism & Mass Communication',
     year: '2nd Year',
     department: 'Media Studies',
-    bio: 'Freelance UI/UX designer and design lead for MCC college magazine. Want to learn Python for data analysis.',
+    bio: 'Freelance UI/UX designer and design lead for the college magazine. Want to learn Python for data analysis.',
     teaches: ['UI/UX Design', 'Figma', 'Adobe Illustrator'],
     wants: ['Python', 'SQL Basics', 'Data Analysis'],
     category: 'Design',
@@ -164,7 +189,7 @@ export const SAMPLE_STUDENTS = [
     course: 'B.Sc Biotechnology & Chemistry',
     year: '2nd Year',
     department: 'Life Sciences',
-    bio: 'Acoustic guitar player for 6 years and member of MCC cultural band. Want to learn power yoga and mindfulness breathwork.',
+    bio: 'Acoustic guitar player for 6 years and member of the college cultural band. Want to learn power yoga and mindfulness breathwork.',
     teaches: ['Acoustic Guitar', 'Music Theory', 'Ukulele Basics'],
     wants: ['Yoga', 'Calisthenics', 'Stress Management'],
     category: 'Music',

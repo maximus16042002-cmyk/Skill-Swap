@@ -44,7 +44,7 @@ const ADMIN = 'admin-uid';
 const db = (uid, claims = {}) => {
   if (!uid) return env.unauthenticatedContext().firestore();
   return env.authenticatedContext(uid, {
-    email: claims.email !== undefined ? claims.email : `${uid}@mccblr.edu.in`,
+    email: claims.email !== undefined ? claims.email : `${uid}@mountcarmeluniversity.edu.in`,
     email_verified: claims.email_verified !== undefined ? claims.email_verified : true,
     ...claims,
   }).firestore();
@@ -53,7 +53,7 @@ const db = (uid, claims = {}) => {
 const profile = (uid, extra = {}) => ({
   uid,
   fullName: `${uid} Student`,
-  email: `${uid}@mccblr.edu.in`,
+  email: `${uid}@mountcarmeluniversity.edu.in`,
   course: 'BCA (Bachelor of Computer Applications)',
   year: '3rd Year (Sem 5-6)',
   bio: 'Testing profile',
@@ -205,10 +205,28 @@ describe('users', () => {
     ));
   });
 
+  test('allows profile creation for a verified email at another college (.ac.in)', async () => {
+    const otherUid = 'other-college-student';
+    const email = 'farah.khan@samplecollege.ac.in';
+    await assertSucceeds(setDoc(
+      doc(db(otherUid, { email }), `users/${otherUid}`),
+      profile(otherUid, { email })
+    ));
+  });
+
+  test('rejects profile creation for a lookalike domain (edu.in.evil.com)', async () => {
+    const fakeUid = 'lookalike-student';
+    const email = 'student@edu.in.evil.com';
+    await assertFails(setDoc(
+      doc(db(fakeUid, { email }), `users/${fakeUid}`),
+      profile(fakeUid, { email })
+    ));
+  });
+
   test('rejects profile creation when document email does not match verified token email', async () => {
     await assertFails(setDoc(
       doc(db(ALICE), 'users/alice'),
-      profile(ALICE, { email: 'spoofed@mccblr.edu.in' })
+      profile(ALICE, { email: 'spoofed@mountcarmeluniversity.edu.in' })
     ));
   });
 });

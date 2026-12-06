@@ -107,7 +107,7 @@ const STUDENTS = [
     levels: { video_editing: 'advanced', premiere_pro: 'advanced' },
   },
   {
-    key: 'farah', fullName: 'Farah Khan', course: 'B.Com (Regular / Honors)', year: '3rd Year (Sem 5-6)', avatar: 'forest',
+    key: 'farah', domain: 'samplecollege.ac.in', fullName: 'Farah Khan', course: 'B.Com (Regular / Honors)', year: '3rd Year (Sem 5-6)', avatar: 'forest',
     headline: 'CA aspirant · Excel wizard',
     bio: 'CA aspirant who lives in spreadsheets. I can make Excel do anything; I want to design better-looking reports.',
     skillsToTeach: ['Financial Accounting', 'Excel Modeling', 'Financial Modeling'], skillsToLearn: ['UI/UX Design', 'Figma', 'Python'],
@@ -115,7 +115,7 @@ const STUDENTS = [
     levels: { excel_modeling: 'expert' },
   },
   {
-    key: 'nandini', fullName: 'Nandini Iyer', course: 'M.Sc Data Science', year: 'Postgraduate (PG Sem 1-4)', avatar: 'midnight',
+    key: 'nandini', domain: 'samplecollege.ac.in', fullName: 'Nandini Iyer', course: 'M.Sc Data Science', year: 'Postgraduate (PG Sem 1-4)', avatar: 'midnight',
     headline: 'PG researcher · Python & SQL',
     bio: 'Postgraduate data science researcher. Happy to teach Python, SQL and data structures; learning Japanese and keyboard on the side.',
     skillsToTeach: ['Python', 'SQL Basics', 'Data Structures'], skillsToLearn: ['Japanese', 'Keyboard', 'UI/UX Design'],
@@ -189,7 +189,9 @@ const ensureAuthUser = async (email, password, displayName) => {
   return localId;
 };
 
-const emailFor = (s) => `${s.fullName.toLowerCase().split(' ').join('.')}@mccblr.edu.in`;
+// Most seeded students are at Mount Carmel University; two are at a second
+// (made-up) college so the cross-college view has something to show.
+const emailFor = (s) => `${s.fullName.toLowerCase().split(' ').join('.')}@${s.domain || 'mountcarmeluniversity.edu.in'}`;
 
 // ---------------------------------------------------------------
 // Main
@@ -212,7 +214,7 @@ const main = async () => {
   for (const s of STUDENTS) {
     uid[s.key] = await ensureAuthUser(emailFor(s), PASSWORD, s.fullName);
   }
-  const adminUid = await ensureAuthUser('admin@mccblr.edu.in', ADMIN_PASSWORD, 'MCC Administrator');
+  const adminUid = await ensureAuthUser('admin@mountcarmeluniversity.edu.in', ADMIN_PASSWORD, 'Administrator');
   console.log('   ✔ %d student accounts + 1 admin', STUDENTS.length);
 
   await env.withSecurityRulesDisabled(async (ctx) => {
@@ -445,9 +447,10 @@ const main = async () => {
   await env.cleanup();
 
   console.log('\n✅ Done! Sign in at http://localhost:5173 (npm run dev:emu)');
-  console.log('   Student : ananya.sharma@mccblr.edu.in / %s', PASSWORD);
-  console.log('   Others  : <first>.<last>@mccblr.edu.in / %s  (e.g. pooja.hegde@…)', PASSWORD);
-  console.log('   Admin   : admin@mccblr.edu.in / %s', ADMIN_PASSWORD);
+  console.log('   Student : ananya.sharma@mountcarmeluniversity.edu.in / %s', PASSWORD);
+  console.log('   Others  : <first>.<last>@mountcarmeluniversity.edu.in / %s  (e.g. pooja.hegde@…)', PASSWORD);
+  console.log('   Second college: farah.khan@ and nandini.iyer@samplecollege.ac.in');
+  console.log('   Admin   : admin@mountcarmeluniversity.edu.in / %s', ADMIN_PASSWORD);
 };
 
 main().catch((err) => {

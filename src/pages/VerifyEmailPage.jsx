@@ -15,7 +15,7 @@ import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import { useAuth } from '../context/AuthContext';
 import { mapFirebaseAuthError } from '../services/authService';
-import { COLLEGE_NAME, MCC_COURSES } from '../utils/constants';
+import { COURSES } from '../utils/constants';
 
 const VerifyEmailPage = () => {
   const [searchParams] = useSearchParams();
@@ -43,7 +43,7 @@ const VerifyEmailPage = () => {
 
   // Recovery metadata form (used only when verified user has no cached metadata or Firestore profile)
   const [recoveryName, setRecoveryName] = useState(currentUser?.displayName || '');
-  const [recoveryCourse, setRecoveryCourse] = useState(MCC_COURSES[0]);
+  const [recoveryCourse, setRecoveryCourse] = useState(COURSES[0]);
   const [recoveryYear, setRecoveryYear] = useState('3rd Year (Sem 5-6)');
 
   // Redirect to dashboard once verified and Firestore profile is confirmed ready
@@ -68,7 +68,7 @@ const VerifyEmailPage = () => {
     const handleCode = async () => {
       setBusy(true);
       setErrorMessage('');
-      setStatusMessage('Verifying your Mount Carmel College email link...');
+      setStatusMessage('Checking your email link...');
       try {
         const result = await applyVerificationCode(oobCode);
         if (cancelled) return;
@@ -77,7 +77,7 @@ const VerifyEmailPage = () => {
           navigate('/dashboard', { replace: true });
         } else {
           setCodeVerifiedSignedOut(true);
-          setStatusMessage('Your Mount Carmel College email has been verified! Please sign in to access your dashboard.');
+          setStatusMessage('Your email is verified. Sign in to open your dashboard.');
         }
       } catch (err) {
         if (cancelled) return;
@@ -100,7 +100,7 @@ const VerifyEmailPage = () => {
     setStatusMessage('');
     try {
       const result = await checkVerificationAndCompleteProfile({
-        fullName: recoveryName.trim() || currentUser?.displayName || 'Carmel Student',
+        fullName: recoveryName.trim() || currentUser?.displayName || 'Student',
         course: recoveryCourse,
         year: recoveryYear,
       });
@@ -153,9 +153,6 @@ const VerifyEmailPage = () => {
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
               {needsProfileRecovery ? 'Complete Your Student Profile' : 'Verify Your College Email'}
             </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              {COLLEGE_NAME} Account Security
-            </p>
           </div>
 
           <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 rounded-3xl shadow-2xl p-7 sm:p-8 space-y-5">
@@ -202,7 +199,7 @@ const VerifyEmailPage = () => {
                       Verification link sent to {currentUser?.email}
                     </p>
                     <p>
-                      Click the link in your Mount Carmel College inbox to verify your email address. Your student profile will be initialized automatically once verified.
+                      Click the link we sent to your college inbox. Your profile is created once the email is verified.
                     </p>
                   </div>
                 </div>
@@ -276,7 +273,7 @@ const VerifyEmailPage = () => {
                     onChange={(e) => setRecoveryCourse(e.target.value)}
                     className="block w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 py-2.5 px-3.5 text-sm text-slate-900 dark:text-slate-100"
                   >
-                    {MCC_COURSES.map((c) => (
+                    {COURSES.map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
                   </select>
@@ -317,7 +314,7 @@ const VerifyEmailPage = () => {
             {!currentUser && !oobCode && !codeVerifiedSignedOut && (
               <div className="text-center space-y-4">
                 <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Please sign in or register with your Mount Carmel College email to verify your account.
+                  Sign in or register with your college email to verify your account.
                 </p>
                 <div className="flex gap-3 justify-center">
                   <Link to="/login" className="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-500">

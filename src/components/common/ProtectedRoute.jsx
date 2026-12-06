@@ -2,7 +2,7 @@ import React from 'react';
 import { Navigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Loader2, Repeat } from 'lucide-react';
-import { APP_NAME, COLLEGE_NAME } from '../../utils/constants';
+import { APP_NAME } from '../../utils/constants';
 import { isReservedAdminEmail } from '../../services/authService';
 
 /**
@@ -16,7 +16,7 @@ const AuthLoadingScreen = () => {
       </div>
       <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1">
         <Loader2 size={16} className="animate-spin text-brand-600 dark:text-brand-400" />
-        <span>Verifying {COLLEGE_NAME} Session...</span>
+        <span>Checking your session...</span>
       </div>
       <p className="text-xs text-slate-400 dark:text-slate-500">
         Connecting to {APP_NAME} secure authentication

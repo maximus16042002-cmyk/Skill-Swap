@@ -1,17 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../common/Button';
-import { COLLEGE_NAME } from '../../utils/constants';
 
 const FinalCTA = () => {
   return (
     <section className="border-t border-slate-800 bg-slate-950 py-20 text-white">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <h2 className="max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Want to swap skills at Mount Carmel?
+          Want to swap skills with other students?
         </h2>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-300">
-          Sign up with your {COLLEGE_NAME} email, add what you can teach and what you want to learn, and find someone to swap with.
+          Sign up with your college email, add what you can teach and what you want to learn, and find someone to swap with.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link to="/register" className="w-full sm:w-auto">

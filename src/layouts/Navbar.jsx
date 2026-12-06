@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
-import { APP_NAME, COLLEGE_NAME } from '../utils/constants';
+import { APP_NAME } from '../utils/constants';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { getReceivedSwapRequests } from '../services/firestoreService';
@@ -82,12 +82,12 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
   const isCurrentActive = (path) => location.pathname === path;
 
   const displayName = adminSession
-    ? 'MCC Administrator'
-    : ((userProfile?.fullName && userProfile.fullName !== 'Carmel Student')
+    ? 'Administrator'
+    : ((userProfile?.fullName && userProfile.fullName !== 'Student')
       ? userProfile.fullName
-      : (currentUser?.displayName && currentUser.displayName !== 'Carmel Student'
+      : (currentUser?.displayName && currentUser.displayName !== 'Student'
         ? currentUser.displayName
-        : (userProfile?.fullName || 'Carmel Student')));
+        : (userProfile?.fullName || 'Student')));
 
   const initials = adminSession
     ? 'AD'
@@ -101,7 +101,7 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
 
   const courseSnippet = adminSession
     ? 'Admin / Faculty'
-    : (userProfile?.course ? userProfile.course.split(' ')[0] : 'MCC Student');
+    : (userProfile?.course ? userProfile.course.split(' ')[0] : 'Student');
 
   return (
     <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200/70 dark:border-white/10 transition-colors duration-200 shadow-xs">
@@ -119,11 +119,6 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
                 </span>
               </div>
             </Link>
-            <div className="hidden sm:block">
-              <span className="text-sm text-slate-500 dark:text-slate-400">
-                Mount Carmel College
-              </span>
-            </div>
           </div>
 
           {!minimal && (

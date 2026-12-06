@@ -16,7 +16,7 @@ test.describe('Autonomous QA — Verified Remediation & Regression Suite', () =>
     if (await demoBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
       await demoBtn.click();
     } else {
-      await page.locator('#login-email, input[type="email"]').first().fill('ananya.sharma@mccblr.edu.in');
+      await page.locator('#login-email, input[type="email"]').first().fill('ananya.sharma@mountcarmeluniversity.edu.in');
       await page.locator('#login-password, input[type="password"]').first().fill('skillswap123');
       await page.locator('button[type="submit"]').first().click();
     }
@@ -62,7 +62,7 @@ test.describe('Autonomous QA — Verified Remediation & Regression Suite', () =>
     if (await demoBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
       await demoBtn.click();
     } else {
-      await page.locator('#login-email, input[type="email"]').first().fill('ananya.sharma@mccblr.edu.in');
+      await page.locator('#login-email, input[type="email"]').first().fill('ananya.sharma@mountcarmeluniversity.edu.in');
       await page.locator('#login-password, input[type="password"]').first().fill('skillswap123');
       await page.locator('button[type="submit"]').first().click();
     }
@@ -82,7 +82,7 @@ test.describe('Autonomous QA — Verified Remediation & Regression Suite', () =>
     if (await demoBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
       await demoBtn.click();
     } else {
-      await page.locator('#login-email, input[type="email"]').first().fill('ananya.sharma@mccblr.edu.in');
+      await page.locator('#login-email, input[type="email"]').first().fill('ananya.sharma@mountcarmeluniversity.edu.in');
       await page.locator('#login-password, input[type="password"]').first().fill('skillswap123');
       await page.locator('button[type="submit"]').first().click();
     }
@@ -106,7 +106,7 @@ test.describe('Autonomous QA — Verified Remediation & Regression Suite', () =>
     if (await demoBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
       await demoBtn.click();
     } else {
-      await page.locator('#login-email, input[type="email"]').first().fill('ananya.sharma@mccblr.edu.in');
+      await page.locator('#login-email, input[type="email"]').first().fill('ananya.sharma@mountcarmeluniversity.edu.in');
       await page.locator('#login-password, input[type="password"]').first().fill('skillswap123');
       await page.locator('button[type="submit"]').first().click();
     }
@@ -160,7 +160,7 @@ test.describe('Autonomous QA — Verified Remediation & Regression Suite', () =>
     // Verify submission is blocked and does not navigate to dashboard
     await expect(page).not.toHaveURL(/\/dashboard$/);
     const bodyText = await page.textContent('body');
-    expect(bodyText).toMatch(/mccblr\.edu\.in|college email|mount carmel/i);
+    expect(bodyText).toMatch(/college email/i);
   });
 
   test('SEC-2: Authenticated student cannot access administrator control center', async ({ page }) => {
@@ -170,7 +170,7 @@ test.describe('Autonomous QA — Verified Remediation & Regression Suite', () =>
     if (await demoBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
       await demoBtn.click();
     } else {
-      await page.locator('#login-email, input[type="email"]').first().fill('ananya.sharma@mccblr.edu.in');
+      await page.locator('#login-email, input[type="email"]').first().fill('ananya.sharma@mountcarmeluniversity.edu.in');
       await page.locator('#login-password, input[type="password"]').first().fill('skillswap123');
       await page.locator('button[type="submit"]').first().click();
     }

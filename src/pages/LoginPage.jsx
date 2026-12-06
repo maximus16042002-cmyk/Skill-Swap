@@ -17,8 +17,8 @@ import Modal from '../components/common/Modal';
 import PublicLayout from '../layouts/PublicLayout';
 import { 
   APP_NAME, 
-  COLLEGE_NAME, 
-  ALLOWED_EMAIL_DOMAIN,
+  EMAIL_PLACEHOLDER,
+  DEMO_EMAIL_DOMAIN,
   ADMIN_CONFIG
 } from '../utils/constants';
 import { useAuth } from '../context/AuthContext';
@@ -65,7 +65,7 @@ const LoginPage = () => {
     const cleanEmail = String(rawEmail || '').trim().toLowerCase();
 
     if (!cleanEmail) {
-      setFirebaseError('Please enter your Mount Carmel College email address.');
+      setFirebaseError('Please enter your college email address.');
       return;
     }
     if (!rawPassword) {
@@ -170,7 +170,7 @@ const LoginPage = () => {
               Sign In to Skill Swap
             </h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Use your {COLLEGE_NAME} email.
+              Use your college email.
             </p>
           </div>
 
@@ -195,10 +195,10 @@ const LoginPage = () => {
                 type="email"
                 required
                 icon={Mail}
-                placeholder={`student${ALLOWED_EMAIL_DOMAIN}`}
+                placeholder={EMAIL_PLACEHOLDER}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                helperText="Official Mount Carmel College email"
+                helperText="The email you signed up with"
               />
 
               <Input
@@ -251,7 +251,7 @@ const LoginPage = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      setEmail('ananya.sharma@mccblr.edu.in');
+                      setEmail(`ananya.sharma${DEMO_EMAIL_DOMAIN}`);
                       setPassword(DEMO_STUDENT_PASSWORD);
                       setFirebaseError('');
                     }}
@@ -306,9 +306,6 @@ const LoginPage = () => {
             </div>
           </div>
 
-          <div className="text-center text-xs text-slate-500 dark:text-slate-400">
-            Platform exclusive to Mount Carmel College students & faculty.
-          </div>
 
         </div>
       </div>
@@ -351,7 +348,7 @@ const LoginPage = () => {
             )}
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Enter your registered Mount Carmel College email address below. We'll send you a secure link to reset your password.
+              Enter the email you signed up with and we'll send you a link to reset your password.
             </p>
 
             <Input
@@ -360,7 +357,7 @@ const LoginPage = () => {
               type="email"
               required
               icon={Mail}
-              placeholder={`student${ALLOWED_EMAIL_DOMAIN}`}
+              placeholder={EMAIL_PLACEHOLDER}
               value={forgotEmail}
               onChange={(e) => setForgotEmail(e.target.value)}
             />

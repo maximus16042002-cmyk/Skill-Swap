@@ -16,7 +16,7 @@ const VirtualStudyRoomModal = ({ isOpen, onClose, session, currentUserId }) => {
   const rawRoomId = `SkillSwap-MCC-${session.id.replace(/[^a-zA-Z0-9]/g, '')}-${roomSecretSuffix}`;
   
   // Public meet.jit.si server, with the prejoin screen turned on
-  const defaultJitsiUrl = `https://meet.jit.si/${rawRoomId}#config.startWithAudioMuted=false&config.prejoinPageEnabled=true&userInfo.displayName=${encodeURIComponent(session.participantNames?.[currentUserId] || 'MCC Student')}`;
+  const defaultJitsiUrl = `https://meet.jit.si/${rawRoomId}#config.startWithAudioMuted=false&config.prejoinPageEnabled=true&userInfo.displayName=${encodeURIComponent(session.participantNames?.[currentUserId] || 'Student')}`;
   const callUrl = safeUrl(session.meetingLink) || defaultJitsiUrl;
 
   return (

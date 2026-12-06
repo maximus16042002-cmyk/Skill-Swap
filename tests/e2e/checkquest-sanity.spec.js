@@ -25,7 +25,7 @@ test.describe('CheckQuest Autonomous Sanity Suite', () => {
     }
   });
 
-  test('Registration form enforces Mount Carmel College email domain', async ({ page }) => {
+  test('Registration form requires a college email domain', async ({ page }) => {
     await page.goto(`${TARGET_URL}/register`, { waitUntil: 'networkidle' });
     await page.fill('#reg-fullName', 'External Visitor');
     await page.fill('#reg-email', 'visitor@gmail.com');
@@ -34,7 +34,7 @@ test.describe('CheckQuest Autonomous Sanity Suite', () => {
     await page.fill('#reg-password', 'ValidPass123!');
     await page.fill('#reg-confirmPassword', 'ValidPass123!');
     await page.click('button[type="submit"]');
-    const msg = page.locator('text=Registration restricted to Mount Carmel College emails (@mccblr.edu.in)');
+    const msg = page.getByText(/Use your college email\. It must end in \.edu\.in, \.ac\.in or \.edu/);
     await expect(msg).toBeVisible({ timeout: 8000 });
   });
 });

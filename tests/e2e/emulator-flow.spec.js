@@ -39,7 +39,7 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
 
   test('allow-listed admin signs in through Firebase Auth Emulator and opens Admin Console', async ({ page }) => {
     await page.goto('/admin/login');
-    await page.locator('#admin-email').fill('admin@mccblr.edu.in');
+    await page.locator('#admin-email').fill('admin@mountcarmeluniversity.edu.in');
     await page.locator('#admin-password').fill('admin12345');
     await page.getByRole('button', { name: /Access Admin Control Center/i }).click();
 

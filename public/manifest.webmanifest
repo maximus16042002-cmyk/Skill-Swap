@@ -1,7 +1,7 @@
 {
-  "name": "Skill Swap — Mount Carmel College",
+  "name": "Skill Swap",
   "short_name": "Skill Swap",
-  "description": "Peer-to-peer skill exchange for Mount Carmel College students: match, chat, schedule sessions and grow together.",
+  "description": "Skill exchange for college students: match, chat and schedule sessions.",
   "id": "/",
   "start_url": "/dashboard",
   "scope": "/",

@@ -30,7 +30,7 @@ export const subscribeToAnnouncements = (onData, onError, max = 5) => {
   );
 };
 
-export const publishAnnouncement = async ({ title, body, tone = 'info', authorName = 'MCC Administrator' }) => {
+export const publishAnnouncement = async ({ title, body, tone = 'info', authorName = 'Administrator' }) => {
   if (!db) throw new Error('Database is not initialized.');
   const cleanTitle = String(title || '').trim();
   if (!cleanTitle) throw new Error('Announcement title is required.');

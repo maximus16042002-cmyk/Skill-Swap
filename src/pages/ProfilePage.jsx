@@ -27,7 +27,7 @@ import { AVATAR_PRESETS, avatarGradient, getAvatarPreset } from '../utils/avatar
 import { PROFICIENCY_LEVELS, skillLevelKey, getSkillLevel } from '../utils/skillCatalog';
 import { calculateProfileCompletion, getProfileChecklist, WEEK_DAYS, ACADEMIC_YEARS } from '../utils/profile';
 import { CAMPUS_VENUES } from '../utils/sessions';
-import { MCC_COURSES } from '../utils/constants';
+import { COURSES } from '../utils/constants';
 import { shortCourse } from '../utils/format';
 
 const LINK_FIELDS = [
@@ -94,7 +94,7 @@ const ProfilePage = () => {
       setForm({
         fullName: userProfile.fullName || '',
         headline: userProfile.headline || '',
-        course: userProfile.course || MCC_COURSES[0],
+        course: userProfile.course || COURSES[0],
         year: userProfile.year || ACADEMIC_YEARS[2],
         bio: userProfile.bio || '',
         avatar: userProfile.avatar || '',
@@ -273,8 +273,8 @@ const ProfilePage = () => {
                   <label className="block">
                     <span className="field-label">Course</span>
                     <select className="field" value={form.course} onChange={(e) => set('course', e.target.value)}>
-                      {!MCC_COURSES.includes(form.course) && <option value={form.course}>{form.course}</option>}
-                      {MCC_COURSES.map((c) => <option key={c} value={c}>{c}</option>)}
+                      {!COURSES.includes(form.course) && <option value={form.course}>{form.course}</option>}
+                      {COURSES.map((c) => <option key={c} value={c}>{c}</option>)}
                     </select>
                   </label>
                   <label className="block">

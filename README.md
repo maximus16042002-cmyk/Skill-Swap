@@ -1,15 +1,17 @@
 # Skill Swap
 
-A web app where Mount Carmel College students swap skills with each other. You list what you can teach and what you want to learn. The app finds students where it works both ways, and you send them a swap request. Once they accept, you chat, schedule a session, and review each other afterwards.
+A web app where college students swap skills with each other. You list what you can teach and what you want to learn. The app finds students where it works both ways, and you send them a swap request. Once they accept, you chat, schedule a session, and review each other afterwards.
 
-I built it for the Agile Software Engineering course in my 5th semester (BCA).
+I built it for the Agile Software Engineering course in my 5th semester (BCA) at Mount Carmel College, Bengaluru, which has since become Mount Carmel University. It started as MCC-only and is now open to any college.
 
 **Live site:** https://skill-swap-e22dc.web.app
-(You need an `@mccblr.edu.in` email to sign up.)
+(You need a college email ending in `.edu.in`, `.ac.in` or `.edu` to sign up.)
 
 ## What it does
 
-You sign up with an `@mccblr.edu.in` email and verify it. Your profile only gets created after that, and the Firestore rules check the domain and verification again at that point, so it isn't just the UI doing it.
+You sign up with a college email and verify it. The domain has to end in `.edu.in`, `.ac.in` or `.edu`. Your profile only gets created after that, and the Firestore rules check the domain and verification again at that point, so it isn't just the UI doing it.
+
+Your college comes from your email domain, so nobody can claim a college they aren't at. Student cards show it, and Discover has a "My college" filter because most sessions happen in person.
 
 Matching looks at both directions. If someone teaches a skill you want, that's 50%. If you teach a skill they want, that's another 50%. When two people score the same, shared free days, shared interests and ratings decide the order.
 
@@ -57,12 +59,12 @@ Don't commit `.env.local` or any real credentials.
 
 ## Tests
 
-There are 165 automated checks:
+There are 167 automated checks:
 
 | Command | What it runs |
 | --- | --- |
 | `npm test` | 73 checks: matching, XP, sessions, URL sanitising, email and admin guards, swap request logic |
-| `npm run test:rules` | 70 Firestore rules tests against the emulator (ownership, verified email, status changes, admin access) |
+| `npm run test:rules` | 72 Firestore rules tests against the emulator (ownership, college email, verified email, status changes, admin access) |
 | `npm run test:e2e` | 22 Playwright tests: public pages, route guards, forms, mobile layouts, axe-core accessibility checks |
 | `npm run lint` / `npm run check:bundle` | ESLint and a bundle size budget |
 

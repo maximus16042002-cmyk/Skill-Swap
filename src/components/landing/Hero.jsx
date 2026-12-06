@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeftRight, Compass } from 'lucide-react';
 import Button from '../common/Button';
-import { COLLEGE_NAME } from '../../utils/constants';
+import { ALLOWED_EMAIL_HINT } from '../../utils/constants';
 
 const ExampleStudent = ({ initials, name, course, offers, seeks, tone }) => (
   <div className="rounded-xl border border-slate-700 bg-slate-900 p-4">
@@ -33,14 +33,14 @@ const Hero = () => {
     <section className="bg-slate-950 pt-14 pb-20 text-slate-100 md:pt-20 md:pb-28">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
         <div className="lg:col-span-7">
-          <p className="mb-4 text-sm text-slate-400">For students of {COLLEGE_NAME}</p>
+          <p className="mb-4 text-sm text-slate-400">For college students</p>
 
           <h1 className="mb-6 text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
             Find Skills. Share Skills.
           </h1>
 
           <p className="mb-8 max-w-xl text-lg leading-relaxed text-slate-300">
-            Skill Swap pairs Mount Carmel College students who can teach each other. You teach something you know, they teach something you want to learn. No money involved.
+            Skill Swap pairs college students who can teach each other. You teach something you know, they teach something you want to learn. No money involved.
           </p>
 
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -58,7 +58,7 @@ const Hero = () => {
           </div>
 
           <p className="mt-6 text-sm text-slate-400">
-            Free. You need an @mccblr.edu.in email to sign up.
+            Free. Sign up with a college email (ending in {ALLOWED_EMAIL_HINT}).
           </p>
         </div>
 

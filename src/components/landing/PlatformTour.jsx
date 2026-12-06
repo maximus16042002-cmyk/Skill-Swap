@@ -97,7 +97,7 @@ const ChatMock = () => (
 const SessionsMock = () => (
   <Frame>
     {[
-      { skill: 'UI/UX Design', who: 'Pooja Hegde', day: '15', dow: 'Thu', time: '4:30 PM · 1h 30m', venue: 'MCC Central Library', status: 'Confirmed', tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', bar: 'from-emerald-400 to-teal-500' },
+      { skill: 'UI/UX Design', who: 'Pooja Hegde', day: '15', dow: 'Thu', time: '4:30 PM · 1h 30m', venue: 'Central Library', status: 'Confirmed', tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', bar: 'from-emerald-400 to-teal-500' },
       { skill: 'Public Speaking', who: 'Rhea Fernandes', day: '14', dow: 'Wed', time: '5:00 PM · 1h', venue: 'Seminar Hall 2', status: 'Awaiting you', tone: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', bar: 'from-amber-400 to-orange-500' },
     ].map((s, i) => (
       <motion.div key={s.skill} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.12 }} className="relative flex gap-3 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-slate-900">
@@ -234,7 +234,7 @@ const PlatformTour = () => {
               })}
             </div>
             <Link to="/register" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-600 dark:bg-white dark:text-slate-900 dark:hover:bg-brand-300">
-              Try it with your MCC email
+              Try it with your college email
             </Link>
           </div>
 

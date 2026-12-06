@@ -13,7 +13,7 @@
 import { auth, isFirebaseConfigured, isDemoAuthEnabled, usingEmulators } from './firebase.js';
 import { createUserProfile, getUserProfile } from './firestoreService.js';
 import { checkIsFirestoreAdmin } from './announcementService.js';
-import { isValidMccEmail } from '../utils/constants.js';
+import { isValidCollegeEmail, ALLOWED_EMAIL_HINT } from '../utils/constants.js';
 import { 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
@@ -125,7 +125,7 @@ export const loginAdmin = async (email, password, options = {}) => {
   const authClient = options.authClient !== undefined ? options.authClient : auth;
 
   if (!cleanEmail.startsWith('admin@')) {
-    throw new Error('Access Denied: Only designated Mount Carmel College administrators can log in here.');
+    throw new Error('Access denied: this login is only for Skill Swap administrators.');
   }
   if (!password) {
     throw new Error('Administrator password is required.');
@@ -145,7 +145,7 @@ export const loginAdmin = async (email, password, options = {}) => {
     return {
       uid: cred.user.uid,
       email: cred.user.email,
-      displayName: cred.user.displayName || 'MCC Administrator',
+      displayName: cred.user.displayName || 'Administrator',
       role: 'admin',
       isAdmin: true,
       isDemo: false,
@@ -165,7 +165,7 @@ export const loginAdmin = async (email, password, options = {}) => {
       return {
         uid: cred.user.uid,
         email: cred.user.email,
-        displayName: cred.user.displayName || 'MCC Administrator',
+        displayName: cred.user.displayName || 'Administrator',
         role: 'admin',
         isAdmin: true,
         isDemo: false,
@@ -188,7 +188,7 @@ export const loginAdmin = async (email, password, options = {}) => {
   return {
     uid: 'mcc_admin_demo_preview',
     email: cleanEmail,
-    displayName: 'MCC Administrator (Dev Demo)',
+    displayName: 'Administrator (Dev Demo)',
     role: 'admin',
     department: 'Academic Affairs & IT Coordination',
     isAdmin: true,
@@ -232,10 +232,10 @@ export const clearPendingRegistrationMeta = (uid) => {
 };
 
 /**
- * Register a new Mount Carmel College student using Firebase Auth and send email verification.
+ * Register a new student using Firebase Auth and send email verification.
  * Firestore profile initialization is deferred until the email is genuinely verified.
  *
- * @param {string} email - Student email (@mccblr.edu.in)
+ * @param {string} email - Student's college email
  * @param {string} password - Minimum 6 characters
  * @param {object} metadata - Student metadata: { fullName, course, year }
  * @returns {Promise<object>} - { user, requiresVerification }
@@ -248,8 +248,8 @@ export const registerStudent = async (email, password, metadata = {}) => {
   if (isReservedAdminEmail(cleanEmail)) {
     throw new Error('This address is reserved for college administrators. Please use your student email.');
   }
-  if (!isValidMccEmail(cleanEmail)) {
-    throw new Error('Registration is restricted to valid Mount Carmel College (@mccblr.edu.in) emails.');
+  if (!isValidCollegeEmail(cleanEmail)) {
+    throw new Error(`Please use your college email (ending in ${ALLOWED_EMAIL_HINT}).`);
   }
 
   // 1. Create the Firebase Authentication account
@@ -268,7 +268,7 @@ export const registerStudent = async (email, password, metadata = {}) => {
 
   // 3. Persist pending profile metadata locally so profile initialization after verification preserves course/year
   savePendingRegistrationMeta(user.uid, {
-    fullName: cleanName || user.displayName || 'Carmel Student',
+    fullName: cleanName || user.displayName || 'Student',
     email: user.email || cleanEmail,
     course: metadata.course || 'BCA (Bachelor of Computer Applications)',
     year: metadata.year || '3rd Year (Sem 5-6)',
@@ -342,7 +342,7 @@ export const ensureVerifiedStudentProfile = async (user = null, metadata = {}) =
 
   targetUser = await refreshVerifiedUser(targetUser);
   if (!targetUser?.emailVerified) {
-    throw new Error('Please verify your @mccblr.edu.in email address before initializing your profile.');
+    throw new Error('Please verify your college email address before setting up your profile.');
   }
 
   // Check if profile already exists (idempotent recovery)
@@ -355,7 +355,7 @@ export const ensureVerifiedStudentProfile = async (user = null, metadata = {}) =
 
   const pending = getPendingRegistrationMeta(targetUser.uid) || {};
   const created = await createUserProfile(targetUser.uid, {
-    fullName: metadata.fullName || pending.fullName || targetUser.displayName || 'Carmel Student',
+    fullName: metadata.fullName || pending.fullName || targetUser.displayName || 'Student',
     email: targetUser.email || pending.email || '',
     course: metadata.course || pending.course || 'BCA (Bachelor of Computer Applications)',
     year: metadata.year || pending.year || '3rd Year (Sem 5-6)',
@@ -438,7 +438,7 @@ export const mapFirebaseAuthError = (error) => {
 
   switch (code) {
     case 'auth/email-already-in-use':
-      return 'An account with this Mount Carmel College email already exists. Please log in to verify your email or complete your profile.';
+      return 'An account with this email already exists. Please log in to verify your email or complete your profile.';
     
     case 'auth/expired-action-code':
       return 'This email verification link has expired. Please request a new verification email.';

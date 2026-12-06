@@ -69,9 +69,9 @@ export const submitReview = async ({ session, me, rating, comment = '', tags = [
   const payload = {
     sessionId: session.id,
     reviewerId: me.uid,
-    reviewerName: (me.fullName || 'Mount Carmel Student').slice(0, 100),
+    reviewerName: (me.fullName || 'Student').slice(0, 100),
     revieweeId,
-    revieweeName: (revieweeName || 'Mount Carmel Student').slice(0, 100),
+    revieweeName: (revieweeName || 'Student').slice(0, 100),
     rating: stars,
     comment: String(comment).trim().slice(0, 1000),
     skill: String(session.skill || '').slice(0, 100),

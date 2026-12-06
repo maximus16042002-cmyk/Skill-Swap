@@ -4,7 +4,6 @@ import {
   User, 
   Mail, 
   Lock, 
-  GraduationCap, 
   CheckCircle2, 
   AlertCircle, 
   Repeat, 
@@ -14,10 +13,10 @@ import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import PublicLayout from '../layouts/PublicLayout';
 import { 
-  COLLEGE_NAME, 
-  MCC_COURSES, 
-  ALLOWED_EMAIL_DOMAIN, 
-  isValidMccEmail 
+  COURSES, 
+  ALLOWED_EMAIL_HINT, 
+  EMAIL_PLACEHOLDER, 
+  isValidCollegeEmail 
 } from '../utils/constants';
 import { useAuth } from '../context/AuthContext';
 import { mapFirebaseAuthError } from '../services/authService';
@@ -26,7 +25,7 @@ const RegisterPage = () => {
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
-    course: MCC_COURSES[0],
+    course: COURSES[0],
     yearSemester: '3rd Year (Sem 5-6)',
     password: '',
     confirmPassword: '',
@@ -92,8 +91,8 @@ const RegisterPage = () => {
       newErrors.email = 'College email is required';
     } else if (!formData.email.includes('@')) {
       newErrors.email = 'Please enter a valid email address';
-    } else if (!isValidMccEmail(formData.email)) {
-      newErrors.email = `Registration restricted to Mount Carmel College emails (${ALLOWED_EMAIL_DOMAIN})`;
+    } else if (!isValidCollegeEmail(formData.email)) {
+      newErrors.email = `Use your college email. It must end in ${ALLOWED_EMAIL_HINT}`;
     }
 
     if (!formData.course) {
@@ -117,7 +116,7 @@ const RegisterPage = () => {
     }
 
     if (!formData.agreeTerms) {
-      newErrors.agreeTerms = 'You must agree to Mount Carmel College collaboration guidelines';
+      newErrors.agreeTerms = 'You must agree to the community guidelines';
     }
 
     setErrors(newErrors);
@@ -169,16 +168,11 @@ const RegisterPage = () => {
               </div>
             </Link>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50/80 dark:bg-brand-950/80 border border-brand-200/80 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold mb-3 backdrop-blur-xs">
-              <GraduationCap size={14} className="text-brand-600 dark:text-brand-400" />
-              <span>{COLLEGE_NAME} Student Registration</span>
-            </div>
-
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
               Create Your Student Account
             </h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Join the Mount Carmel College peer skill exchange community
+              Sign up with your college email.
             </p>
           </div>
 
@@ -205,7 +199,7 @@ const RegisterPage = () => {
                   Welcome to Skill Swap, {formData.fullName}!
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto leading-relaxed">
-                  Your Mount Carmel College account has been successfully created. Redirecting to your personal dashboard...
+                  Your account has been created. Taking you to your dashboard...
                 </p>
                 <div className="pt-2">
                   <Button
@@ -242,11 +236,11 @@ const RegisterPage = () => {
                     type="email"
                     required
                     icon={Mail}
-                    placeholder={`student${ALLOWED_EMAIL_DOMAIN}`}
+                    placeholder={EMAIL_PLACEHOLDER}
                     value={formData.email}
                     onChange={handleChange}
                     error={errors.email}
-                    helperText={`Must end with ${ALLOWED_EMAIL_DOMAIN}`}
+                    helperText={`Must end in ${ALLOWED_EMAIL_HINT}`}
                   />
                 </div>
 
@@ -263,7 +257,7 @@ const RegisterPage = () => {
                         onChange={handleChange}
                         className="block w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 py-2.5 px-3.5 text-sm text-slate-900 dark:text-slate-100 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all"
                       >
-                        {MCC_COURSES.map((course) => (
+                        {COURSES.map((course) => (
                           <option key={course} value={course}>
                             {course}
                           </option>
@@ -356,7 +350,7 @@ const RegisterPage = () => {
                       className="mt-0.5 rounded border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-brand-600 focus:ring-brand-500"
                     />
                     <span>
-                      I agree to the <strong className="text-slate-800 dark:text-slate-200">Mount Carmel College Peer Collaboration Guidelines</strong> and affirm that I am an actively enrolled student.
+                      I agree to the <strong className="text-slate-800 dark:text-slate-200">community guidelines</strong> and confirm that I am a currently enrolled student.
                     </span>
                   </label>
                   {errors.agreeTerms && (

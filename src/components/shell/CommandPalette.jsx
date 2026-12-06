@@ -165,7 +165,7 @@ const CommandPalette = ({ open, onClose, onSignOut }) => {
             </div>
             <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 text-[11px] text-slate-400 dark:border-white/[0.06]">
               <span className="flex items-center gap-1.5"><Kbd>↑</Kbd><Kbd>↓</Kbd> navigate <Kbd>↵</Kbd> open</span>
-              <span>Skill Swap · Mount Carmel College</span>
+              <span>Skill Swap</span>
             </div>
           </motion.div>
         </div>
