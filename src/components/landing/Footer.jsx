@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Repeat, Heart } from 'lucide-react';
-import { APP_NAME, COLLEGE_NAME, SPRINT_INFO } from '../../utils/constants';
+import { Repeat } from 'lucide-react';
+import { APP_NAME, COLLEGE_NAME } from '../../utils/constants';
 
 const Footer = () => {
   return (
@@ -11,8 +11,8 @@ const Footer = () => {
           
           <div className="md:col-span-2 space-y-4">
             <Link to="/" className="inline-flex items-center gap-2.5 text-white font-bold text-lg group">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 flex items-center justify-center text-white shadow-md shadow-brand-900/40 ring-1 ring-gold-500/30 group-hover:scale-105 transition-transform">
-                <Repeat size={20} className="group-hover:rotate-180 transition-transform duration-500 text-gold-300" />
+              <div className="w-10 h-10 rounded-2xl bg-brand-600 flex items-center justify-center text-white">
+                <Repeat size={20} className="text-gold-300" />
               </div>
               <span className="tracking-tight text-xl font-black">{APP_NAME}</span>
             </Link>
@@ -21,32 +21,26 @@ const Footer = () => {
               A skill exchange app for students of {COLLEGE_NAME}, Bengaluru.
             </p>
 
-            <div className="inline-flex items-center gap-2 text-xs text-brand-300 font-mono bg-white/5 px-3 py-1.5 rounded-xl border border-white/10 backdrop-blur-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>{SPRINT_INFO.currentSprint}</span>
-              <span>•</span>
-              <span>Student project</span>
-            </div>
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
+            <h2 className="text-sm font-semibold text-slate-200 mb-4">
               Platform Pages
             </h2>
             <ul className="space-y-2.5 text-sm">
               <li>
                 <Link to="/" className="hover:text-white transition-colors">
-                  Home Overview
+                  Home
                 </Link>
               </li>
               <li>
                 <Link to="/discover" className="hover:text-white transition-colors">
-                  Discover Skills & Peers
+                  Discover
                 </Link>
               </li>
               <li>
                 <Link to="/dashboard" className="hover:text-white transition-colors">
-                  Student Dashboard
+                  Dashboard
                 </Link>
               </li>
               <li>
@@ -71,7 +65,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
+            <h2 className="text-sm font-semibold text-slate-200 mb-4">
               Academic Context
             </h2>
             <ul className="space-y-2 text-xs text-slate-400">
@@ -89,9 +83,7 @@ const Footer = () => {
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
           <p>© {new Date().getFullYear()} {APP_NAME}. Made for {COLLEGE_NAME} students.</p>
-          <p className="flex items-center gap-1.5">
-            Built with <Heart size={13} className="text-rose-500 fill-rose-500" /> for the ASE course
-          </p>
+          <p>A student project for the Agile Software Engineering course.</p>
         </div>
       </div>
     </footer>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Sparkles, MessageCircle, CalendarDays, Trophy, Check, CheckCheck, MapPin, Clock, Star, ArrowRight, Send, Flame, BadgeCheck, GraduationCap } from 'lucide-react';
+import { Sparkles, MessageCircle, CalendarDays, Trophy, Check, CheckCheck, MapPin, Clock, Star, Send, Flame, BadgeCheck } from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import { ProgressRing, SkillChip } from '../ui/primitives';
 import { ALL_CATALOG_SKILLS } from '../../utils/skillCatalog';
@@ -188,14 +188,11 @@ const PlatformTour = () => {
   const Mock = MOCKS[active];
 
   return (
-    <section className="relative overflow-hidden py-20 sm:py-28" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
-            <GraduationCap size={14} /> What the app does
-          </span>
-          <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-            From first match to <span className="text-brand-600 dark:text-brand-400">five-star session</span>
+    <section className="relative overflow-hidden py-20" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+            From first match to a reviewed session
           </h2>
           <p className="mt-3 text-base text-slate-600 dark:text-slate-400">Matching, chat, scheduling and reviews all update live, so you don't need a separate WhatsApp group.</p>
         </div>
@@ -212,14 +209,14 @@ const PlatformTour = () => {
                     role="tab"
                     aria-selected={on}
                     onClick={() => setActive(t.id)}
-                    className={`relative w-full overflow-hidden rounded-2xl border p-5 text-left transition ${on ? 'border-brand-300 bg-white shadow-lift dark:border-brand-400/30 dark:bg-slate-900' : 'border-transparent hover:bg-white/60 dark:hover:bg-white/[0.03]'}`}
+                    className={`relative w-full overflow-hidden rounded-xl border p-5 text-left transition ${on ? 'border-brand-300 bg-white dark:border-brand-400/30 dark:bg-slate-900' : 'border-transparent hover:bg-white/60 dark:hover:bg-white/[0.03]'}`}
                   >
                     <div className="flex items-start gap-4">
-                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition ${on ? 'bg-gradient-to-br from-brand-600 via-violet-600 to-carmel-600 text-white shadow-glow-brand' : 'bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400'}`}>
+                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition ${on ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400'}`}>
                         <t.icon size={20} />
                       </span>
                       <div>
-                        <p className={`text-base font-black ${on ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>{t.title}</p>
+                        <p className={`text-base font-bold ${on ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>{t.title}</p>
                         <AnimatePresence initial={false}>
                           {on && (
                             <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden text-sm leading-relaxed text-slate-600 dark:text-slate-400">
@@ -230,20 +227,19 @@ const PlatformTour = () => {
                       </div>
                     </div>
                     {on && !paused && (
-                      <motion.span key={`${t.id}-bar`} className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-gradient-to-r from-brand-500 to-carmel-500" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 5, ease: 'linear' }} />
+                      <motion.span key={`${t.id}-bar`} className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-brand-500" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 5, ease: 'linear' }} />
                     )}
                   </button>
                 );
               })}
             </div>
-            <Link to="/register" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-black text-white transition hover:bg-brand-600 dark:bg-white dark:text-slate-900 dark:hover:bg-brand-300">
-              Try it with your MCC email <ArrowRight size={16} />
+            <Link to="/register" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-600 dark:bg-white dark:text-slate-900 dark:hover:bg-brand-300">
+              Try it with your MCC email
             </Link>
           </div>
 
           <div className="relative">
-            <div className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-brand-500/25 via-violet-500/20 to-carmel-500/25 blur-2xl" />
-            <div className="relative h-[26rem] overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-50 shadow-2xl dark:border-white/10 dark:bg-slate-950">
+            <div className="relative h-[26rem] overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-lg dark:border-white/10 dark:bg-slate-950">
               <div className="flex items-center gap-1.5 border-b border-slate-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-slate-900">
                 <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                 <span className="ml-3 flex-1 truncate rounded-md bg-slate-100 px-3 py-1 text-[11px] text-slate-400 dark:bg-white/5">skillswap.mcc / {active}</span>

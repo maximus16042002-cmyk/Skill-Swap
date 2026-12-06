@@ -24,8 +24,8 @@ import SessionReminder from '../components/shell/SessionReminder';
 
 const Logo = ({ compact = false }) => (
   <Link to="/dashboard" className="group flex items-center gap-2.5">
-    <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white shadow-sm ring-1 ring-gold-500/30 transition-transform group-hover:scale-105">
-      <Repeat size={18} className="text-amber-200 transition-transform duration-500 group-hover:rotate-180" />
+    <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white">
+      <Repeat size={18} className="text-amber-200" />
     </span>
     {!compact && (
       <span className="leading-tight">
