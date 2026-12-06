@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { Compass, Search, LayoutGrid, List, SlidersHorizontal, X, Bookmark, Sparkles, Users, RotateCcw } from 'lucide-react';
+import { Compass, Search, LayoutGrid, List, SlidersHorizontal, X, Bookmark, ArrowLeftRight, Users, RotateCcw } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -123,7 +123,7 @@ const DiscoverPage = () => {
         eyebrow="Mount Carmel College"
         title="Discover"
         icon={Compass}
-        description="Find classmates who teach what you want to learn — and want what you can teach."
+        description="Find classmates who teach what you want to learn and want what you can teach."
         actions={(
           <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-white/10 dark:bg-white/[0.03]">
             {[{ id: 'grid', icon: LayoutGrid }, { id: 'list', icon: List }].map((l) => (
@@ -159,7 +159,7 @@ const DiscoverPage = () => {
               tabs={[
                 { id: 'all', label: 'Everyone', count: counts.all },
                 { id: 'any-match', label: 'Matches', count: counts.any },
-                { id: 'two-way', label: 'Two-way', icon: Sparkles, count: counts.twoWay },
+                { id: 'two-way', label: 'Two-way', icon: ArrowLeftRight, count: counts.twoWay },
               ]}
             />
             <select value={sortBy} onChange={(e) => setParam('sort', e.target.value, 'best')} className="field h-9 w-auto py-1.5 text-xs font-bold" aria-label="Sort results">

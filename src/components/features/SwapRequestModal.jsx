@@ -46,8 +46,8 @@ const SwapRequestModal = ({ open, onClose, title, me, student, onSubmit, submitt
 
   const templates = [
     `Hi ${firstName(student?.fullName)}! I'd love to learn ${requested[0] || 'from you'}${offered[0] ? ` and can teach you ${offered[0]} in return` : ''}. Free to meet at the library this week?`,
-    `Hey ${firstName(student?.fullName)} 👋 Your profile caught my eye — want to set up a swap? ${offered[0] ? `I've got ${offered[0]} covered for you.` : ''}`,
-    `Hi! I'm working on a project that needs ${requested[0] || 'your skills'}. Happy to return the favour${offered[0] ? ` with ${offered[0]}` : ''} — a couple of sessions maybe?`,
+    `Hi ${firstName(student?.fullName)}, would you like to set up a swap? ${offered[0] ? `I can teach you ${offered[0]}.` : ''}`,
+    `Hi! I'm working on a project that needs ${requested[0] || 'your skills'}. I can teach you${offered[0] ? ` ${offered[0]}` : ' something'} in return. Maybe a couple of sessions?`,
   ];
 
   const canSubmit = offered.length > 0 || requested.length > 0;
@@ -57,7 +57,7 @@ const SwapRequestModal = ({ open, onClose, title, me, student, onSubmit, submitt
       open={open}
       onClose={onClose}
       title={title}
-      subtitle="Choose what you'll exchange — they'll see exactly what you're proposing."
+      subtitle="Choose what you'll exchange. They'll see exactly what you're proposing."
       icon={ArrowLeftRight}
       size="lg"
       footer={(

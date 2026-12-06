@@ -101,7 +101,7 @@ const ScheduleSessionModal = ({ open, onClose, initialRequestId = null, onSchedu
       open={open}
       onClose={onClose}
       title="Schedule a session"
-      subtitle="Propose a time — your partner confirms with one tap."
+      subtitle="Propose a time. Your partner confirms it."
       icon={CalendarPlus}
       size="lg"
       footer={acceptedSwaps.length > 0 && (

@@ -85,7 +85,7 @@ const LeaderboardPage = () => {
               <div className="flex-1">
                 <p className="text-sm font-black text-slate-900 dark:text-white">Your standing{course !== 'All' ? ` in ${shortCourse(course)}` : ''}</p>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  {ahead ? `${ahead.xp - me.xp + 1} XP to overtake ${ahead.fullName.split(' ')[0]}` : 'You\'re at the top — legend! 👑'} · {me.levelInfo.name}
+                  {ahead ? `${ahead.xp - me.xp + 1} XP to overtake ${ahead.fullName.split(' ')[0]}` : 'You\'re at the top'} · {me.levelInfo.name}
                 </p>
               </div>
               <Link to="/achievements" className="inline-flex items-center gap-1.5 self-start rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-500 sm:self-auto"><TrendingUp size={14} /> How to earn XP</Link>

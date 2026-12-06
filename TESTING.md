@@ -19,7 +19,7 @@ How to run the checks for Skill Swap, locally and in CI.
 ## What you need
 
 - Node 20 or newer, and npm
-- Java 17 or 21, only for the Firebase emulators (`npm run test:rules`, `npm run emulators`)
+- Java 21, only for the Firebase emulators (`npm run test:rules`, `npm run emulators`)
 - Playwright's Chromium, installed once with `npx playwright install chromium`
 
 ## Running the tests

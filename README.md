@@ -57,7 +57,7 @@ Don't commit `.env.local` or any real credentials.
 
 ## Tests
 
-There are about 165 automated checks:
+There are 165 automated checks:
 
 | Command | What it runs |
 | --- | --- |

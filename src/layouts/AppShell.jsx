@@ -224,7 +224,7 @@ const OfflineBanner = () => {
   if (online) return null;
   return (
     <div className="flex items-center justify-center gap-2 bg-amber-500 px-4 py-1.5 text-xs font-bold text-amber-950">
-      <WifiOff size={14} /> You're offline — showing cached data. Changes will sync when you reconnect.
+      <WifiOff size={14} /> You're offline, so this is cached data. Changes will sync when you reconnect.
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Bookmark, BookmarkCheck, ArrowUpRight, Sparkles, CalendarDays } from 'lucide-react';
+import { Bookmark, BookmarkCheck, ArrowUpRight, ArrowLeftRight, CalendarDays } from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import { SkillChip, ProgressRing, StarRating, Pill } from '../ui/primitives';
 import { shortCourse, toMillis } from '../../utils/format';
@@ -67,7 +67,7 @@ const StudentCard = ({ student, saved = false, onToggleSave, layout = 'grid', in
       <div className={`${layout === 'list' ? 'min-w-0 flex-1' : 'mt-4 flex-1'} space-y-3`}>
         {student.isTwoWay && layout === 'grid' && (
           <p className="flex items-center gap-1.5 rounded-xl bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
-            <Sparkles size={12} /> Perfect two-way swap
+            <ArrowLeftRight size={12} /> Two-way swap
           </p>
         )}
         <div>

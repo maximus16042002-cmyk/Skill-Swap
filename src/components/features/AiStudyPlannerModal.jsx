@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, ArrowRight, BookOpen, UserCheck, X } from 'lucide-react';
+import { ListChecks, ArrowRight, BookOpen, UserCheck, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAppData } from '../../context/AppDataContext';
 import { normalizeSkill } from '../../utils/matching';
@@ -97,15 +97,15 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
       <div className="relative w-full max-w-3xl rounded-2xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 my-8">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-amber-500 to-violet-600 text-white shadow-sm">
-              <Sparkles size={16} />
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
+              <ListChecks size={16} />
             </span>
             <div>
               <h2 className="text-base font-black text-slate-900 dark:text-white">
                 Study Planner
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Generate a personalized campus learning syllabus and match with peer mentors
+                Pick a skill to get a week-by-week plan and see who on campus teaches it
               </p>
             </div>
           </div>

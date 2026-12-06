@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft, Send, Clock, CheckCircle2, XCircle, MessageCircle, CalendarPlus, Bookmark, BookmarkCheck,
-  Share2, Globe, Sparkles, BookOpen, GraduationCap, Heart, CalendarDays,
+  Share2, Globe, Lightbulb, BookOpen, GraduationCap, Heart, CalendarDays,
   MapPin, Star, Award, UserPen, Undo2, Check, X, Info, Lock,
 } from 'lucide-react';
 import { Github, Linkedin, Instagram } from '../components/ui/BrandIcons';
@@ -40,7 +40,7 @@ const RelationshipActions = ({ student, relation, onPropose, onSchedule, busy, o
   if (student.isDemo) {
     return (
       <p className="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
-        <Lock size={14} /> Sample profile — requests are disabled
+        <Lock size={14} /> Sample profile. Requests are disabled
       </p>
     );
   }
@@ -427,7 +427,7 @@ const StudentProfilePage = () => {
               </div>
             </Section>
 
-            <Section title="Wants to learn" icon={Sparkles} subtitle={iTeach.size ? 'Highlighted skills are ones you teach' : undefined}>
+            <Section title="Wants to learn" icon={Lightbulb} subtitle={iTeach.size ? 'Highlighted skills are ones you teach' : undefined}>
               <div className="flex flex-wrap gap-2">
                 {(student.skillsToLearn || []).map((s) => <SkillChip key={s} skill={s} highlight={iTeach.has(s.toLowerCase())} />)}
                 {!(student.skillsToLearn || []).length && <p className="text-sm text-slate-500">No learning goals listed yet.</p>}
@@ -447,7 +447,7 @@ const StudentProfilePage = () => {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-500">No direct skill overlap yet — you can still propose a swap and introduce yourself!</p>
+                  <p className="text-sm text-slate-500">No direct skill overlap yet. You can still propose a swap and introduce yourself.</p>
                 )}
               </Section>
             )}

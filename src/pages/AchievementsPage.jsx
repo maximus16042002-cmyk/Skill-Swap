@@ -96,7 +96,7 @@ const AchievementsPage = () => {
                 <li key={r.id} className="text-xs text-slate-600 dark:text-slate-300"><strong className="text-slate-800 dark:text-slate-100">{r.label}:</strong> {r.detail}</li>
               ))}
             </ul>
-            <p className="mt-3 text-[11px] leading-relaxed text-slate-400">XP is recalculated from verified data — reviews only exist after completed sessions — so it can't be faked.</p>
+            <p className="mt-3 text-[11px] leading-relaxed text-slate-400">XP is recalculated from stored data. Reviews can only exist after a completed session, so XP can't be faked.</p>
           </div>
         </Section>
       </div>

@@ -59,7 +59,7 @@ const NotificationsPage = () => {
         eyebrow="Activity"
         title="Notifications"
         icon={Bell}
-        description="Requests, session updates and reviews — all in one place, in real time."
+        description="Requests, session updates and reviews."
         actions={(
           <>
             <button type="button" disabled={!unreadNotifications.length} onClick={() => markAllNotificationsRead(notifications)} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-white disabled:opacity-40 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5">

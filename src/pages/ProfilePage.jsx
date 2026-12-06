@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   UserRound, Layers, CalendarDays, Settings2, Save, Globe, Check, Eye,
-  Sun, Moon, LogOut, KeyRound, Bell, Sparkles, GraduationCap, Heart, Palette, Mail,
+  Sun, Moon, LogOut, KeyRound, Bell, Lightbulb, GraduationCap, Heart, Palette, Mail,
 } from 'lucide-react';
 import { Github, Linkedin, Instagram } from '../components/ui/BrandIcons';
 import { useAuth } from '../context/AuthContext';
@@ -41,7 +41,7 @@ const SkillList = ({ title, icon, description, skills, onAdd, onRemove, profile,
   <Section title={title} icon={icon} subtitle={description}>
     <SkillInput onAdd={onAdd} existing={skills} extraSuggestions={extra} suggestions={suggestions} placeholder={placeholder} disabled={skills.length >= 30} />
     <div className="mt-4 space-y-2">
-      {skills.length === 0 && <p className="text-sm text-slate-500">Nothing here yet — add your first one above.</p>}
+      {skills.length === 0 && <p className="text-sm text-slate-500">Nothing here yet. Add one above.</p>}
       {withLevels ? (
         skills.map((s) => {
           const level = getSkillLevel(profile, s);
@@ -238,7 +238,7 @@ const ProfilePage = () => {
         <div className="space-y-6 lg:col-span-2">
           {tab === 'profile' && (
             <>
-              <Section title="Avatar aura" icon={Palette} subtitle="Pick a gradient — no photo upload needed">
+              <Section title="Avatar aura" icon={Palette} subtitle="Pick a colour for your initials avatar">
                 <div className="grid grid-cols-6 gap-2 sm:grid-cols-12">
                   {AVATAR_PRESETS.map((p) => {
                     const active = (form.avatar || '') === p.id;
@@ -294,7 +294,7 @@ const ProfilePage = () => {
                 </div>
               </Section>
 
-              <Section title="Links" icon={Globe} subtitle="Optional — shown as icons on your public profile">
+              <Section title="Links" icon={Globe} subtitle="Optional. Shown as icons on your public profile">
                 <div className="grid gap-3 sm:grid-cols-2">
                   {LINK_FIELDS.map((l) => (
                     <label key={l.id} className="relative block">
@@ -326,7 +326,7 @@ const ProfilePage = () => {
               />
               <SkillList
                 title="Skills I want to learn"
-                icon={Sparkles}
+                icon={Lightbulb}
                 description="We use these to find classmates who can teach you"
                 skills={userProfile?.skillsToLearn || []}
                 profile={userProfile}
@@ -338,7 +338,7 @@ const ProfilePage = () => {
               <SkillList
                 title="Interests"
                 icon={Heart}
-                description="Hobbies and topics — shared interests boost your smart ranking"
+                description="Hobbies and topics. Shared interests move people up your suggestions"
                 skills={userProfile?.interests || []}
                 profile={userProfile}
                 suggestions={false}
@@ -437,7 +437,7 @@ const ProfilePage = () => {
               </ProgressRing>
               <div>
                 <p className="text-sm font-black text-slate-900 dark:text-white">Profile strength</p>
-                <p className="text-xs text-slate-500">{completion === 100 ? 'Perfect — you unlocked Profile Pro!' : 'Complete the steps below'}</p>
+                <p className="text-xs text-slate-500">{completion === 100 ? 'Done. You unlocked the Profile Pro badge.' : 'Complete the steps below'}</p>
               </div>
             </div>
             <ul className="mt-4 space-y-1.5">

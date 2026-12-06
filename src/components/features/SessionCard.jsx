@@ -84,7 +84,7 @@ const SessionCard = ({ session, onReview, compact = false, index = 0 }) => {
             action: onReview ? { label: 'Write review', onClick: () => onReview({ ...session, ...updated, status: 'completed' }) } : undefined,
           });
         } else {
-          toast.success(`Marked complete (1/2) — waiting for ${firstName(partnerName)} to confirm.`);
+          toast.success(`Marked complete (1/2). Waiting for ${firstName(partnerName)} to confirm.`);
         }
       } else {
         toast.success(message);
@@ -159,7 +159,7 @@ const SessionCard = ({ session, onReview, compact = false, index = 0 }) => {
         <div className="mt-3.5 flex flex-wrap items-center gap-2">
           {session.status === 'proposed' && isInvitee && (
             <>
-              <ActionButton variant="success" icon={Check} busy={busy} onClick={() => act('confirmed', 'Session confirmed — added to your upcoming list.')}>Confirm</ActionButton>
+              <ActionButton variant="success" icon={Check} busy={busy} onClick={() => act('confirmed', 'Session confirmed and added to your upcoming list.')}>Confirm</ActionButton>
               <ActionButton icon={X} busy={busy} onClick={() => act('declined', 'Session declined.')}>Decline</ActionButton>
             </>
           )}

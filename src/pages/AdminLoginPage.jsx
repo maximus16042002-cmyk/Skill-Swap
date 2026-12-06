@@ -7,8 +7,7 @@ import {
   Mail, 
   ArrowRight, 
   GraduationCap, 
-  AlertCircle, 
-  Sparkles,
+  AlertCircle,
   KeyRound,
   ArrowLeft
 } from 'lucide-react';
@@ -160,7 +159,6 @@ const AdminLoginPage = () => {
                     onClick={handleQuickDemoFill}
                     className="text-brand-600 dark:text-brand-400 hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                   >
-                    <Sparkles size={13} />
                     Auto-fill demo credentials
                   </button>
                 </div>

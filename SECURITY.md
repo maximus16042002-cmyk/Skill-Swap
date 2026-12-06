@@ -25,6 +25,8 @@ If you find a security bug or a leaked secret, please don't open a public issue 
 
 Profile links and meeting links go through [`safeUrl()`](src/utils/format.js). It only allows `http:` and `https:`, so `javascript:` and `data:` URLs are dropped.
 
+Security headers, including a Content Security Policy, are set in [`firebase.json`](firebase.json).
+
 ## Secrets
 
 - Never commit `.env`, `.env.local`, `.env.production` or any Firebase Admin service account JSON. They're all in `.gitignore`.
@@ -36,8 +38,6 @@ Profile links and meeting links go through [`safeUrl()`](src/utils/format.js). I
 
 These still need to be done before a real public launch:
 
-1. **Domain check outside profile creation.** The `@mccblr.edu.in` and verified-email checks are in the rules for creating a profile. Other collections only check that the user is signed in. A Firebase Auth blocking function, or the same check on every collection, would be stricter.
-2. **App Check.** Firebase App Check (reCAPTCHA) isn't turned on yet, so there's no protection against scripted abuse of the Firestore and Auth quotas.
-3. **API key restriction.** The Firebase web API key should be limited to the production domain in Google Cloud Console.
-
-Security headers, including a Content Security Policy, are set in [`firebase.json`](firebase.json).
+1. The `@mccblr.edu.in` and verified-email checks only run when a profile is created. Other collections only check that the user is signed in. A Firebase Auth blocking function, or the same check on every collection, would be stricter.
+2. Firebase App Check (reCAPTCHA) isn't turned on yet, so nothing stops a script from using up the Firestore and Auth quotas.
+3. The Firebase web API key isn't yet limited to the production domain in Google Cloud Console.
