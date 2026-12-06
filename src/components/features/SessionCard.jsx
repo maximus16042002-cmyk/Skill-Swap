@@ -117,7 +117,7 @@ const SessionCard = ({ session, onReview, compact = false, index = 0 }) => {
       <div className={`absolute inset-y-0 left-0 w-1 bg-gradient-to-b ${tone}`} />
 
       <div className="flex w-14 shrink-0 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 py-2 dark:border-white/[0.08] dark:bg-white/[0.03]">
-        <span className="text-[10px] font-black uppercase tracking-wider text-carmel-600 dark:text-carmel-400">{start?.toLocaleDateString(undefined, { month: 'short' })}</span>
+        <span className="text-[10px] font-black text-carmel-600 dark:text-carmel-400">{start?.toLocaleDateString(undefined, { month: 'short' })}</span>
         <span className="text-2xl font-black leading-none tabular-nums text-slate-900 dark:text-white">{start?.getDate()}</span>
         <span className="text-[10px] font-bold text-slate-500">{start?.toLocaleDateString(undefined, { weekday: 'short' })}</span>
       </div>
@@ -193,7 +193,7 @@ const SessionCard = ({ session, onReview, compact = false, index = 0 }) => {
               className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-violet-500 disabled:opacity-50"
             >
               <FastForward size={14} /> Skip to start
-              <span className="rounded-md bg-white/20 px-1.5 py-px text-[9px] font-black uppercase tracking-wider">Demo</span>
+              <span className="rounded-md bg-white/20 px-1.5 py-px text-[9px] font-black">Demo</span>
             </button>
           )}
           {session.status === 'confirmed' && (

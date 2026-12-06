@@ -267,7 +267,7 @@ const VerifyEmailPage = () => {
                 />
 
                 <div>
-                  <label htmlFor="recovery-course" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider">
+                  <label htmlFor="recovery-course" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                     Course
                   </label>
                   <select
@@ -283,7 +283,7 @@ const VerifyEmailPage = () => {
                 </div>
 
                 <div>
-                  <label htmlFor="recovery-year" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 uppercase tracking-wider">
+                  <label htmlFor="recovery-year" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                     Year / Semester
                   </label>
                   <select

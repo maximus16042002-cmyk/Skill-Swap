@@ -9,15 +9,17 @@ I built it for the Agile Software Engineering course in my 5th semester (BCA).
 
 ## What it does
 
-- **College email sign-up.** Only `@mccblr.edu.in` emails can register, and the email has to be verified before a profile is created. The Firestore rules check both again when the profile is created, so it's not only the UI.
-- **Two-way matching.** If they teach something you want, that's 50%. If you teach something they want, that's another 50%. Shared free days, interests and ratings are used to break ties.
-- **Swap requests.** A request is `pending` until the other student accepts or declines it. The sender can cancel. The allowed status changes are enforced in the security rules.
-- **Real-time chat.** Accepting a request opens a chat between the two students (Firestore listeners). It has unread counts and read receipts.
-- **Sessions and reviews.** Propose a time and place, the other person confirms, and you can export it to Google Calendar or as an `.ics` file. After the session, both students have to mark it complete before either can leave a review.
-- **XP and leaderboard.** Completed sessions and reviews give XP, levels and badges.
-- **Admin console** at `/admin`. Admins are listed in an `admins` collection. They can see usage charts, override a request's status, remove reviews and post announcements.
+You sign up with an `@mccblr.edu.in` email and verify it. Your profile only gets created after that, and the Firestore rules check the domain and verification again at that point, so it isn't just the UI doing it.
 
-There are also some smaller extras: a study planner (built-in templates matched by keyword, not AI), a video call button that opens a Jitsi Meet room, a shared notes drawer in chat, and a printable certificate.
+Matching looks at both directions. If someone teaches a skill you want, that's 50%. If you teach a skill they want, that's another 50%. When two people score the same, shared free days, shared interests and ratings decide the order.
+
+A swap request stays `pending` until the other student accepts or declines it, and the sender can cancel it. The security rules only allow those status changes. Once a request is accepted, the two students get a chat (Firestore listeners, with unread counts and read receipts).
+
+From the chat you can propose a session time and place. The other person confirms it, and either of you can add it to Google Calendar or download an `.ics` file. After the session both students have to mark it complete, and only then can they review each other. Sessions and reviews give XP, which feeds the levels, badges and leaderboard.
+
+Admins (listed in an `admins` collection) get a console at `/admin` with usage charts. They can override a request's status, remove reviews and post announcements.
+
+Smaller extras: a study planner (built-in templates matched by keyword, not AI), a video call button that opens a Jitsi Meet room, a shared notes drawer in chat, and a printable certificate.
 
 ## Tech stack
 

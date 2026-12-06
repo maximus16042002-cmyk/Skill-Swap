@@ -196,7 +196,7 @@ const AdminDashboardPage = () => {
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-700 via-violet-600 to-carmel-600 text-amber-200 shadow-glow-brand"><Repeat size={18} /></span>
             <span className="leading-tight">
               <span className="block text-sm font-black text-slate-900 dark:text-white">{APP_NAME} Admin</span>
-              <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-carmel-600 dark:text-carmel-400">{COLLEGE_NAME}</span>
+              <span className="block text-[10px] font-bold text-carmel-600 dark:text-carmel-400">{COLLEGE_NAME}</span>
             </span>
           </Link>
           <Pill tone={live ? 'emerald' : 'amber'} className="ml-2 hidden sm:inline-flex">
@@ -317,7 +317,7 @@ const AdminDashboardPage = () => {
               >
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[760px] text-left text-sm">
-                    <thead className="border-b border-slate-100 text-[10px] font-black uppercase tracking-widest text-slate-400 dark:border-white/[0.06]">
+                    <thead className="border-b border-slate-100 text-[10px] font-black text-slate-400 dark:border-white/[0.06]">
                       <tr><th className="px-5 py-3">Student</th><th className="px-3 py-3">Course</th><th className="px-3 py-3">Teaches</th><th className="px-3 py-3">XP</th><th className="px-3 py-3">Rating</th><th className="px-3 py-3">Joined</th><th className="px-5 py-3">Last active</th></tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">

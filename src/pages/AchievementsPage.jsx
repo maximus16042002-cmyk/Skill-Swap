@@ -22,16 +22,15 @@ const AchievementsPage = () => {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-900 p-6 text-white shadow-lift dark:border-white/10 dark:bg-gradient-to-br dark:from-slate-900 dark:to-brand-950 lg:col-span-2">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-48 w-48 rounded-full bg-amber-400/10 blur-2xl" />
           <div className="relative flex flex-col items-center gap-6 sm:flex-row">
             <ProgressRing value={levelInfo.progress} size={140} stroke={10} tone="gold">
               <span className="text-center leading-none">
-                <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-amber-200">Level</span>
+                <span className="block text-[10px] font-black text-amber-200">Level</span>
                 <span className="block text-5xl font-black">{levelInfo.level}</span>
               </span>
             </ProgressRing>
             <div className="flex-1 text-center sm:text-left">
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-amber-200">{me?.fullName}</p>
+              <p className="text-xs font-black text-amber-200">{me?.fullName}</p>
               <h2 className="mt-1 text-3xl font-black">{levelInfo.name}</h2>
               <p className="mt-1 text-lg font-bold tabular-nums text-white/90">{xp.total} XP</p>
               {levelInfo.next ? (
@@ -67,7 +66,7 @@ const AchievementsPage = () => {
               const current = l.level === levelInfo.level;
               return (
                 <div key={l.level} className={`rounded-2xl border p-2.5 ${current ? 'border-amber-300/60 bg-amber-400/15' : reached ? 'border-white/15 bg-white/10' : 'border-white/5 bg-white/[0.03] opacity-60'}`}>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-amber-200">Lv {l.level}</p>
+                  <p className="text-[10px] font-black text-amber-200">Lv {l.level}</p>
                   <p className="truncate text-xs font-bold">{l.name}</p>
                   <p className="text-[10px] tabular-nums text-white/60">{l.min} XP</p>
                 </div>
@@ -91,7 +90,7 @@ const AchievementsPage = () => {
             ))}
           </ul>
           <div className="mt-5 border-t border-slate-100 pt-4 dark:border-white/[0.06]">
-            <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-400">How to earn XP</p>
+            <p className="mb-2 text-[10px] font-black text-slate-400">How to earn XP</p>
             <ul className="space-y-1.5">
               {XP_RULES.map((r) => (
                 <li key={r.id} className="text-xs text-slate-600 dark:text-slate-300"><strong className="text-slate-800 dark:text-slate-100">{r.label}:</strong> {r.detail}</li>
@@ -116,7 +115,6 @@ const AchievementsPage = () => {
               whileHover={{ y: -3 }}
               className={`surface relative overflow-hidden p-5 ${a.unlocked ? '' : 'bg-slate-50 dark:bg-white/[0.02]'}`}
             >
-              {a.unlocked && <div className={`pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br opacity-30 blur-2xl ${tier.ring}`} />}
               <div className="relative flex items-start gap-4">
                 <span className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${a.unlocked ? `bg-gradient-to-br ${tier.ring} text-slate-900 shadow-lg` : 'bg-slate-200 text-slate-400 dark:bg-white/[0.06] dark:text-slate-500'}`}>
                   {a.unlocked ? <Icon size={24} /> : <Lock size={20} />}
@@ -124,7 +122,7 @@ const AchievementsPage = () => {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <p className="text-sm font-black text-slate-900 dark:text-white">{a.name}</p>
-                    <span className={`text-[10px] font-black uppercase tracking-wider ${tier.text}`}>{tier.label}</span>
+                    <span className={`text-[10px] font-black ${tier.text}`}>{tier.label}</span>
                   </div>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{a.description}</p>
                   <div className="mt-3 flex items-center gap-2">

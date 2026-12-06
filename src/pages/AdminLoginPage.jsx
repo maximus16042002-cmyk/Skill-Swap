@@ -91,8 +91,6 @@ const AdminLoginPage = () => {
   return (
     <PublicLayout>
       <div className="min-h-[calc(100vh-16rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-brand-600/15 via-carmel-600/15 to-gold-500/15 blur-3xl pointer-events-none rounded-full" />
-        <div className="absolute bottom-10 left-10 w-72 h-72 bg-carmel-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-md w-full space-y-6 relative z-10">
           

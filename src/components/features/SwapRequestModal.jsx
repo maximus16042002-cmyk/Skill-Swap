@@ -78,7 +78,7 @@ const SwapRequestModal = ({ open, onClose, title, me, student, onSubmit, submitt
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-600 shadow-card dark:bg-slate-800 dark:text-brand-300">
             <ArrowLeftRight size={18} />
           </span>
-          {match.score > 0 && <span className="mt-1 text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">{match.score}% match</span>}
+          {match.score > 0 && <span className="mt-1 text-[10px] font-black text-emerald-600 dark:text-emerald-400">{match.score}% match</span>}
         </div>
         <div className="flex flex-col items-center gap-1">
           <Avatar name={student?.fullName} uid={student?.uid} avatarId={student?.avatar} size="lg" />

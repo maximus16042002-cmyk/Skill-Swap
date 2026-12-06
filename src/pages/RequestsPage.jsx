@@ -66,12 +66,12 @@ const RequestCard = ({ request, uid, onAccept, onDecline, onWithdraw, onSchedule
 
             <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
               <div className="rounded-2xl bg-emerald-50 p-3 dark:bg-emerald-500/[0.08]">
-                <p className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-300">You learn</p>
+                <p className="mb-1.5 text-[10px] font-black text-emerald-700 dark:text-emerald-300">You learn</p>
                 <div className="flex flex-wrap gap-1">{youLearn.slice(0, 4).map((s) => <SkillChip key={s} skill={s} size="sm" />)}{!youLearn.length && <span className="text-xs text-slate-400">—</span>}</div>
               </div>
               <ArrowLeftRight size={16} className="mx-auto hidden text-slate-400 sm:block" />
               <div className="rounded-2xl bg-brand-50 p-3 dark:bg-brand-500/[0.08]">
-                <p className="mb-1.5 text-[10px] font-black uppercase tracking-widest text-brand-700 dark:text-brand-300">You teach</p>
+                <p className="mb-1.5 text-[10px] font-black text-brand-700 dark:text-brand-300">You teach</p>
                 <div className="flex flex-wrap gap-1">{youTeach.slice(0, 4).map((s) => <SkillChip key={s} skill={s} size="sm" />)}{!youTeach.length && <span className="text-xs text-slate-400">—</span>}</div>
               </div>
             </div>

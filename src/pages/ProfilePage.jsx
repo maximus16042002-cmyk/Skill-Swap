@@ -363,7 +363,7 @@ const ProfilePage = () => {
                         onClick={() => set('days', on ? form.days.filter((x) => x !== d) : WEEK_DAYS.filter((x) => x === d || form.days.includes(x)))}
                         className={`rounded-2xl border px-2 py-3 text-center text-sm font-bold transition ${on ? 'border-transparent bg-gradient-to-b from-emerald-400 to-teal-500 text-white shadow-md' : 'border-slate-200 text-slate-500 hover:border-slate-300 dark:border-white/10 dark:text-slate-400'}`}
                       >
-                        <span className="block text-[10px] uppercase tracking-wider opacity-80">{d.slice(0, 3)}</span>
+                        <span className="block text-[10px] opacity-80">{d.slice(0, 3)}</span>
                         {on ? <Check size={16} className="mx-auto mt-1" /> : <span className="mt-1 block h-4" />}
                       </button>
                     );
@@ -400,7 +400,7 @@ const ProfilePage = () => {
                 <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 dark:bg-white/[0.03]">
                   <Mail size={18} className="text-slate-400" />
                   <div className="min-w-0">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">College email</p>
+                    <p className="text-[10px] font-black text-slate-400">College email</p>
                     <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{currentUser?.email}</p>
                   </div>
                   <Pill tone="emerald" className="ml-auto">Verified domain</Pill>

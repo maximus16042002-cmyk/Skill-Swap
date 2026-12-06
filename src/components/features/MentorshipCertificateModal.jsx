@@ -67,14 +67,14 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-800 text-white font-black text-xl shadow">
                   MCC
                 </span>
-                <span className="text-xs font-black uppercase tracking-[0.25em] text-brand-800 dark:text-brand-300">
+                <span className="text-xs font-black text-brand-800 dark:text-brand-300">
                   {COLLEGE_NAME}
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-slate-900 dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
                 Certificate of Peer Mentorship
               </h1>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-400">
+              <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
                 Department of Computer Science & Applications • {APP_NAME}
               </p>
             </div>
@@ -98,15 +98,15 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
 
             <div className="relative my-8 grid grid-cols-3 gap-4 border-y border-amber-200/60 py-4 dark:border-slate-800 max-w-lg mx-auto">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Verified Sessions</p>
+                <p className="text-[10px] font-bold text-slate-400">Verified Sessions</p>
                 <p className="text-lg font-black text-slate-800 dark:text-white">{completedSessionsCount}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Reputation Level</p>
+                <p className="text-[10px] font-bold text-slate-400">Reputation Level</p>
                 <p className="text-lg font-black text-amber-600 dark:text-amber-400">{levelInfo?.name || 'Mentor'}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Merits</p>
+                <p className="text-[10px] font-bold text-slate-400">Total Merits</p>
                 <p className="text-lg font-black text-brand-600 dark:text-brand-300">{xp?.total || 0} XP</p>
               </div>
             </div>

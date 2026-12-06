@@ -138,7 +138,7 @@ const CommandPalette = ({ open, onClose, onSignOut }) => {
                 const Icon = item.icon;
                 return (
                   <React.Fragment key={item.id}>
-                    {header && <p className="px-3 pb-1 pt-3 text-[10px] font-black uppercase tracking-widest text-slate-400">{header}</p>}
+                    {header && <p className="px-3 pb-1 pt-3 text-[10px] font-black text-slate-400">{header}</p>}
                     <button
                       type="button"
                       data-index={i}
