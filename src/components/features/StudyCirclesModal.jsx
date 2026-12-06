@@ -117,7 +117,6 @@ const StudyCirclesModal = ({ isOpen, onClose }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto">
       <div className="relative w-full max-w-3xl rounded-2xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 my-8">
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
@@ -151,7 +150,6 @@ const StudyCirclesModal = ({ isOpen, onClose }) => {
           </div>
         </div>
 
-        {/* Content */}
         <div className="p-6">
           {showHostForm ? (
             <form onSubmit={handleCreateCircle} className="space-y-4">

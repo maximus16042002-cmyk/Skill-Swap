@@ -284,7 +284,6 @@ const AppShell = () => {
       )}
       <SessionReminder />
 
-      {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200/80 bg-white/80 px-4 py-5 backdrop-blur-xl dark:border-white/[0.06] dark:bg-ink-950/70 lg:flex">
         <div className="px-2"><Logo /></div>
         <div className="mt-8 flex-1 overflow-y-auto no-scrollbar">
@@ -294,7 +293,6 @@ const AppShell = () => {
       </aside>
 
       <div className="lg:pl-64">
-        {/* Top bar */}
         <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/75 backdrop-blur-xl dark:border-white/[0.06] dark:bg-ink-950/70">
           <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button type="button" onClick={() => setDrawerOpen(true)} className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.06] lg:hidden" aria-label="Open menu">
@@ -334,7 +332,6 @@ const AppShell = () => {
         </main>
       </div>
 
-      {/* Mobile bottom tabs */}
       <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-white/[0.06] dark:bg-ink-950/90 lg:hidden" aria-label="Mobile navigation">
         <div className="grid grid-cols-5">
           {MOBILE_TABS.map((tab) => {
@@ -365,7 +362,6 @@ const AppShell = () => {
         </div>
       </nav>
 
-      {/* Mobile drawer */}
       <AnimatePresence>
         {drawerOpen && (
           <div className="fixed inset-0 z-50 lg:hidden">

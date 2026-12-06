@@ -9,7 +9,6 @@ const Modal = ({
   children,
   maxWidth = 'max-w-lg',
 }) => {
-  // Handle Escape key to close modal
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isOpen) {
@@ -35,20 +34,17 @@ const Modal = ({
       aria-modal="true"
       aria-labelledby="modal-headline"
     >
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-900/60 dark:bg-black/75 backdrop-blur-xs transition-opacity animate-fadeIn"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Modal Dialog Container */}
       <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
         <div
           className={`relative transform overflow-hidden rounded-2xl bg-white dark:bg-slate-900 text-left shadow-2xl transition-all sm:my-8 w-full ${maxWidth} border border-slate-200/80 dark:border-slate-800 animate-scaleIn`}
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header */}
           <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
               <h3 id="modal-headline" className="text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -70,7 +66,6 @@ const Modal = ({
             </button>
           </div>
 
-          {/* Body */}
           <div className="px-6 py-5 text-slate-700 dark:text-slate-300">
             {children}
           </div>

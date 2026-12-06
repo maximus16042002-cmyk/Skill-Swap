@@ -80,8 +80,7 @@ export const extractUniqueTeachingSkills = (students = []) => {
     skills.forEach((skill) => {
       const clean = normalizeSkill(skill);
       if (clean && !skillMap.has(clean)) {
-        // Store original formatted title
-        skillMap.set(clean, skill.trim());
+            skillMap.set(clean, skill.trim());
       }
     });
   });

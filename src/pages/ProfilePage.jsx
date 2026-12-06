@@ -414,7 +414,6 @@ const ProfilePage = () => {
           )}
         </div>
 
-        {/* Live preview */}
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <div className="surface overflow-hidden">
             <div className="h-20" style={{ backgroundImage: avatarGradient(getAvatarPreset(form.avatar, uid)) }} />

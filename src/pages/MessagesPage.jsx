@@ -138,7 +138,6 @@ const Thread = ({ conversation, uid, students, onBack }) => {
 
   return (
     <div className="relative flex h-full flex-col">
-      {/* Header */}
       <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-white/[0.06]">
         <button type="button" onClick={onBack} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 md:hidden" aria-label="Back to conversations"><ArrowLeft size={18} /></button>
         <Link to={`/student/${otherId}`} className="flex min-w-0 flex-1 items-center gap-3">
@@ -157,7 +156,6 @@ const Thread = ({ conversation, uid, students, onBack }) => {
         <Link to={`/student/${otherId}`} className="hidden rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10 sm:block" aria-label="View profile"><UserRound size={18} /></Link>
       </div>
 
-      {/* Messages */}
       <div ref={scrollRef} className="flex-1 space-y-1 overflow-y-auto bg-slate-50/50 px-4 py-5 dark:bg-transparent">
         {messages === null && (
           <div className="space-y-3">
@@ -220,7 +218,6 @@ const Thread = ({ conversation, uid, students, onBack }) => {
         })}
       </div>
 
-      {/* Composer */}
       <div className="border-t border-slate-100 p-3 dark:border-white/[0.06]">
         {messages?.length === 0 || (!text && messages && messages.length < 4) ? (
           <div className="mb-2 flex gap-1.5 overflow-x-auto no-scrollbar">

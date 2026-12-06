@@ -51,7 +51,7 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
 
     setGenerating(true);
     setTimeout(() => {
-      // Find matching template or generate dynamic roadmap
+      // Keyword match against the built-in plans; anything else gets a generic 4-week plan.
       let matched = null;
       if (query.includes('python') || query.includes('data')) matched = DEFAULT_PLANS.python;
       else if (query.includes('react') || query.includes('web') || query.includes('javascript') || query.includes('frontend')) matched = DEFAULT_PLANS.react;
@@ -74,7 +74,6 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
     }, 450);
   };
 
-  // Find MCC students who teach this topic or related skills
   const matchedMentors = activePlan
     ? peers.filter((peer) =>
         (peer.skillsToTeach || []).some((s) => {
@@ -92,11 +91,10 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="AI Study Planner & Roadmap"
+      aria-label="Study Planner"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto"
     >
       <div className="relative w-full max-w-3xl rounded-2xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 my-8">
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-tr from-amber-500 to-violet-600 text-white shadow-sm">
@@ -104,7 +102,7 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
             </span>
             <div>
               <h2 className="text-base font-black text-slate-900 dark:text-white">
-                AI Study Planner & Roadmap
+                Study Planner
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Generate a personalized campus learning syllabus and match with peer mentors
@@ -114,14 +112,13 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
           <button
             onClick={onClose}
             type="button"
-            aria-label="Close AI Study Planner"
+            aria-label="Close Study Planner"
             className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <X size={20} />
           </button>
         </div>
 
-        {/* Input section */}
         <div className="p-6 space-y-6">
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
@@ -146,7 +143,6 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
               </button>
             </div>
 
-            {/* Quick suggested chips */}
             <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
               <span className="text-slate-400 font-medium">Try:</span>
               {['Python', 'React.js', 'Figma Prototyping', 'Public Speaking', 'UI/UX'].map((chip) => (
@@ -165,7 +161,6 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
             </div>
           </div>
 
-          {/* Rendered Roadmap */}
           {activePlan && (
             <div className="space-y-6 animate-fadeIn">
               <div className="rounded-xl border border-brand-200 bg-brand-50/50 p-4 dark:border-brand-900/50 dark:bg-brand-950/20">
@@ -201,7 +196,6 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
                 </div>
               </div>
 
-              {/* Matched MCC Peers Section */}
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
                   <UserCheck size={14} className="text-emerald-500" />

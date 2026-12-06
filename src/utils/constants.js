@@ -75,7 +75,7 @@ export const NAV_LINKS = [
   { name: 'Profile', path: '/profile' },
 ];
 
-// Realistic Sample Students for UI Demonstrations in Sprint 1
+// Sample students used in demo mode
 export const SAMPLE_STUDENTS = [
   {
     id: 'mcc-101',

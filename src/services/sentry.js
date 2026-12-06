@@ -13,7 +13,7 @@ export const initSentry = async () => {
     ? String(import.meta.env.VITE_SENTRY_DSN).trim()
     : '';
 
-  // Fail safely: Never attempt initialization without a valid DSN
+  // No DSN, no Sentry
   if (!dsn || dsn.includes('placeholder') || dsn.includes('<your-')) {
     return null;
   }

@@ -1,113 +1,101 @@
-# Testing & Quality Assurance Guide — Skill Swap
+# Testing
 
-This document describes the automated testing, static analysis, security auditing, and browser verification infrastructure for **Skill Swap**.
+How to run the checks for Skill Swap, locally and in CI.
 
----
+## What's tested
 
-## 1. Testing Architecture Overview
-
-| Layer | Tool / Framework | Scope | Command |
+| Layer | Tool | What it covers | Command |
 |---|---|---|---|
-| **Static Code Quality** | ESLint v9 (`eslint.config.js`) | React 19 hooks, unused code, unsafe `eval`/`javascript:` patterns | `npm run lint` |
-| **Pure Business Logic** | Node.js Test Runner (`node:test`) | Matching, affinity, derived XP, levels, sessions, `.ics` export, formatting | `node --test tests/logic.test.mjs` |
-| **Security & Auth Guardrails** | Node.js Test Runner (`node:test`) | URL sanitization (`safeUrl`), `@mccblr.edu.in` domain validation, auth error mapping | `node --test tests/security-and-auth.test.mjs` |
-| **Sprint 6 Regression** | Custom Node Verification Script | `swapRequests` schema rules, service exports, status validation | `node test-sprint6-requests.mjs` |
-| **Firebase Security Rules** | `@firebase/rules-unit-testing` + Emulator | 70 positive & negative rules tests across all Firestore collections (domain verification, meeting link security, privilege escalation prevention) | `npm run test:rules` |
-| **End-to-End & Accessibility** | Playwright + `@axe-core/playwright` | Routing, auth guards, form validation, WCAG 2.0/2.1 AA checks, responsive viewports | `npm run test:e2e` |
-| **Build & Bundle Budget** | Vite 6 + `scripts/check-bundle-size.mjs` | Production compilation & chunk size regression guard | `npm run build && npm run check:bundle` |
+| Lint | ESLint 9 (`eslint.config.js`) | React hooks rules, unused code, `eval` and `javascript:` URLs | `npm run lint` |
+| Logic | Node test runner (`node:test`) | Matching, affinity ranking, XP and levels, sessions, `.ics` export, formatting | `node --test tests/logic.test.mjs` |
+| Auth and input guards | Node test runner (`node:test`) | `safeUrl`, the `@mccblr.edu.in` check, auth error messages | `node --test tests/security-and-auth.test.mjs` |
+| Swap request checks | Plain Node script | Swap request rules, service exports, status values | `node test-sprint6-requests.mjs` |
+| Firestore rules | `@firebase/rules-unit-testing` + emulator | 70 allow/deny tests across all collections | `npm run test:rules` |
+| End-to-end and accessibility | Playwright + `@axe-core/playwright` | Routing, route guards, form validation, WCAG 2.1 AA checks, mobile sizes | `npm run test:e2e` |
+| Build size | Vite + `scripts/check-bundle-size.mjs` | Fails if a chunk goes over budget | `npm run build && npm run check:bundle` |
 
----
+`npm test` runs the logic, auth and swap request checks together.
 
-## 2. Local Prerequisites
+## What you need
 
-- **Node.js** `>= 20.x` and **npm**
-- **Java Runtime (JDK/JRE 17 or 21)** — *Required only for running the Firebase Local Emulator Suite (`npm run test:rules` and `npm run emulators`).*
-- **Playwright Chromium** — Install once locally via:
-  ```bash
-  npx playwright install chromium
-  ```
+- Node 20 or newer, and npm
+- Java 17 or 21, only for the Firebase emulators (`npm run test:rules`, `npm run emulators`)
+- Playwright's Chromium, installed once with `npx playwright install chromium`
 
----
+## Running the tests
 
-## 3. Running Tests Locally
-
-### Install dependencies cleanly
 ```bash
 npm ci
-```
-
-### Static analysis & unit tests
-```bash
 npm run lint
 npm test
 ```
 
-### Build & bundle verification
+Build and bundle check:
+
 ```bash
 npm run build
 npm run check:bundle
 ```
 
-### Firebase Security Rules tests (requires Java installed)
+Firestore rules (needs Java):
+
 ```bash
 npm run test:rules
 ```
-This automatically boots an isolated Firestore Emulator using project ID `demo-skill-swap-rules`, runs [`tests/rules.test.mjs`](tests/rules.test.mjs), and shuts down without touching production Firebase.
 
-### End-to-End & Accessibility tests (Playwright)
-First build the app, then execute Playwright against the local Vite preview server:
+This starts a throwaway Firestore emulator with the project ID `demo-skill-swap-rules`, runs [`tests/rules.test.mjs`](tests/rules.test.mjs), and shuts it down. It never touches the real Firebase project.
+
+Playwright, against the built app:
+
 ```bash
 npm run build
 npm run test:e2e
 ```
-To run with emulator-backed authenticated flows:
+
+Playwright with logged-in flows on the emulators:
+
 ```bash
 npx vite build --mode emulator
 npx -y firebase-tools@15.31.0 emulators:exec --only auth,firestore --project demo-skill-swap "node scripts/seed-emulator.mjs && npx playwright test tests/e2e/emulator-flow.spec.js"
 ```
-View the HTML Playwright report and failure traces/screenshots:
+
+To see the report, traces and screenshots:
+
 ```bash
 npx playwright show-report
 ```
 
----
+## Dependency and secret checks
 
-## 4. Dependency & Secret Auditing
-
-### Dependency vulnerability audit
 ```bash
 npm audit
 npm audit --omit=dev --audit-level=high
 ```
 
-### Local secret detection (Gitleaks)
-If [Gitleaks](https://github.com/gitleaks/gitleaks) is installed locally:
+If you have [Gitleaks](https://github.com/gitleaks/gitleaks) installed:
+
 ```bash
 gitleaks detect --source . --config .gitleaks.toml --verbose
 ```
 
----
+## CI (GitHub Actions)
 
-## 5. GitHub Actions CI/CD Workflows
+The workflows are in `.github/workflows/`:
 
-All automated checks live under `.github/workflows/`:
-
-| Workflow | File | Triggers | Purpose |
+| Workflow | File | Runs on | What it does |
 |---|---|---|---|
-| **Skill Swap CI** | `.github/workflows/ci.yml` | Push, PR (`main`), Manual | Runs ESLint, unit/security tests, production build, and bundle-size verification |
-| **Firebase Rules** | `.github/workflows/firebase-tests.yml` | Push, PR (`main`), Manual | Installs Java 21 and runs Firestore Security Rules tests against the emulator |
-| **Playwright E2E** | `.github/workflows/e2e.yml` | Push, PR (`main`), Manual | Seeds Firebase Auth/Firestore emulators and runs Chromium + Firefox E2E + Axe checks |
-| **CodeQL SAST** | `.github/workflows/codeql.yml` | Push, PR, Weekly Cron, Manual | Runs GitHub CodeQL `javascript-typescript` (Public repos / GHAS) |
-| **Semgrep SAST** | `.github/workflows/sast-semgrep.yml` | Push, PR, Weekly Cron, Manual | Free JS/React SAST scan compatible with both Private & Public repos |
-| **Gitleaks Secrets** | `.github/workflows/secrets.yml` | Push, PR, Manual | Scans full Git commit history for leaked credentials and service accounts |
-| **Dependency Audit** | `.github/workflows/dependency-review.yml` | Push, PR, Weekly Cron, Manual | Runs GitHub Dependency Review (PRs) and `npm audit` |
-| **OWASP ZAP DAST** | `.github/workflows/dast.yml` | Push, PR, Manual | Serves production bundle locally on port 4173 and runs OWASP ZAP passive baseline scan |
+| CI | `ci.yml` | push, PR to `main`, manual | Lint, unit tests, build, bundle size |
+| Firebase rules | `firebase-tests.yml` | push, PR to `main`, manual | Installs Java 21 and runs the rules tests |
+| Playwright E2E | `e2e.yml` | push, PR to `main`, manual | Seeds the emulators and runs the Playwright and axe tests in Chromium and Firefox |
+| CodeQL | `codeql.yml` | push, PR, weekly, manual | GitHub CodeQL for JavaScript |
+| Semgrep | `sast-semgrep.yml` | push, PR, weekly, manual | Semgrep static analysis |
+| Gitleaks | `secrets.yml` | push, PR, manual | Scans the full git history for secrets |
+| Dependencies | `dependency-review.yml` | push, PR, weekly, manual | GitHub dependency review on PRs, plus `npm audit` |
+| OWASP ZAP | `dast.yml` | push, PR, manual | Serves the build on port 4173 and runs a passive ZAP scan |
 
----
+## When something fails
 
-## 6. Troubleshooting & Interpreting Failures
-
-- **ESLint fails**: Check the reported file path and line number; fix unused variables, React hook dependency warnings, or banned patterns (`eval`, `javascript:` URLs).
-- **`npm run test:rules` fails with `java` error**: Install Java 21 (e.g., Eclipse Temurin) and ensure `java -version` works in your terminal.
-- **Playwright fails on `webServer` timeout**: Ensure port `4173` is free or override with `PLAYWRIGHT_PORT=4174 npm run test:e2e`. Inspect failure screenshots and traces under `test-results/` or `playwright-report/`.
-- **OWASP ZAP alerts**: Download the `owasp-zap-baseline-report` GitHub Actions artifact (`report_html.html`) to inspect passive header/cookie findings and triage false positives.
+- **ESLint:** go to the file and line it reports. It's usually an unused variable, a hook dependency, or a banned pattern.
+- **`npm run test:rules` complains about `java`:** install Java 21 (for example Eclipse Temurin) and check that `java -version` works.
+- **Playwright times out on `webServer`:** port 4173 is probably in use. Free it, or run `PLAYWRIGHT_PORT=4174 npm run test:e2e`. Screenshots and traces are in `test-results/` and `playwright-report/`.
+- **ZAP alerts:** download the `owasp-zap-baseline-report` artifact from the Actions run and open `report_html.html`.

@@ -29,7 +29,7 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto"
     >
       <div className="relative w-full max-w-4xl rounded-2xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 my-8">
-        {/* Modal Actions Header - Hidden when printing */}
+        {/* Hidden when printing */}
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800 print:hidden">
           <div className="flex items-center gap-2">
             <Award className="h-6 w-6 text-amber-500" />
@@ -56,15 +56,12 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
           </div>
         </div>
 
-        {/* Certificate Canvas / Printable Body */}
         <div className="p-6 sm:p-10" ref={certRef}>
           <div className="relative overflow-hidden rounded-xl border-8 border-double border-amber-600/30 bg-gradient-to-br from-amber-50/40 via-white to-slate-50 p-8 sm:p-12 text-center text-slate-800 shadow-inner dark:bg-slate-950 dark:text-slate-100">
-            {/* Background Seal Watermark */}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.04]">
               <Award className="h-96 w-96 text-amber-900" />
             </div>
 
-            {/* Header / Institution */}
             <div className="relative space-y-2">
               <div className="flex justify-center items-center gap-2 mb-2">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-800 text-white font-black text-xl shadow">
@@ -84,7 +81,6 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
 
             <div className="my-8 h-0.5 w-32 mx-auto bg-gradient-to-r from-transparent via-amber-500 to-transparent" />
 
-            {/* Recipient Details */}
             <div className="relative space-y-4">
               <p className="text-sm italic text-slate-500 dark:text-slate-400">
                 This is proudly presented to
@@ -100,7 +96,6 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
               </div>
             </div>
 
-            {/* Verified Statistics Grid */}
             <div className="relative my-8 grid grid-cols-3 gap-4 border-y border-amber-200/60 py-4 dark:border-slate-800 max-w-lg mx-auto">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Verified Sessions</p>
@@ -116,7 +111,6 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
               </div>
             </div>
 
-            {/* Signature & Verification Block */}
             <div className="relative mt-12 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-slate-500 dark:text-slate-400 px-4">
               <div className="text-center sm:text-left">
                 <p className="font-semibold text-slate-700 dark:text-slate-300">Certificate ID: <span className="font-mono">{certId}</span></p>

@@ -67,14 +67,14 @@ const AdminLoginPage = () => {
     }
   };
 
-  // Quick Demo Pre-fill for classroom evaluation
+  // Demo: fill in the admin credentials
   const handleQuickDemoFill = () => {
     setEmail(ADMIN_CONFIG.email);
     setPassword(DEMO_ADMIN_PASSWORD);
     setError('');
   };
 
-  // Immediate 1-click evaluation access
+  // Demo: sign in with one click
   const handleInstantDemoLogin = async () => {
     setIsLoading(true);
     setError('');
@@ -91,13 +91,11 @@ const AdminLoginPage = () => {
   return (
     <PublicLayout>
       <div className="min-h-[calc(100vh-16rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-        {/* Collegiate ambient atmospheric security glow */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-brand-600/15 via-carmel-600/15 to-gold-500/15 blur-3xl pointer-events-none rounded-full" />
         <div className="absolute bottom-10 left-10 w-72 h-72 bg-carmel-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-md w-full space-y-6 relative z-10">
           
-          {/* Header */}
           <div className="text-center">
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white shadow-lg shadow-brand-900/40 mb-4 ring-2 ring-gold-500/40">
               <ShieldAlert size={28} className="text-amber-300" />
@@ -156,7 +154,7 @@ const AdminLoginPage = () => {
                 autoComplete="current-password"
               />
 
-              {/* Quick Preset Buttons for Class Presentation (demo/emulator only) */}
+              {/* Demo/emulator only */}
               {SHOW_DEMO_ADMIN && (
                 <div className="pt-1 flex items-center justify-between text-xs">
                   <button
@@ -170,7 +168,6 @@ const AdminLoginPage = () => {
                 </div>
               )}
 
-              {/* Primary Admin Sign In */}
               <Button
                 type="submit"
                 size="lg"
@@ -183,7 +180,7 @@ const AdminLoginPage = () => {
               </Button>
             </form>
 
-            {/* Instant Demo Evaluation Button (demo/emulator only) */}
+            {/* Demo/emulator only */}
             {SHOW_DEMO_ADMIN && (
               <div className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800">
                 <button
@@ -197,7 +194,6 @@ const AdminLoginPage = () => {
               </div>
             )}
 
-            {/* Link back to Student Portal */}
             <div className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">
               <Link to="/login" className="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
                 <ArrowLeft size={14} />
@@ -206,7 +202,6 @@ const AdminLoginPage = () => {
             </div>
           </div>
 
-          {/* Security Notice */}
           <div className="text-center text-xs text-slate-500 dark:text-slate-400">
             Audit logging is active. All administrative overrides and status changes are permanently recorded.
           </div>

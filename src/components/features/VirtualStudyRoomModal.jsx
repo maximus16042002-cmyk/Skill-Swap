@@ -10,12 +10,12 @@ const VirtualStudyRoomModal = ({ isOpen, onClose, session, currentUserId }) => {
 
   const partnerName = firstName(otherParticipantName(session, currentUserId));
   
-  // Custom meeting link or cryptographically namespaced room identifier
-  // (combines session id with swap request context to prevent sequential room guessing)
+  // Use the session's own meeting link if there is one. Otherwise build a Jitsi room
+  // name from the session id and part of the swap request id so it's hard to guess.
   const roomSecretSuffix = (session.swapRequestId || 'mcc').replace(/[^a-zA-Z0-9]/g, '').slice(-12);
   const rawRoomId = `SkillSwap-MCC-${session.id.replace(/[^a-zA-Z0-9]/g, '')}-${roomSecretSuffix}`;
   
-  // Free public Jitsi Meet endpoint with prejoin lobby enabled
+  // Public meet.jit.si server, with the prejoin screen turned on
   const defaultJitsiUrl = `https://meet.jit.si/${rawRoomId}#config.startWithAudioMuted=false&config.prejoinPageEnabled=true&userInfo.displayName=${encodeURIComponent(session.participantNames?.[currentUserId] || 'MCC Student')}`;
   const callUrl = safeUrl(session.meetingLink) || defaultJitsiUrl;
 
@@ -26,7 +26,6 @@ const VirtualStudyRoomModal = ({ isOpen, onClose, session, currentUserId }) => {
           isFullScreen ? 'h-full w-full rounded-none' : 'h-[85vh] w-full max-w-5xl'
         }`}
       >
-        {/* Call Header */}
         <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-5 py-3.5 text-white">
           <div className="flex items-center gap-3">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
@@ -76,7 +75,6 @@ const VirtualStudyRoomModal = ({ isOpen, onClose, session, currentUserId }) => {
           </div>
         </div>
 
-        {/* Security Notice Banner */}
         <div className="flex items-center gap-2 bg-amber-950/40 border-b border-amber-900/40 px-4 py-2 text-xs text-amber-200">
           <Lock size={14} className="shrink-0 text-amber-400" />
           <span>
@@ -84,7 +82,6 @@ const VirtualStudyRoomModal = ({ isOpen, onClose, session, currentUserId }) => {
           </span>
         </div>
 
-        {/* Embedded WebRTC Call Frame */}
         <div className="relative flex-1 bg-black">
           <iframe
             src={callUrl}
@@ -94,11 +91,10 @@ const VirtualStudyRoomModal = ({ isOpen, onClose, session, currentUserId }) => {
           />
         </div>
 
-        {/* Call Footer Note */}
         <div className="flex items-center justify-between border-t border-slate-800 bg-slate-950 px-5 py-2 text-[11px] text-slate-400">
           <span className="flex items-center gap-1.5 text-slate-300">
             <Mic size={13} className="text-emerald-400" />
-            End-to-End Encrypted WebRTC Study Room
+            Video call via Jitsi Meet
           </span>
           <span>
             Remember to confirm completion in Skill Swap after finishing your exchange!

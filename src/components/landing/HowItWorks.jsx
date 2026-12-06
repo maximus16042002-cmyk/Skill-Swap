@@ -7,48 +7,45 @@ const HowItWorks = () => {
       step: '01',
       icon: Compass,
       name: 'Discover',
-      tagline: 'Search Skills Across Campus',
-      description: 'Explore skills taught by fellow Mount Carmel College students or post what you want to learn this semester.',
+      tagline: 'Search for a skill',
+      description: 'Look up what other MCC students can teach, and add what you want to learn this semester.',
     },
     {
       step: '02',
       icon: Users,
       name: 'Connect',
-      tagline: 'Find Complementary Peers',
-      description: 'Identify classmates whose teaching strengths align with your learning goals and send an exchange proposal.',
+      tagline: 'Find a match',
+      description: 'Find someone who teaches what you want and wants what you teach. Send them a swap request.',
     },
     {
       step: '03',
       icon: ArrowLeftRight,
       name: 'Exchange',
-      tagline: 'Trade Knowledge For Free',
-      description: 'Meet in-person at college study spaces or online. Teach your skill, learn theirs, and level up together with zero cost.',
+      tagline: 'Meet and learn',
+      description: 'Meet on campus or online. You teach your skill, they teach theirs.',
     },
   ];
 
   return (
     <section className="py-24 bg-white dark:bg-slate-950 border-y border-slate-200/80 dark:border-slate-800 transition-colors relative overflow-hidden">
-      {/* Subtle ambient lighting */}
       <div className="absolute top-1/2 left-0 w-80 h-80 bg-brand-500/10 dark:bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute top-1/2 right-0 w-80 h-80 bg-carmel-500/10 dark:bg-carmel-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         
-        {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-50 dark:bg-brand-950/80 border border-brand-200/80 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold mb-4 shadow-2xs">
             <span className="w-1.5 h-1.5 rounded-full bg-gold-500" />
-            <span>Simple 3-Step Barter Flow</span>
+            <span>3 steps</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
             How Skill Swap Works
           </h2>
           <p className="mt-4 text-slate-600 dark:text-slate-300 text-base leading-relaxed">
-            A frictionless barter cycle designed around college life, allowing students to exchange valuable talents without financial barriers.
+            Find someone, send a request, meet up. That's it.
           </p>
         </div>
 
-        {/* 3 Steps Bento Grid (Inspo numbered-triplet archetype) */}
         <div className="grid md:grid-cols-3 gap-8 relative">
           {steps.map((item, idx) => {
             const Icon = item.icon;
@@ -92,7 +89,7 @@ const HowItWorks = () => {
                 </div>
 
                 <div className={`mt-8 pt-4 border-t border-slate-200/60 dark:border-white/5 flex items-center text-xs font-semibold ${accentColors.link} group-hover:translate-x-1 transition-transform`}>
-                  Part of the Skill Swap Cycle →
+                  Next step →
                 </div>
               </div>
             );

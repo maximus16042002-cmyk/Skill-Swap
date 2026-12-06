@@ -81,7 +81,6 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
 
   const isCurrentActive = (path) => location.pathname === path;
 
-  // Compute student display info from authenticated user session
   const displayName = adminSession
     ? 'MCC Administrator'
     : ((userProfile?.fullName && userProfile.fullName !== 'Carmel Student')
@@ -109,7 +108,6 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           
-          {/* Logo & Campus Tag */}
           <div className="flex items-center gap-3">
             <Link to="/" className="flex items-center gap-2.5 group" aria-label="Skill Swap Home">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-carmel-600 text-white flex items-center justify-center shadow-md shadow-brand-900/30 ring-1 ring-gold-500/30 group-hover:scale-105 transition-transform">
@@ -130,7 +128,6 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
             </div>
           </div>
 
-          {/* Desktop Navigation Links */}
           {!minimal && (
           <nav className="hidden md:flex items-center gap-1.5 bg-slate-100/70 dark:bg-slate-900/90 p-1 rounded-2xl border border-slate-200/70 dark:border-white/10 backdrop-blur-md">
             {navLinks.map((item) => {
@@ -159,9 +156,7 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
           </nav>
           )}
 
-          {/* Desktop Right Action Area: Theme Toggle + Profile / Auth */}
           <div className="hidden md:flex items-center gap-2.5">
-            {/* Theme Toggle Button */}
             <button
               type="button"
               onClick={toggleTheme}
@@ -181,7 +176,6 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
               ) : null
             ) : (
             <>
-            {/* Admin Portal Access Button */}
             <Link
               to={isAdmin ? "/admin" : "/admin/login"}
               className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/10 hover:text-carmel-700 dark:hover:text-carmel-300 hover:border-carmel-300/60 transition-colors flex items-center gap-1.5"
@@ -244,7 +238,6 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
             )}
           </div>
 
-          {/* Mobile Actions: Theme Toggle + Menu Button */}
           <div className="flex items-center gap-1 md:hidden">
             <button
               type="button"
@@ -277,7 +270,6 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
       {!minimal && mobileMenuOpen && (
         <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-2 pb-5 space-y-2 shadow-lg animate-fadeIn">
           <div className="space-y-1">
@@ -357,7 +349,6 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
               </>
             )}
 
-            {/* Mobile Admin Link */}
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
               <Link
                 to={isAdmin ? "/admin" : "/admin/login"}
