@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Sparkles, Compass, CalendarPlus, ArrowLeftRight, CalendarDays, Star, UserCheck, ChevronRight,
+  ListChecks, Users, Bell, Compass, CalendarPlus, ArrowLeftRight, CalendarDays, Star, UserCheck, ChevronRight,
   Inbox, MessageCircle, CheckCircle2, Circle, Megaphone, TrendingUp, Flame, MapPin, Clock, Award,
   PartyPopper, Lightbulb, Check, X,
 } from 'lucide-react';
@@ -37,10 +37,10 @@ const Hero = ({ onSchedule, onOpenPlanner, onOpenCircles }) => {
   const name = firstName(me?.fullName);
   const todo = pendingIncoming.length + sessionGroups.needsResponse.length + unreadConversations.length;
   const subtitle = todo > 0
-    ? `You have ${todo} thing${todo === 1 ? '' : 's'} waiting — requests, session invites and unread chats below.`
+    ? `You have ${todo} thing${todo === 1 ? '' : 's'} waiting: requests, session invites and unread chats below.`
     : sessionGroups.upcoming.length
-      ? `Your next session is ${timeUntil(sessionGroups.upcoming[0].scheduledAt)}. Keep the momentum going!`
-      : 'Find a peer, swap a skill, and grow together this week.';
+      ? `Your next session is ${timeUntil(sessionGroups.upcoming[0].scheduledAt)}.`
+      : 'Nothing waiting right now. Find someone to swap with on Discover.';
 
   return (
     <section className="surface relative overflow-hidden p-6 sm:p-8">
@@ -59,8 +59,8 @@ const Hero = ({ onSchedule, onOpenPlanner, onOpenCircles }) => {
           <button type="button" onClick={onSchedule} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-100 dark:hover:bg-white/10">
             <CalendarPlus size={16} /> Schedule
           </button>
-          <button type="button" onClick={onOpenPlanner} className="inline-flex items-center gap-2 rounded-xl border border-amber-300/70 bg-amber-50 px-3.5 py-2.5 text-sm font-bold text-amber-800 transition hover:bg-amber-100 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-500/20">
-            <Sparkles size={16} /> Study Planner
+          <button type="button" onClick={onOpenPlanner} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-100 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]">
+            <ListChecks size={16} /> Study Planner
           </button>
           <button type="button" onClick={onOpenCircles} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-100 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]">
             Study Circles
@@ -156,7 +156,7 @@ const AttentionList = ({ onReview }) => {
           session: { title: `${partner} proposed a ${data.skill} session`, icon: CalendarDays, cta: 'Respond', to: '/sessions' },
           complete: {
             title: (data.completedBy || []).length > 0
-              ? `${partner} marked your ${data.skill} session complete — press to approve`
+              ? `${partner} marked your ${data.skill} session complete. Press to approve`
               : `Did your ${data.skill} session with ${partner} happen?`,
             icon: PartyPopper,
             cta: (data.completedBy || []).length > 0 ? 'Approve complete' : 'Session complete',
@@ -207,7 +207,7 @@ const SmartPicks = () => {
         compact
         icon={Lightbulb}
         title="Add skills to unlock smart picks"
-        description="We match you with students who teach what you want to learn — and want what you teach."
+        description="We match you with students who teach what you want to learn and want what you teach."
         action={<Link to="/profile" className="text-sm font-bold text-brand-600 hover:underline dark:text-brand-400">Update your skills →</Link>}
       />
     );
@@ -231,7 +231,7 @@ const SmartPicks = () => {
               <ul className="space-y-1">
                 {reasons.slice(0, 2).map((r) => (
                   <li key={r} className="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-                    <Sparkles size={12} className="mt-0.5 shrink-0 text-amber-500" /> {r}
+                    <Check size={12} className="mt-0.5 shrink-0 text-emerald-500" /> {r}
                   </li>
                 ))}
               </ul>
@@ -305,7 +305,7 @@ const CampusPulse = () => {
               <p className="text-[11px] text-amber-700 dark:text-amber-300/80">{g.demand} want it · {g.supply} teach it · {categorizeSkill(g.skill)}</p>
             </li>
           ))}
-          {!gaps.length && <li className="text-xs text-slate-400">Supply meets demand — nice work, campus!</li>}
+          {!gaps.length && <li className="text-xs text-slate-400">Every wanted skill has someone teaching it.</li>}
         </ul>
       </div>
     </div>
@@ -319,7 +319,7 @@ const NextSession = ({ onSchedule }) => {
       <div className="surface relative overflow-hidden p-5">
         <p className="eyebrow">Next session</p>
         <p className="mt-2 text-sm font-bold text-slate-800 dark:text-slate-100">Nothing booked yet</p>
-        <p className="mt-1 text-xs text-slate-500">Lock in a time with a swap partner — it takes 20 seconds.</p>
+        <p className="mt-1 text-xs text-slate-500">Pick a time and place with a swap partner.</p>
         <button type="button" onClick={onSchedule} className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-500"><CalendarPlus size={14} /> Schedule</button>
       </div>
     );
@@ -421,7 +421,7 @@ const DashboardPage = () => {
         <StatTile icon={ArrowLeftRight} label="Swap partners" value={acceptedSwaps.length} hint={badgeCounts.requests ? `${badgeCounts.requests} pending for you` : 'Active exchanges'} tone="brand" onClick={() => navigate('/requests')} />
         <StatTile icon={CalendarDays} label="Upcoming" value={sessionGroups.upcoming.length} hint={`${sessionGroups.past.filter((s) => s.status === 'completed').length} completed`} tone="emerald" onClick={() => navigate('/sessions')} />
         <StatTile icon={Star} label="Rating" value={myRating ? myRating.average.toFixed(1) : '—'} hint={myRating ? `${myRating.count} review${myRating.count === 1 ? '' : 's'}` : 'No reviews yet'} tone="gold" onClick={() => navigate(`/student/${me?.uid}`)} />
-        <StatTile icon={UserCheck} label="Profile" value={`${completion}%`} hint={completion === 100 ? 'Looking sharp!' : 'Finish for more matches'} tone="violet" onClick={() => navigate('/profile')} />
+        <StatTile icon={UserCheck} label="Profile" value={`${completion}%`} hint={completion === 100 ? 'Complete' : 'Finish it to get better matches'} tone="violet" onClick={() => navigate('/profile')} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -430,11 +430,11 @@ const DashboardPage = () => {
             <AttentionList onReview={setReviewSession} />
           </Section>
 
-          <Section title="Smart picks for you" icon={Sparkles} subtitle="Ranked by skill fit, shared availability and reputation" bodyClassName="" action={<Link to="/discover" className="flex items-center text-xs font-bold text-brand-600 hover:underline dark:text-brand-400">Discover <ChevronRight size={14} /></Link>}>
+          <Section title="Suggested for you" icon={Users} subtitle="Ranked by skill fit, shared availability and reputation" bodyClassName="" action={<Link to="/discover" className="flex items-center text-xs font-bold text-brand-600 hover:underline dark:text-brand-400">Discover <ChevronRight size={14} /></Link>}>
             <SmartPicks />
           </Section>
 
-          <Section title="Campus pulse" icon={TrendingUp} subtitle="What Mount Carmel is teaching and learning right now" bodyClassName="">
+          <Section title="Popular skills" icon={TrendingUp} subtitle="What students here teach and want to learn" bodyClassName="">
             <CampusPulse />
           </Section>
         </div>
@@ -443,7 +443,7 @@ const DashboardPage = () => {
           <NextSession onSchedule={() => setScheduleOpen(true)} />
           <ProfileChecklist />
           <NextBadge />
-          <Section title="Recent activity" icon={Sparkles} bodyClassName="p-2" action={<Link to="/notifications" className="text-xs font-bold text-brand-600 hover:underline dark:text-brand-400">View all</Link>}>
+          <Section title="Recent activity" icon={Bell} bodyClassName="p-2" action={<Link to="/notifications" className="text-xs font-bold text-brand-600 hover:underline dark:text-brand-400">View all</Link>}>
             {notifications.length === 0 ? (
               <p className="px-3 py-6 text-center text-xs text-slate-500">Activity from your swaps will appear here.</p>
             ) : (

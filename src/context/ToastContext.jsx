@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CheckCircle2, AlertTriangle, Info, X, Sparkles } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Info, X, PartyPopper } from 'lucide-react';
 
 const ToastContext = createContext(null);
 
@@ -8,7 +8,7 @@ const ICONS = {
   success: CheckCircle2,
   error: AlertTriangle,
   info: Info,
-  celebrate: Sparkles,
+  celebrate: PartyPopper,
 };
 
 const TONES = {

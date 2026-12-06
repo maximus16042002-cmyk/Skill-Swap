@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Sparkles, MessageCircle, CalendarDays, Trophy, Check, CheckCheck, MapPin, Clock, Star, Send, Flame, BadgeCheck } from 'lucide-react';
+import { ArrowLeftRight, MessageCircle, CalendarDays, Trophy, Check, CheckCheck, MapPin, Clock, Star, Send, Flame, BadgeCheck } from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import { ProgressRing, SkillChip } from '../ui/primitives';
 import { ALL_CATALOG_SKILLS } from '../../utils/skillCatalog';
@@ -9,27 +9,27 @@ import { ALL_CATALOG_SKILLS } from '../../utils/skillCatalog';
 const TABS = [
   {
     id: 'match',
-    icon: Sparkles,
-    title: 'Smart matching',
-    copy: 'Two-way match scores, shared availability and reputation rank the classmates who fit you best — with the reasons spelled out.',
+    icon: ArrowLeftRight,
+    title: 'Matching',
+    copy: 'Classmates are ranked by two-way skill fit, shared free days and their rating. Each match says why it was suggested.',
   },
   {
     id: 'chat',
     icon: MessageCircle,
-    title: 'Real-time chat',
-    copy: 'Accepting a swap opens a private chat instantly. Read receipts, quick replies and live unread badges keep things moving.',
+    title: 'Chat',
+    copy: 'Accepting a swap opens a private chat with read receipts and unread counts.',
   },
   {
     id: 'sessions',
     icon: CalendarDays,
     title: 'Session scheduling',
-    copy: 'Propose a time and campus venue, confirm in one tap, add it to Google Calendar or Outlook, then mark it done.',
+    copy: 'Propose a time and a place on campus. Your partner confirms, you can add it to Google Calendar or Outlook, and you both mark it done afterwards.',
   },
   {
     id: 'grow',
     icon: Trophy,
     title: 'Reviews & XP',
-    copy: 'Partners rate each completed session. Earn XP, level up from Freshman to Campus Legend and unlock badges.',
+    copy: 'Partners rate each other after a session. Sessions and reviews earn XP, which moves you up levels (Freshman to Campus Legend) and unlocks badges.',
   },
 ];
 
@@ -48,15 +48,15 @@ const Frame = ({ children }) => (
 const MatchMock = () => (
   <Frame>
     {[
-      { name: 'Pooja Hegde', uid: 'p', avatar: 'aurora', score: 100, skill: 'Figma', reason: 'Teaches Figma — on your wishlist' },
-      { name: 'Meera Varma', uid: 'm', avatar: 'ember', score: 100, skill: 'Public Speaking', reason: 'Wants Web Development — which you teach' },
+      { name: 'Pooja Hegde', uid: 'p', avatar: 'aurora', score: 100, skill: 'Figma', reason: 'Teaches Figma, which you want to learn' },
+      { name: 'Meera Varma', uid: 'm', avatar: 'ember', score: 100, skill: 'Public Speaking', reason: 'Wants to learn Web Development, which you teach' },
       { name: 'Diya Krishnan', uid: 'd', avatar: 'lagoon', score: 50, skill: 'Statistics', reason: 'Both free on Wednesday' },
     ].map((s, i) => (
       <motion.div key={s.uid} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + i * 0.1 }} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-white/10 dark:bg-slate-900">
         <Avatar name={s.name} uid={s.uid} avatarId={s.avatar} size="md" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-black text-slate-900 dark:text-white">{s.name}</p>
-          <p className="flex items-center gap-1 truncate text-xs text-slate-600 dark:text-slate-400"><Sparkles size={11} className="shrink-0 text-amber-500" /> {s.reason}</p>
+          <p className="flex items-center gap-1 truncate text-xs text-slate-600 dark:text-slate-400"><Check size={11} className="shrink-0 text-emerald-500" /> {s.reason}</p>
         </div>
         <ProgressRing value={s.score / 100} size={44} stroke={4} tone={s.score === 100 ? 'emerald' : 'brand'}>
           <span className="text-[11px] font-black text-slate-900 dark:text-white">{s.score}%</span>
@@ -77,12 +77,12 @@ const ChatMock = () => (
     </div>
     <div className="flex flex-1 flex-col justify-end gap-2">
       {[
-        { mine: false, text: 'Yay, accepted! When do you want to start? 😄' },
+        { mine: false, text: 'Accepted. When do you want to start?' },
         { mine: true, text: 'Library reading hall, Thursday 4:30? Python basics first.' },
-        { mine: false, text: 'Perfect. I\'ll bring my laptop 💻' },
+        { mine: false, text: 'Works for me. I\'ll bring my laptop.' },
       ].map((m, i) => (
         <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.35 }} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
-          <span className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm shadow-sm ${m.mine ? 'rounded-br-sm bg-gradient-to-br from-brand-600 to-violet-600 text-white' : 'rounded-bl-sm bg-white text-slate-800 dark:bg-white/10 dark:text-slate-100'}`}>{m.text}</span>
+          <span className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm shadow-sm ${m.mine ? 'rounded-br-sm bg-brand-600 text-white' : 'rounded-bl-sm bg-white text-slate-800 dark:bg-white/10 dark:text-slate-100'}`}>{m.text}</span>
         </motion.div>
       ))}
       <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3 }} className="flex items-center justify-end gap-1 text-[10px] font-bold text-brand-500"><CheckCheck size={12} /> Seen</motion.span>
@@ -240,9 +240,8 @@ const PlatformTour = () => {
 
           <div className="relative">
             <div className="relative h-[26rem] overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-lg dark:border-white/10 dark:bg-slate-950">
-              <div className="flex items-center gap-1.5 border-b border-slate-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-slate-900">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                <span className="ml-3 flex-1 truncate rounded-md bg-slate-100 px-3 py-1 text-[11px] text-slate-400 dark:bg-white/5">skillswap.mcc / {active}</span>
+              <div className="border-b border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-500 dark:border-white/10 dark:bg-slate-900 dark:text-slate-400">
+                Sample data: {TABS.find((t) => t.id === active).title}
               </div>
               <div className="relative h-[calc(100%-2.75rem)]">
                 <AnimatePresence mode="wait"><Mock key={active} /></AnimatePresence>

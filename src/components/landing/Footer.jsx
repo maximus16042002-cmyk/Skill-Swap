@@ -25,7 +25,7 @@ const Footer = () => {
 
           <div>
             <h2 className="text-sm font-semibold text-slate-200 mb-4">
-              Platform Pages
+              Pages
             </h2>
             <ul className="space-y-2.5 text-sm">
               <li>
@@ -54,11 +54,8 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/admin/login" className="hover:text-amber-400 text-slate-400 transition-colors flex items-center gap-1.5">
-                  <span>Admin Console</span>
-                  <span className="text-[10px] bg-rose-900/60 text-rose-300 px-1.5 py-0.5 rounded font-mono">
-                    Staff
-                  </span>
+                <Link to="/admin/login" className="hover:text-white transition-colors">
+                  Admin login
                 </Link>
               </li>
             </ul>
@@ -66,25 +63,17 @@ const Footer = () => {
 
           <div>
             <h2 className="text-sm font-semibold text-slate-200 mb-4">
-              Academic Context
+              About
             </h2>
-            <ul className="space-y-2 text-xs text-slate-400">
-              <li className="font-semibold text-slate-300">{COLLEGE_NAME}</li>
-              <li>Agile Software Engineering (ASE)</li>
-              <li>Individual Mini-Project (5th Semester)</li>
-              <li>2-Week Development Cycle</li>
-              <li className="pt-2 text-slate-400">
-                Only for students with a college email.
-              </li>
-            </ul>
+            <p className="text-sm leading-relaxed text-slate-400">
+              Built as a 5th semester mini-project for the Agile Software Engineering course at {COLLEGE_NAME}. Sign-up needs a college email.
+            </p>
           </div>
 
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-          <p>© {new Date().getFullYear()} {APP_NAME}. Made for {COLLEGE_NAME} students.</p>
-          <p>A student project for the Agile Software Engineering course.</p>
-        </div>
+          <p>© {new Date().getFullYear()} {APP_NAME}. Made for {COLLEGE_NAME} students.</p>        </div>
       </div>
     </footer>
   );

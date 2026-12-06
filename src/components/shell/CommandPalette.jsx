@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, CornerDownLeft, Moon, Sun, LogOut, CalendarPlus, UserPen, Sparkles, ArrowRight } from 'lucide-react';
+import { Search, CornerDownLeft, Moon, Sun, LogOut, CalendarPlus, UserPen, ArrowLeftRight, ArrowRight } from 'lucide-react';
 import { ALL_NAV_ITEMS, ADMIN_NAV_ITEM } from '../../layouts/navigation';
 import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
@@ -42,7 +42,7 @@ const CommandPalette = ({ open, onClose, onSignOut }) => {
       { label: isDark ? 'Switch to light mode' : 'Switch to dark mode', icon: isDark ? Sun : Moon, run: toggleTheme, keywords: 'theme dark light appearance' },
       { label: 'Schedule a session', icon: CalendarPlus, run: () => navigate('/sessions?new=1'), keywords: 'new session calendar book' },
       { label: 'Edit my profile', icon: UserPen, run: () => navigate('/profile'), keywords: 'skills bio availability' },
-      { label: 'Find my best matches', icon: Sparkles, run: () => navigate('/discover?match=two-way'), keywords: 'match recommend' },
+      { label: 'Find my best matches', icon: ArrowLeftRight, run: () => navigate('/discover?match=two-way'), keywords: 'match recommend' },
       { label: 'Sign out', icon: LogOut, run: onSignOut, keywords: 'logout log out exit' },
     ]
       .filter((a) => !query || a.label.toLowerCase().includes(query) || a.keywords.includes(query))

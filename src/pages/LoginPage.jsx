@@ -5,12 +5,10 @@ import {
   Lock, 
   Repeat, 
   ArrowRight, 
-  GraduationCap, 
-  CheckCircle2, 
+  CheckCircle2,
   AlertCircle,
   Info,
-  ShieldAlert,
-  Sparkles
+  ShieldAlert
 } from 'lucide-react';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
@@ -168,16 +166,11 @@ const LoginPage = () => {
               </div>
             </Link>
             
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50/80 dark:bg-brand-950/80 border border-brand-200/80 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold mb-3 backdrop-blur-xs">
-              <GraduationCap size={14} className="text-brand-600 dark:text-brand-400" />
-              <span>{COLLEGE_NAME} Student Portal</span>
-            </div>
-
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
               Sign In to Skill Swap
             </h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Access your college skill exchanges & learning network
+              Use your {COLLEGE_NAME} email.
             </p>
           </div>
 
@@ -264,7 +257,6 @@ const LoginPage = () => {
                     }}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-700 text-[11px] font-bold text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-slate-600 transition-colors border border-slate-200/60 dark:border-transparent shadow-2xs cursor-pointer"
                   >
-                    <Sparkles size={11} className="text-amber-500" />
                     Student
                   </button>
                   <button
