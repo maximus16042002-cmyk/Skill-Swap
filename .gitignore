@@ -68,3 +68,10 @@ audit-results/phase3_5/*
 !audit-results/phase5/
 audit-results/phase5/*
 !audit-results/phase5/screenshots/
+
+# Local AI/design tool files (kept on disk, not in the repo)
+.agents/
+.impeccable/
+.claude/
+PRODUCT.md
+DESIGN.md
