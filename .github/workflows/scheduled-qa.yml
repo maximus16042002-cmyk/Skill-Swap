@@ -66,6 +66,18 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      # playwright.config.js starts `vite preview` as its webServer, which
+      # needs a built dist/ folder. Without this step the server never comes
+      # up and the job times out after 60s.
+      - name: Build app for the Playwright web server
+        env:
+          VITE_USE_EMULATORS: 'true'
+          VITE_ENABLE_DEMO_AUTH: 'true'
+          VITE_FIREBASE_API_KEY: 'demo-api-key'
+          VITE_FIREBASE_AUTH_DOMAIN: 'demo-skill-swap.firebaseapp.com'
+          VITE_FIREBASE_PROJECT_ID: 'demo-skill-swap'
+        run: npx vite build --mode emulator
+
       - name: Execute CheckQuest Autonomous Explorer
         env:
           STAGING_URL: ${{ github.event.inputs.target_url || 'https://skill-swap-e22dc--skillswap-staging-lp0nkknw.web.app' }}
