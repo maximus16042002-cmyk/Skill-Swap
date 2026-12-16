@@ -225,14 +225,14 @@ const TARGET_URL = process.env.STAGING_URL || '${BASE_URL}';
 
 test.describe('CheckQuest Autonomous Sanity Suite', () => {
   test('Landing page renders without horizontal layout overflow', async ({ page }) => {
-    await page.goto(TARGET_URL);
+    await page.goto(TARGET_URL, { waitUntil: 'networkidle' });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
   });
 
   test('Public routes are responsive and enforce HTTPS', async ({ page }) => {
     for (const p of ['/login', '/register', '/discover']) {
-      const resp = await page.goto(\`\${TARGET_URL}\${p}\`);
+      const resp = await page.goto(\`\${TARGET_URL}\${p}\`, { waitUntil: 'networkidle' });
       expect(resp?.status()).toBe(200);
     }
   });
@@ -240,17 +240,22 @@ test.describe('CheckQuest Autonomous Sanity Suite', () => {
   test('Protected routes strictly redirect unauthenticated visitors', async ({ page }) => {
     for (const pr of ['/dashboard', '/messages', '/sessions', '/requests', '/profile']) {
       await page.goto(\`\${TARGET_URL}\${pr}\`);
+      await page.waitForURL('**/login', { timeout: 8000 });
       expect(page.url()).toContain('/login');
     }
   });
 
-  test('Registration form enforces Mount Carmel College email domain', async ({ page }) => {
-    await page.goto(\`\${TARGET_URL}/register\`);
-    await page.fill('#reg-fullName', 'Test Student');
-    await page.fill('#reg-email', 'test@gmail.com');
+  test('Registration form requires a college email domain', async ({ page }) => {
+    await page.goto(\`\${TARGET_URL}/register\`, { waitUntil: 'networkidle' });
+    await page.fill('#reg-fullName', 'External Visitor');
+    await page.fill('#reg-email', 'visitor@gmail.com');
+    await page.selectOption('#reg-course', { index: 1 });
+    await page.selectOption('#reg-yearSemester', { index: 1 });
+    await page.fill('#reg-password', 'ValidPass123!');
+    await page.fill('#reg-confirmPassword', 'ValidPass123!');
     await page.click('button[type="submit"]');
-    const msg = page.locator('text=Registration restricted to Mount Carmel College emails (@mccblr.edu.in)');
-    await expect(msg).toBeVisible({ timeout: 5000 });
+    const msg = page.getByText(/Use your college email\\. It must end in \\.edu\\.in, \\.ac\\.in or \\.edu/);
+    await expect(msg).toBeVisible({ timeout: 8000 });
   });
 });
 `;
