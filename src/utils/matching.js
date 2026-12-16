@@ -238,7 +238,8 @@ export const getMatchReasons = (me, other, rating = null) => {
  * @param {string} [options.course]          course or 'All'
  * @param {string} [options.year]            year prefix or 'All'
  * @param {string} [options.day]             availability day or 'Any'
- * @param {'all'|'two-way'|'any-match'} [options.matchType]
+ * @param {string} [options.wantsSkill]      skill the student wants to learn, or 'All'
+ * @param {'all'|'two-way'|'any-match'|'can-teach'} [options.matchType]  'can-teach' = they teach something you want
  * @param {boolean} [options.savedOnly]
  * @param {string[]} [options.savedIds]
  * @param {'best'|'affinity'|'rating'|'xp'|'newest'|'name'} [options.sortBy]
@@ -256,6 +257,7 @@ export const advancedFilterStudents = (students = [], options = {}) => {
     year = 'All',
     day = 'Any',
     matchType = 'all',
+    wantsSkill = 'All',
     savedOnly = false,
     savedIds = [],
     sortBy = 'best',
@@ -266,6 +268,7 @@ export const advancedFilterStudents = (students = [], options = {}) => {
 
   const base = filterAndSortStudents(students, { searchQuery, selectedSkill, currentUserProfile });
   const saved = new Set(savedIds);
+  const wantsTarget = wantsSkill && wantsSkill !== 'All' ? String(wantsSkill).trim().toLowerCase() : '';
 
   const filtered = base
     .map((s) => {
@@ -284,6 +287,8 @@ export const advancedFilterStudents = (students = [], options = {}) => {
       if (day !== 'Any' && !(s.availability?.days || []).includes(day)) return false;
       if (matchType === 'two-way' && !s.isTwoWay) return false;
       if (matchType === 'any-match' && s.matchScore === 0) return false;
+      if (matchType === 'can-teach' && !(s.matchedTheyTeach || []).length) return false;
+      if (wantsTarget && !(s.skillsToLearn || []).some((skill) => String(skill).toLowerCase() === wantsTarget)) return false;
       if (category !== 'All' && typeof categorize === 'function') {
         if (!(s.skillsToTeach || []).some((skill) => categorize(skill) === category)) return false;
       }
