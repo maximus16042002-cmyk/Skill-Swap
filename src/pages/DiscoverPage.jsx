@@ -244,9 +244,9 @@ const DiscoverPage = () => {
   };
 
   const tabs = [
-    { id: 'two-way', label: 'Two-way swaps', count: counts.twoWay },
-    { id: 'can-teach', label: 'Can teach you', count: counts.canTeach },
-    { id: 'all', label: 'Everyone', count: counts.all },
+    { id: 'two-way', label: 'Two-way swaps', short: 'Two-way', count: counts.twoWay },
+    { id: 'can-teach', label: 'Can teach you', short: 'Can teach', count: counts.canTeach },
+    { id: 'all', label: 'Everyone', short: 'Everyone', count: counts.all },
   ];
   const tabLabel = tabs.find((t) => t.id === matchType)?.label || 'Everyone';
 
@@ -304,12 +304,15 @@ const DiscoverPage = () => {
               type="button"
               role="tab"
               aria-selected={active}
+              aria-label={`${t.label} (${t.count})`}
               onClick={() => setParam('match', t.id, defaultTab)}
               className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-semibold transition sm:flex-none sm:px-4 sm:text-sm ${active
                 ? 'bg-brand-600 text-white'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06]'}`}
             >
-              {t.label} <span className={active ? 'text-white/80' : 'text-slate-400'}>{t.count}</span>
+              <span className="sm:hidden">{t.short}</span>
+              <span className="hidden sm:inline">{t.label}</span>
+              <span className={active ? 'text-white/80' : 'text-slate-500'}>{t.count}</span>
             </button>
           );
         })}
