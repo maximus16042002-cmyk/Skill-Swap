@@ -1,3 +1,4 @@
+/* global console, process */
 import fs from 'fs';
 import path from 'path';
 import {
@@ -108,22 +109,6 @@ function createHeading2(text) {
         bold: true,
         size: 26,
         color: CRIMSON,
-        font: 'Arial',
-      }),
-    ],
-  });
-}
-
-function createHeading3(text) {
-  return new Paragraph({
-    heading: HeadingLevel.HEADING_3,
-    spacing: { before: 140, after: 60 },
-    children: [
-      new TextRun({
-        text,
-        bold: true,
-        size: 22,
-        color: SLATE_DARK,
         font: 'Arial',
       }),
     ],
