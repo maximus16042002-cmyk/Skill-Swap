@@ -190,7 +190,6 @@ export const Tabs = ({ tabs, value, onChange, layoutId = 'tabs', className = '',
             type="button"
             role="tab"
             aria-selected={active}
-            aria-label={tab.short ? `${tab.label} ${tab.count ?? ''}`.trim() : undefined}
             tabIndex={active || (!value && i === 0) ? 0 : -1}
             onClick={() => onChange(tab.id)}
             className={`relative flex min-h-[46px] min-w-11 shrink-0 items-center gap-2 whitespace-nowrap px-3 font-semibold transition-colors first:pl-0 -outline-offset-2 sm:px-4 ${size === 'sm' ? 'text-[15px]' : 'text-base'} ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}

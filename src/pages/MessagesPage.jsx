@@ -225,11 +225,11 @@ const Thread = ({ conversation, request, nextMeeting, uid, students }) => {
             <Link to="/messages" className="-ml-3 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-sunk md:hidden" aria-label="All chats"><ArrowLeft size={22} /></Link>
             <Avatar name={otherName} uid={otherId} avatarId={other?.avatar} size="md" />
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-xl font-bold leading-tight"><Link to={`/student/${otherId}`} className="-my-2.5 inline-block max-w-full truncate py-2.5 align-bottom hover:underline hover:decoration-2 hover:underline-offset-4">{otherName}</Link></h2>
-              <p className="truncate text-base leading-snug text-muted">
-                {meeting && <Link to="/sessions" className="-my-3 hidden py-3 hover:text-ink hover:underline lg:inline-block">{meeting}</Link>}
-                <span className={meeting ? 'lg:hidden' : ''}>{about}</span>
-              </p>
+              {/* The list, with the page's heading, is hidden on phones while a chat is open */}
+              <h1 className="sr-only md:hidden">Messages</h1>
+              <h2 className="text-xl font-bold leading-tight"><Link to={`/student/${otherId}`} className="-mt-2.5 block w-fit max-w-full truncate pt-2.5 hover:underline hover:decoration-2 hover:underline-offset-4">{otherName}</Link></h2>
+              {meeting && <Link to="/sessions" className="-mb-2.5 hidden w-fit max-w-full truncate pb-2.5 text-base leading-snug text-muted hover:text-ink hover:underline lg:block">{meeting}</Link>}
+              <p className={`truncate text-base leading-snug text-muted ${meeting ? 'lg:hidden' : ''}`}>{about}</p>
             </div>
             <Button variant="outline" onClick={() => setPadOpen((o) => !o)} aria-expanded={padOpen} aria-label="Scratchpad" size="icon" className={padOpen ? '' : 'xl:w-auto xl:px-4'}><NotebookPen size={20} aria-hidden="true" />{!padOpen && <span className="hidden xl:inline">Scratchpad</span>}</Button>
             <Button onClick={() => setScheduleOpen(true)} aria-label="Schedule a session" size="icon" className="sm:w-auto sm:px-4"><CalendarPlus size={20} aria-hidden="true" /><span className="hidden sm:inline">Schedule</span></Button>
@@ -241,7 +241,7 @@ const Thread = ({ conversation, request, nextMeeting, uid, students }) => {
           {failed && !messages ? (
             <p className="text-lg text-muted">These messages couldn’t be loaded. Check your connection, then refresh the page.</p>
           ) : !messages ? (
-            <div className="space-y-3" aria-label="Loading messages"><Skeleton className="h-11 w-2/3" /><Skeleton className="ml-auto h-11 w-1/2" /><Skeleton className="h-11 w-1/3" /></div>
+            <div className="space-y-3" role="status" aria-label="Loading messages"><Skeleton className="h-11 w-2/3" /><Skeleton className="ml-auto h-11 w-1/2" /><Skeleton className="h-11 w-1/3" /></div>
           ) : (
             <>
               <div className={`mb-6 ${count ? 'lg:hidden' : ''}`}>
@@ -329,7 +329,7 @@ const MessagesPage = () => {
         {ready.conversations ? (
           <ChatList conversations={conversations} activeId={conversationId} uid={uid} students={students} />
         ) : (
-          <div className="space-y-4 py-5 md:pr-5" aria-label="Loading chats"><Skeleton className="h-9 w-40" />{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-14" />)}</div>
+          <div className="space-y-4 py-5 md:pr-5" role="status" aria-label="Loading chats"><Skeleton className="h-9 w-40" />{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-14" />)}</div>
         )}
       </div>
       <div className={`${conversationId ? 'flex' : 'hidden md:flex'} min-h-0`}>

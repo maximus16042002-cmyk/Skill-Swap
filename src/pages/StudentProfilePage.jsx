@@ -174,7 +174,7 @@ const StudentProfilePage = () => {
   if (!student) {
     if (!ready.students || fetching) {
       return (
-        <div className="grid gap-x-16 gap-y-8 pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" aria-label="Loading profile">
+        <div className="grid gap-x-16 gap-y-8 pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" role="status" aria-label="Loading profile">
           <div className="space-y-4"><Skeleton className="h-24 w-24 !rounded-full" /><Skeleton className="h-12 w-3/4" /><Skeleton className="h-6 w-1/2" /></div>
           <div className="space-y-2"><Skeleton className="h-20" /><Skeleton className="h-20" /></div>
         </div>

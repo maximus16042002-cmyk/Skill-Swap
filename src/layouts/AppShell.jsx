@@ -276,9 +276,9 @@ const AppShell = () => {
       </a>
       <OfflineBanner />
       {usingEmulators && (
-        <p className="border-b border-line bg-sunk px-4 py-1.5 text-center text-sm text-muted">
+        <aside aria-label="Demo mode" className="border-b border-line bg-sunk px-4 py-1.5 text-center text-sm text-muted">
           Demo mode. Everything is saved on this computer only. Use start-live.bat for the real site.
-        </p>
+        </aside>
       )}
       <SessionReminder />
 

@@ -69,7 +69,7 @@ const Circle = ({ circle: c, joined, onJoin, onDelete }) => {
         <p className="mt-2 text-base font-semibold leading-snug">{c.dayTime}<span className="block font-normal">{c.venue}</span></p>
       </div>
       <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 sm:w-40 sm:flex-col sm:items-stretch sm:text-center">
-        <Button variant={joined ? 'outline' : 'primary'} disabled={full && !joined} onClick={onJoin} aria-label={`${joined ? 'Leave' : 'Join'} ${c.title}`}>{joined ? 'Leave' : 'Join Circle'}</Button>
+        <Button variant={joined ? 'outline' : 'primary'} disabled={full && !joined} onClick={onJoin} aria-label={`${joined ? 'Leave' : 'Join'} ${c.title}`}>{joined ? 'Leave' : 'Join'}</Button>
         <p className="text-base text-muted">{joined && 'You’re in. '}{full && !joined ? 'Full' : `${c.members.length} of ${c.maxSeats} places`}</p>
         {!sample && <Button variant="ghost" onClick={onDelete} aria-label={`Delete ${c.title}`}>Delete</Button>}
       </div>

@@ -141,7 +141,7 @@ const SessionRow = ({ session, onReview, heading: Heading = 'h3' }) => {
           <Button variant="outline" disabled={busy} onClick={() => change('cancelled', 'You took your suggestion back')}>Withdraw</Button>
         )}
         {canFinish && (
-          <Button disabled={busy} onClick={() => change('completed')} aria-label={`Mark ${skill} with ${them} as done`}>Mark as done</Button>
+          <Button disabled={busy} onClick={() => change('completed')} aria-label={`Mark as done: ${skill} with ${them}`}>Mark as done</Button>
         )}
         {online && (isJitsiLink(link)
           ? <Button variant={canFinish ? 'outline' : 'primary'} onClick={() => setRoomOpen(true)}>Join the call</Button>

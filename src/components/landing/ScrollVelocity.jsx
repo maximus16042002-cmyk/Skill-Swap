@@ -15,7 +15,7 @@ const wrap = (min, max, v) => {
   return ((((v - min) % range) + range) % range) + min;
 };
 
-const ScrollVelocity = ({ children, velocity = 70, copies = 3, className = '' }) => {
+const ScrollVelocity = ({ children, velocity = 70, copies = 2, className = '' }) => {
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const speed = useSpring(useVelocity(scrollY), { damping: 40, stiffness: 300 });
