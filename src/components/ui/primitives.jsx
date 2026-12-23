@@ -125,8 +125,8 @@ export const StarInput = ({ value, onChange, size = 32 }) => {
   const labels = ['Poor', 'Fair', 'Good', 'Great', 'Outstanding'];
   const shown = hover || value;
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="flex gap-1" role="radiogroup" aria-label="Rating" onMouseLeave={() => setHover(0)}>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="-ml-1.5 flex" role="radiogroup" aria-label="Rating" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((i) => (
           <button
             key={i}
@@ -142,7 +142,7 @@ export const StarInput = ({ value, onChange, size = 32 }) => {
           </button>
         ))}
       </div>
-      <span className="h-6 text-base font-semibold text-ink">{shown ? labels[shown - 1] : 'Tap to rate'}</span>
+      <span className={`text-lg ${shown ? 'font-semibold' : 'text-muted'}`}>{shown ? labels[shown - 1] : 'Pick a rating'}</span>
     </div>
   );
 };
@@ -171,6 +171,26 @@ export const SkillChip = ({ skill, highlight = false, level, onRemove, size = 'm
       </button>
     )}
   </span>
+);
+
+// -----------------------------------------------------------------
+// One option out of a few. Coral and green only for something you learn or teach.
+// -----------------------------------------------------------------
+const PICKED = {
+  ink: 'border-ink bg-ink text-page',
+  get: 'border-get bg-get text-get-on',
+  give: 'border-give bg-give text-give-on',
+};
+
+export const Choice = ({ on, side = 'ink', className = '', children, ...props }) => (
+  <button
+    type="button"
+    aria-pressed={on}
+    className={`min-h-11 rounded-lg border px-3.5 py-1.5 text-left text-base font-medium leading-tight transition-colors ${on ? PICKED[side] : 'border-edge hover:border-ink'} ${className}`}
+    {...props}
+  >
+    {children}
+  </button>
 );
 
 // -----------------------------------------------------------------
@@ -228,7 +248,7 @@ export const Tabs = ({ tabs, value, onChange, layoutId = 'tabs', className = '',
             aria-label={tab.short ? `${tab.label} ${tab.count ?? ''}`.trim() : undefined}
             tabIndex={active || (!value && i === 0) ? 0 : -1}
             onClick={() => onChange(tab.id)}
-            className={`relative flex min-h-[46px] shrink-0 items-center gap-2 whitespace-nowrap px-3 font-semibold transition-colors first:pl-0 -outline-offset-2 sm:px-4 ${size === 'sm' ? 'text-[15px]' : 'text-base'} ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
+            className={`relative flex min-h-[46px] min-w-11 shrink-0 items-center gap-2 whitespace-nowrap px-3 font-semibold transition-colors first:pl-0 -outline-offset-2 sm:px-4 ${size === 'sm' ? 'text-[15px]' : 'text-base'} ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
           >
             {tab.short ? <><span className="sm:hidden">{tab.short}</span><span className="hidden sm:inline">{tab.label}</span></> : tab.label}
             {tab.count > 0 && <span className={`tabular-nums ${active ? 'text-ink' : 'text-muted'} font-normal`}>{tab.count}</span>}

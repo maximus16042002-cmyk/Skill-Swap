@@ -1,14 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-  ArrowLeftRight, Inbox, Send, Handshake, Search, Check, X, Undo2, MessageCircle, CalendarPlus,
-  ArrowRight, RefreshCw, Quote, Compass,
-} from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
 import { useToast } from '../context/ToastContext';
 import Avatar from '../components/ui/Avatar';
-import { PageHeader, Tabs, Pill, SkillChip, EmptyState, CardSkeleton } from '../components/ui/primitives';
+import Button from '../components/common/Button';
+import { buttonClass } from '../components/common/buttonStyles';
+import SwapSlip from '../components/swap/SwapSlip';
+import { MatchRowSkeleton } from '../components/swap/MatchRow';
+import { PageHeader, Tabs, EmptyState } from '../components/ui/primitives';
 import ScheduleSessionModal from '../components/features/ScheduleSessionModal';
 import {
   getReceivedSwapRequests,
@@ -16,120 +16,113 @@ import {
   updateSwapRequestStatus,
   cancelSwapRequest,
 } from '../services/firestoreService';
-import { timeAgo, firstName, shortCourse } from '../utils/format';
-import { celebrate } from '../utils/celebrate';
+import { swapFromMySide } from '../utils/swaps';
+import { timeAgo, firstName, joinWords, shortCourse, toMillis } from '../utils/format';
 
-const STATUS_META = {
-  pending: { label: 'Pending', tone: 'amber' },
-  accepted: { label: 'Accepted', tone: 'emerald' },
-  rejected: { label: 'Declined', tone: 'rose' },
-  cancelled: { label: 'Withdrawn', tone: 'slate' },
+const TABS = ['received', 'sent', 'swapping'];
+const STATUSES = [['all', 'All'], ['pending', 'Waiting'], ['accepted', 'Accepted'], ['rejected', 'Declined'], ['cancelled', 'Withdrawn']];
+const NAME_LINK = '-my-2.5 inline-block py-2.5 hover:underline hover:decoration-2 hover:underline-offset-4';
+
+const NOTHING = {
+  received: ['No one has asked yet', 'When someone wants to swap with you, their request lands here.'],
+  sent: ['You haven’t asked anyone yet', 'Find someone who teaches what you want to learn, and ask.'],
+  swapping: ['No swaps yet', 'Once one of you says yes, you’ll find each other here.'],
 };
 
-const RequestCard = ({ request, uid, onAccept, onDecline, onWithdraw, onSchedule, busy, index, students }) => {
-  const navigate = useNavigate();
-  const incoming = request.receiverId === uid;
-  const otherId = incoming ? request.senderId : request.receiverId;
-  const otherName = incoming ? request.senderName : request.receiverName;
-  const otherCourse = incoming ? request.senderCourse : request.receiverCourse;
-  const other = students.find((s) => s.uid === otherId);
-  const meta = STATUS_META[request.status] || STATUS_META.pending;
+const ago = (value) => {
+  const text = timeAgo(value);
+  return /ago$|now$/.test(text) ? text : `on ${text}`;
+};
 
-  // What each side teaches in this exchange (chosen skills, or full lists for older requests)
-  const senderTeaches = request.offeredSkills?.length ? request.offeredSkills : request.senderSkillsToTeach || [];
-  const receiverTeaches = request.requestedSkills?.length ? request.requestedSkills : request.receiverSkillsToTeach || [];
-  const youLearn = incoming ? senderTeaches : receiverTeaches;
-  const youTeach = incoming ? receiverTeaches : senderTeaches;
+const whatHappened = ({ status, createdAt, updatedAt }, incoming, them) => {
+  if (status === 'pending') return `${incoming ? 'Asked you' : 'You asked'} ${ago(createdAt)}`;
+  const when = ago(updatedAt || createdAt);
+  if (status === 'cancelled') return `${incoming ? `${them} took it back` : 'You took it back'} ${when}`;
+  return `${incoming ? 'You' : them} ${status === 'accepted' ? 'said yes' : 'declined'} ${when}`;
+};
 
-  return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.98 }}
-      transition={{ delay: Math.min(index, 10) * 0.03 }}
-      className={`surface relative overflow-hidden p-5 ${request.status === 'pending' && incoming ? 'ring-1 ring-brand-400/30' : ''}`}
-    >
-      {request.status === 'pending' && incoming && <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-brand-500 to-carmel-500" />}
+const RequestRow = ({ request, uid, avatar, busy, justSaidYes, onAnswer, onWithdraw, onSchedule }) => {
+  const { incoming, id, name, course, get, give } = swapFromMySide(request, uid);
+  const them = firstName(name);
+  const { status } = request;
+  const hello = useRef(null);
+  useEffect(() => {
+    // The Accept button is gone, so hand the keyboard to what comes next.
+    if (justSaidYes) hello.current?.focus({ preventScroll: true });
+  }, [justSaidYes]);
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-start">
-        <div className="flex min-w-0 flex-1 items-start gap-3.5">
-          <Link to={`/student/${otherId}`} aria-label={`View ${otherName}'s profile`}><Avatar name={otherName} uid={otherId} avatarId={other?.avatar} size="lg" /></Link>
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Link to={`/student/${otherId}`} className="text-base font-black text-slate-900 hover:text-brand-600 dark:text-white dark:hover:text-brand-300">{otherName}</Link>
-              <Pill tone={meta.tone} dot>{meta.label}</Pill>
-            </div>
-            <p className="text-xs font-semibold text-slate-500">
-              {incoming ? 'Sent you a proposal' : 'You proposed'} · {timeAgo(request.createdAt)}{otherCourse ? ` · ${shortCourse(otherCourse)}` : ''}
-            </p>
-
-            <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-              <div className="rounded-2xl bg-emerald-50 p-3 dark:bg-emerald-500/[0.08]">
-                <p className="mb-1.5 text-[10px] font-black text-emerald-700 dark:text-emerald-300">You learn</p>
-                <div className="flex flex-wrap gap-1">{youLearn.slice(0, 4).map((s) => <SkillChip key={s} skill={s} size="sm" />)}{!youLearn.length && <span className="text-xs text-slate-400">—</span>}</div>
-              </div>
-              <ArrowLeftRight size={16} className="mx-auto hidden text-slate-400 sm:block" />
-              <div className="rounded-2xl bg-brand-50 p-3 dark:bg-brand-500/[0.08]">
-                <p className="mb-1.5 text-[10px] font-black text-brand-700 dark:text-brand-300">You teach</p>
-                <div className="flex flex-wrap gap-1">{youTeach.slice(0, 4).map((s) => <SkillChip key={s} skill={s} size="sm" />)}{!youTeach.length && <span className="text-xs text-slate-400">—</span>}</div>
-              </div>
-            </div>
-
-            {request.message && (
-              <p className="mt-3 flex gap-2 rounded-2xl border border-slate-100 bg-slate-50/60 p-3 text-sm italic leading-relaxed text-slate-600 dark:border-white/[0.05] dark:bg-white/[0.02] dark:text-slate-300">
-                <Quote size={14} className="mt-0.5 shrink-0 text-slate-300 dark:text-slate-600" /> {request.message}
-              </p>
-            )}
-          </div>
+  if (status === 'rejected' || status === 'cancelled') {
+    return (
+      <li className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line py-4">
+        <Avatar name={name} uid={id} avatarId={avatar} size="md" />
+        <div className="min-w-0 flex-1 basis-52">
+          <h2 className="text-lg font-semibold leading-snug"><Link to={`/student/${id}`} className={NAME_LINK}>{name}</Link></h2>
+          <p className="text-base leading-snug text-muted">
+            {whatHappened(request, incoming, them)}. {get.length > 0 && give.length > 0 && `It was ${joinWords(get, 2)} for ${joinWords(give, 2)}.`}
+          </p>
         </div>
+      </li>
+    );
+  }
 
-        <div className="flex shrink-0 flex-wrap gap-2 md:w-44 md:flex-col">
-          {request.status === 'pending' && incoming && (
-            <>
-              <button type="button" disabled={busy} onClick={() => onAccept(request)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-600 disabled:opacity-50">
-                <Check size={16} /> Accept Swap
-              </button>
-              <button type="button" disabled={busy} onClick={() => onDecline(request)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5">
-                <X size={16} /> Decline
-              </button>
-            </>
-          )}
-          {request.status === 'pending' && !incoming && (
-            <button type="button" disabled={busy} onClick={() => onWithdraw(request)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:border-rose-300 hover:text-rose-600 disabled:opacity-50 dark:border-white/10 dark:text-slate-300">
-              <Undo2 size={16} /> Withdraw
-            </button>
-          )}
-          {request.status === 'accepted' && (
-            <>
-              <button type="button" onClick={() => navigate(`/messages/${request.id}`)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-glow-brand transition hover:bg-brand-500">
-                <MessageCircle size={16} /> Message
-              </button>
-              <button type="button" onClick={() => onSchedule(request)} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/5">
-                <CalendarPlus size={16} /> Schedule
-              </button>
-            </>
-          )}
-          {(request.status === 'rejected' || request.status === 'cancelled') && (
-            <Link to={`/student/${otherId}`} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-500 hover:bg-slate-50 dark:hover:bg-white/5">
-              View profile <ArrowRight size={14} />
-            </Link>
-          )}
+  const accepted = status === 'accepted';
+  return (
+    <li className="match-row border-b border-line py-6">
+      <div className="flex items-start gap-3 [grid-area:who]">
+        <Avatar name={name} uid={id} avatarId={avatar} size="md" />
+        <div className="min-w-0">
+          <h2 className="text-xl font-bold leading-tight [overflow-wrap:anywhere]"><Link to={`/student/${id}`} className={NAME_LINK}>{name}</Link></h2>
+          <p className="mt-0.5 text-base leading-snug text-muted">
+            {shortCourse(course)}
+            <span className="block">{whatHappened(request, incoming, them)}</span>
+          </p>
         </div>
       </div>
-    </motion.article>
+      <SwapSlip
+        className="[grid-area:slip]"
+        them={them}
+        get={get}
+        give={give}
+        getHint={incoming ? `${them} didn’t pick a skill to teach` : 'You didn’t pick a skill to learn'}
+        giveHint={incoming ? `${them} didn’t pick a skill to learn` : 'You didn’t pick a skill to teach'}
+        fill={accepted || incoming ? 'solid' : 'soft'}
+        size={incoming && !accepted ? 'lg' : 'md'}
+        joined={accepted}
+      />
+      {request.message && (
+        <p className={`text-base [grid-area:days] [overflow-wrap:anywhere] ${accepted ? 'line-clamp-2 text-muted' : ''}`}>
+          {incoming ? '' : 'You wrote: '}“{request.message}”
+        </p>
+      )}
+      <div className="match-act">
+        {accepted ? (
+          <>
+            <Link ref={hello} to={`/messages/${request.id}`} className={buttonClass()}>{justSaidYes ? 'Say hello' : 'Message'}</Link>
+            <Button variant="outline" onClick={() => onSchedule(request)}>Schedule</Button>
+          </>
+        ) : incoming ? (
+          <>
+            <Button disabled={busy} onClick={() => onAnswer(request, 'accepted')} aria-label={`Accept ${them}’s request`}>Accept</Button>
+            <Button variant="outline" disabled={busy} onClick={() => onAnswer(request, 'rejected')} aria-label={`Decline ${them}’s request`}>Decline</Button>
+          </>
+        ) : (
+          <Button variant="outline" disabled={busy} onClick={() => onWithdraw(request)} aria-label={`Withdraw your request to ${them}`}>Withdraw</Button>
+        )}
+      </div>
+    </li>
   );
 };
 
 const RequestsPage = () => {
-  const navigate = useNavigate();
   const toast = useToast();
   const { requests, uid, ready, errors, students } = useAppData();
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'received';
 
-  const [tab, setTab] = useState('incoming');
   const [status, setStatus] = useState('all');
   const [query, setQuery] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [saidYes, setSaidYes] = useState([]);
   const [scheduleFor, setScheduleFor] = useState(null);
   const [fallback, setFallback] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -142,7 +135,7 @@ const RequestsPage = () => {
       const [received, sent] = await Promise.all([getReceivedSwapRequests(uid), getSentSwapRequests(uid)]);
       setFallback([...received, ...sent]);
     } catch (err) {
-      toast.error('Could not load requests', { description: err.message });
+      toast.error('Couldn’t load your requests', { description: err.message });
     } finally {
       setRefreshing(false);
     }
@@ -155,130 +148,107 @@ const RequestsPage = () => {
   const source = errors.requests && fallback ? fallback : requests;
 
   const buckets = useMemo(() => ({
-    incoming: source.filter((r) => r.receiverId === uid),
+    received: source.filter((r) => r.receiverId === uid),
     sent: source.filter((r) => r.senderId === uid),
-    partners: source.filter((r) => r.status === 'accepted'),
+    swapping: source.filter((r) => r.status === 'accepted'),
   }), [source, uid]);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
+    // One you just accepted keeps its place until you leave the page.
+    const first = (r) => (r.status === 'pending' || saidYes.includes(r.id) ? 0 : 1);
     return buckets[tab]
-      .filter((r) => status === 'all' || r.status === status)
-      .filter((r) => {
-        if (!q) return true;
-        const hay = [r.senderName, r.receiverName, ...(r.offeredSkills || []), ...(r.requestedSkills || []), r.message].join(' ').toLowerCase();
-        return hay.includes(q);
-      })
-      .sort((a, b) => (a.status === 'pending' ? -1 : 0) - (b.status === 'pending' ? -1 : 0));
-  }, [buckets, tab, status, query]);
+      .filter((r) => tab === 'swapping' || status === 'all' || r.status === status || saidYes.includes(r.id))
+      .filter((r) => !q || [r.senderName, r.receiverName, ...(r.offeredSkills || []), ...(r.requestedSkills || []), r.message].join(' ').toLowerCase().includes(q))
+      .sort((a, b) => first(a) - first(b) || toMillis(b.createdAt) - toMillis(a.createdAt));
+  }, [buckets, tab, status, query, saidYes]);
 
-  const counts = {
-    incoming: buckets.incoming.filter((r) => r.status === 'pending').length,
-    sent: buckets.sent.filter((r) => r.status === 'pending').length,
-    partners: buckets.partners.length,
-  };
+  const waiting = (key) => buckets[key].filter((r) => r.status === 'pending');
+  const waitingNames = waiting('received').map((r) => firstName(r.senderName));
 
-  const run = async (request, fn, success) => {
+  const run = async (request, save, done) => {
     setBusyId(request.id);
     try {
-      await fn();
-      success?.();
+      await save();
+      done?.();
       if (errors.requests) loadFallback();
     } catch (err) {
-      toast.error(err.message);
+      setSaidYes((ids) => ids.filter((id) => id !== request.id));
+      toast.error('Couldn’t save that', { description: err.message });
     } finally {
       setBusyId(null);
     }
   };
 
-  const onAccept = (r) => run(r, () => updateSwapRequestStatus(r.id, 'accepted', uid), () => {
-    celebrate();
-    toast.success(`You and ${firstName(r.senderName)} are now swap partners!`, {
-      description: 'A private chat has been opened for you both.',
-      action: { label: 'Say hello', onClick: () => navigate(`/messages/${r.id}`) },
+  const answer = (r, next) => {
+    if (next === 'accepted') setSaidYes((ids) => [...ids, r.id]);
+    run(r, () => updateSwapRequestStatus(r.id, next, uid), () => {
+      if (next === 'accepted') toast.success(`You’re swapping with ${firstName(r.senderName)}`, { description: 'You can chat now, and pick a time to meet.' });
+      else toast.info(`You declined ${firstName(r.senderName)}’s request`);
     });
-  });
-  const onDecline = (r) => run(r, () => updateSwapRequestStatus(r.id, 'rejected', uid), () => toast.info('Request declined'));
-  const onWithdraw = (r) => run(r, () => cancelSwapRequest(r.id, uid), () => toast.info('Request withdrawn'));
+  };
+  const withdraw = (r) => run(r, () => cancelSwapRequest(r.id, uid), () => toast.info('You took your request back'));
 
-  const emptyCopy = {
-    incoming: { icon: Inbox, title: 'No incoming requests', description: 'When classmates propose a swap with you, it lands here.' },
-    sent: { icon: Send, title: 'You haven’t sent any requests', description: 'Find someone who teaches what you want to learn and propose a swap.' },
-    partners: { icon: Handshake, title: 'No swap partners yet', description: 'Accepted swaps appear here with quick links to chat and schedule sessions.' },
-  }[tab];
+  const filtered = query.trim() || (tab !== 'swapping' && status !== 'all');
+  const [title, description] = filtered ? ['Nothing matches that', 'Try another name or skill, or show all of them.'] : NOTHING[tab];
 
   return (
     <div>
       <PageHeader
-        eyebrow="Skill Swap Requests"
         title="Requests"
-        icon={ArrowLeftRight}
-        description="Review proposals, track what you've sent, and jump into chats with your partners."
-        actions={errors.requests && (
-          <button type="button" onClick={loadFallback} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 dark:border-white/10 dark:text-slate-300">
-            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} /> Refresh
-          </button>
-        )}
+        description={waitingNames.length ? `${joinWords(waitingNames, 3)} ${waitingNames.length === 1 ? 'is' : 'are'} waiting for your answer.` : 'Swaps you’ve been asked for, and swaps you’ve asked for.'}
+        actions={errors.requests && <Button variant="outline" onClick={loadFallback} loading={refreshing}>Refresh</Button>}
       />
 
-      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <Tabs
           layoutId="requests-tabs"
+          label="Requests"
           value={tab}
-          onChange={(t) => { setTab(t); setStatus('all'); }}
+          onChange={(next) => { setParams(next === 'received' ? {} : { tab: next }, { replace: true }); setStatus('all'); }}
           tabs={[
-            { id: 'incoming', label: 'Incoming Requests', icon: Inbox, count: counts.incoming },
-            { id: 'sent', label: 'Sent Requests', icon: Send, count: counts.sent },
-            { id: 'partners', label: 'Partners', icon: Handshake, count: counts.partners },
+            { id: 'received', label: 'Received', count: waiting('received').length },
+            { id: 'sent', label: 'Sent', count: waiting('sent').length },
+            { id: 'swapping', label: 'Swapping with', count: buckets.swapping.length },
           ]}
         />
-        <div className="relative lg:w-72">
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search names or skills" className="field h-10 pl-9" aria-label="Search requests" />
+        <div className="relative lg:w-80">
+          <Search size={20} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name or skill" className="field pl-11" aria-label="Search requests" />
         </div>
       </div>
 
-      {tab !== 'partners' && (
-        <div className="mb-5 flex flex-wrap gap-1.5">
-          {['all', 'pending', 'accepted', 'rejected', 'cancelled'].map((s) => {
-            const n = s === 'all' ? buckets[tab].length : buckets[tab].filter((r) => r.status === s).length;
-            return (
-              <button key={s} type="button" onClick={() => setStatus(s)} className={`chip capitalize ${status === s ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900' : 'border-slate-200 text-slate-600 hover:border-slate-300 dark:border-white/10 dark:text-slate-300'}`}>
-                {s === 'all' ? 'All' : STATUS_META[s].label} <span className="opacity-60">{n}</span>
-              </button>
-            );
-          })}
-        </div>
+      {tab !== 'swapping' && buckets[tab].length > 0 && (
+        <label className="mt-2 flex w-fit items-center text-base text-muted">
+          Show
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="min-h-11 cursor-pointer rounded-lg bg-page pl-1.5 pr-1 font-semibold text-ink">
+            {STATUSES.map(([id, label]) => (
+              <option key={id} value={id}>{label} ({id === 'all' ? buckets[tab].length : buckets[tab].filter((r) => r.status === id).length})</option>
+            ))}
+          </select>
+        </label>
       )}
 
       {!ready.requests && !fallback ? (
-        <div className="space-y-3"><CardSkeleton /><CardSkeleton /></div>
+        <div className="match-list mt-4 border-t border-line"><MatchRowSkeleton /><MatchRowSkeleton /></div>
       ) : list.length === 0 ? (
-        <div className="surface">
-          <EmptyState
-            {...(query || status !== 'all' ? { icon: Search, title: 'Nothing matches those filters', description: 'Try clearing the search or status filter.' } : emptyCopy)}
-            action={<Link to="/discover" className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500"><Compass size={16} /> Discover students</Link>}
-          />
-        </div>
+        <EmptyState title={title} description={description} action={!filtered && <Link to="/discover" className={buttonClass({ size: 'lg' })}>Find someone to swap with</Link>} />
       ) : (
-        <div className="space-y-3">
-          <AnimatePresence mode="popLayout">
-            {list.map((r, i) => (
-              <RequestCard
-                key={r.id}
-                request={r}
-                uid={uid}
-                index={i}
-                students={students}
-                busy={busyId === r.id}
-                onAccept={onAccept}
-                onDecline={onDecline}
-                onWithdraw={onWithdraw}
-                onSchedule={(req) => setScheduleFor(req.id)}
-              />
-            ))}
-          </AnimatePresence>
-        </div>
+        <ul className="match-list mt-4 border-t border-line">
+          {list.map((r) => (
+            <RequestRow
+              key={r.id}
+              request={saidYes.includes(r.id) ? { ...r, status: 'accepted' } : r}
+              uid={uid}
+              avatar={students.find((s) => s.uid === swapFromMySide(r, uid).id)?.avatar}
+              busy={busyId === r.id}
+              justSaidYes={saidYes.includes(r.id)}
+              onAnswer={answer}
+              onWithdraw={withdraw}
+              onSchedule={(req) => setScheduleFor(req.id)}
+            />
+          ))}
+        </ul>
       )}
 
       <ScheduleSessionModal open={Boolean(scheduleFor)} initialRequestId={scheduleFor} onClose={() => setScheduleFor(null)} />

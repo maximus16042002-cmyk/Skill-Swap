@@ -60,10 +60,10 @@ const TopNav = () => {
   );
 };
 
-const PhoneTabs = () => {
+const PhoneTabs = ({ inChat }) => {
   const { badgeCounts } = useAppData();
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper lg:hidden" aria-label="Main navigation">
+    <nav className={`pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper lg:hidden ${inChat ? 'hidden md:block' : ''}`} aria-label="Main navigation">
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {MAIN_NAV.map((tab) => {
           const Icon = tab.icon;
@@ -264,10 +264,13 @@ const AppShell = () => {
     navigate('/login', { replace: true, state: { fromLogout: true, switchTo: email } });
   }, [logout, navigate]);
 
+  // Messages fills the window and scrolls inside itself. On a phone an open
+  // chat takes the tab bar's place.
   const isMessages = location.pathname.startsWith('/messages');
+  const inChat = isMessages && location.pathname.length > '/messages/'.length;
 
   return (
-    <div className="min-h-screen bg-page text-ink">
+    <div className={`bg-page text-ink ${isMessages ? 'flex h-dvh flex-col' : 'min-h-screen'}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[95] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:text-page">
         Skip to content
       </a>
@@ -300,11 +303,11 @@ const AppShell = () => {
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className={`wrap outline-none ${isMessages ? 'pb-20 pt-4 lg:pb-6' : 'pb-28 pt-6 sm:pt-10 lg:pb-20'}`}>
+      <main id="main" tabIndex={-1} className={`wrap outline-none ${isMessages ? `min-h-0 flex-1 lg:pb-0 ${inChat ? 'md:pb-[61px]' : 'pb-[61px]'}` : 'pb-28 pt-6 sm:pt-10 lg:pb-20'}`}>
         <Outlet />
       </main>
 
-      <PhoneTabs />
+      <PhoneTabs inChat={inChat} />
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} onSignOut={handleSignOut} />
     </div>
   );

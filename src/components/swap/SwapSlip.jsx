@@ -63,9 +63,9 @@ const SwapSlip = ({
 );
 
 /** One direction only, for a single session. */
-export const SwapArrow = ({ side, who, what, size = 'md', className = '' }) => (
+export const SwapArrow = ({ side, who, what, size = 'md', fill = 'solid', className = '' }) => (
   <div className={`slip slip-single ${className}`}>
-    <Half side={side} fill="solid" size={size} max={3} who={who} what={[what]} />
+    <Half side={side} fill={fill} size={size} max={3} who={who} what={[what]} />
   </div>
 );
 

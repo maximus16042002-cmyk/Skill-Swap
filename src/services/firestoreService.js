@@ -815,7 +815,7 @@ export const updateSwapRequestStatus = async (requestId, newStatus, currentUserI
         : `${data.receiverName} declined your swap request`,
       body: newStatus === 'accepted'
         ? 'Say hello and schedule your first session.'
-        : 'No worries — there are plenty of other matches on Discover.',
+        : 'You can ask someone else on Discover.',
       link: newStatus === 'accepted' ? `/messages/${requestId}` : '/discover',
     });
 

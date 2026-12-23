@@ -234,6 +234,9 @@ describe('sessions (Sprint 9)', () => {
   test('default proposal time is a future datetime-local value', () => {
     const v = defaultProposalTime(new Date('2026-10-13T10:15:00'));
     assert.equal(v, '2026-10-13T12:00');
+    // Late in the evening it suggests the next morning, not midnight.
+    assert.equal(defaultProposalTime(new Date('2026-10-13T18:30:00')), '2026-10-14T10:00');
+    assert.equal(defaultProposalTime(new Date('2026-10-13T22:30:00')), '2026-10-14T10:00');
     assert.equal(otherParticipantId({ participants: ['me', 'you'] }, 'me'), 'you');
 
     // Who teaches: the swap request decides, then my own skill lists.

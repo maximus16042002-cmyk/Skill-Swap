@@ -212,6 +212,7 @@
   @container (min-width: 620px) {
     .match-row {
       grid-template-columns: 13rem minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr;
       grid-template-areas: 'who slip slip' 'who days act';
     }
     .match-row-plain { grid-template-areas: 'who slip slip' 'who days days'; }

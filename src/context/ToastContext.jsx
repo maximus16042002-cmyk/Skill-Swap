@@ -46,7 +46,7 @@ export const ToastProvider = ({ children }) => {
     <ToastContext.Provider value={api}>
       {children}
       {createPortal(
-        <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[90] flex flex-col items-center gap-2 px-4 lg:bottom-6 lg:left-auto lg:right-2 lg:items-end" aria-live="polite">
+        <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[90] flex flex-col items-center gap-2 px-4 lg:bottom-6 lg:left-2 lg:right-auto lg:items-start" aria-live="polite">
           {toasts.map((t) => {
             const Icon = ICONS[t.type] || Info;
             return (

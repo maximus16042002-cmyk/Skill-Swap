@@ -53,7 +53,7 @@ const MatchRow = ({ student, sharedDays = [], href, action, otherCollege = '', j
         fill={joined ? 'solid' : 'soft'}
       />
 
-      <p className="self-center text-base text-muted [grid-area:days]">
+      <p className="text-base text-muted [grid-area:days]">
         {sharedDays.length > 0
           ? <>You’re both free on <span className="font-semibold text-ink">{listDays(sharedDays)}</span></>
           : days.length > 0 ? `Free on ${listDays(days)}` : 'No free days listed'}

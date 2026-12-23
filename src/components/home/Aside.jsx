@@ -93,7 +93,7 @@ export const SoFar = () => {
   const done = sessionGroups.past.filter((s) => s.status === 'completed').length;
   const rows = [
     completion < 100 && ['/profile', 'Finish your profile', `${completion}%`, todo?.label],
-    ['/requests', 'People you’re swapping with', acceptedSwaps.length],
+    ['/requests?tab=swapping', 'People you’re swapping with', acceptedSwaps.length],
     ['/sessions', 'Sessions done', done],
     [`/student/${uid}`, 'Your reviews', myRating?.count ? `${myRating.average.toFixed(1)} from ${myRating.count}` : 'None yet'],
     ['/achievements', 'Your level', levelInfo.name],

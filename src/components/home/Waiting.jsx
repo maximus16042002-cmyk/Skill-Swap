@@ -9,12 +9,12 @@ import { useToast } from '../../context/ToastContext';
 import { updateSwapRequestStatus } from '../../services/firestoreService';
 import { dayAndTime, firstName, formatLength, timeAgo, toMillis } from '../../utils/format';
 import { otherParticipantId, otherParticipantName } from '../../utils/sessions';
-
-const skillsOr = (chosen, all) => (chosen?.length ? chosen : all || []);
+import { swapFromMySide } from '../../utils/swaps';
 
 /** A swap someone asked you for. Saying yes closes the slip. */
 const RequestItem = ({ request, avatar, accepted, busy, onAnswer }) => {
   const them = firstName(request.senderName);
+  const { get, give } = swapFromMySide(request, request.receiverId);
   const hello = useRef(null);
   useEffect(() => {
     // The Accept button is gone, so hand the keyboard to what comes next.
@@ -33,8 +33,8 @@ const RequestItem = ({ request, avatar, accepted, busy, onAnswer }) => {
       <SwapSlip
         className="mt-4"
         them={them}
-        get={skillsOr(request.offeredSkills, request.senderSkillsToTeach)}
-        give={skillsOr(request.requestedSkills, request.receiverSkillsToTeach)}
+        get={get}
+        give={give}
         getHint={`${them} didn’t pick a skill to teach`}
         giveHint={`${them} didn’t pick a skill to learn`}
         fill="solid"

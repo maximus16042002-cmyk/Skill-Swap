@@ -3,32 +3,15 @@ import { Link } from 'react-router-dom';
 import Modal from '../ui/Modal';
 import Button from '../common/Button';
 import SwapSlip from '../swap/SwapSlip';
+import { Choice } from '../ui/primitives';
 import { calculateMatchScore } from '../../utils/matching';
 import { firstName } from '../../utils/format';
-
-const PICKED = {
-  get: 'border-get bg-get text-get-on',
-  give: 'border-give bg-give text-give-on',
-};
 
 const SkillPicker = ({ legend, side, skills, picked, onToggle, empty }) => (
   <fieldset>
     <legend className="field-label">{legend}</legend>
     <div className="flex flex-wrap gap-2">
-      {skills.map((s) => {
-        const on = picked.includes(s);
-        return (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={on}
-            onClick={() => onToggle(s)}
-            className={`min-h-11 rounded-lg border px-3.5 py-1.5 text-left text-base font-medium leading-tight transition-colors ${on ? PICKED[side] : 'border-edge hover:border-ink'}`}
-          >
-            {s}
-          </button>
-        );
-      })}
+      {skills.map((s) => <Choice key={s} side={side} on={picked.includes(s)} onClick={() => onToggle(s)}>{s}</Choice>)}
       {!skills.length && <p className="text-base text-muted">{empty}</p>}
     </div>
   </fieldset>

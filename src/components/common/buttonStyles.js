@@ -23,6 +23,8 @@ const SIZES = {
   sm: 'min-h-11 gap-1.5 px-3.5 py-2 text-[15px] sm:min-h-10',
   md: 'min-h-11 gap-2 px-4 py-2 text-base',
   lg: 'min-h-[3.25rem] gap-2.5 px-6 py-3 text-lg',
+  // One icon and an aria-label. Add a width and padding to show words on wider screens.
+  icon: 'h-11 w-11 gap-2',
 };
 
 export const buttonClass = ({ variant = 'primary', size = 'md', className = '' } = {}) =>

@@ -121,16 +121,16 @@ export const proposeSession = async ({ request, me, skill, scheduledAt, duration
 };
 
 const STATUS_COPY = {
-  confirmed: { type: 'session_confirmed', title: (n, s) => `${n} confirmed your ${s} session`, body: 'It\'s on the calendar — see you there!' },
+  confirmed: { type: 'session_confirmed', title: (n, s) => `${n} confirmed your ${s} session`, body: 'See you there!' },
   declined: { type: 'session_declined', title: (n, s) => `${n} can't make the ${s} session`, body: 'Try proposing a different time.' },
   cancelled: { type: 'session_cancelled', title: (n, s) => `${n} cancelled the ${s} session`, body: 'You can propose a new time from Sessions.' },
-  completed: { type: 'session_completed', title: (n, s) => `${n} confirmed your ${s} session complete`, body: 'Both of you confirmed — leave a quick review to earn XP.' },
-  completed_pending: { type: 'session_completed', title: (n, s) => `${n} marked your ${s} session complete`, body: 'Press "Mark complete" on Sessions to approve completion.' },
+  completed: { type: 'session_completed', title: (n, s) => `${n} confirmed your ${s} session complete`, body: 'You both said it\'s done. Write a review to earn XP.' },
+  completed_pending: { type: 'session_completed', title: (n, s) => `${n} marked your ${s} session complete`, body: 'If you met, press "Mark as done" on Sessions too.' },
 };
 
 /**
  * Moves a session through its lifecycle. For 'completed', both participants
- * must press "Mark complete" before the session status becomes 'completed'.
+ * must press "Mark as done" before the session status becomes 'completed'.
  */
 export const updateSessionStatus = async (sessionId, nextStatus, me) => {
   if (!db || !sessionId || !me?.uid) throw new Error('Invalid session.');
@@ -159,7 +159,7 @@ export const updateSessionStatus = async (sessionId, nextStatus, me) => {
   if (nextStatus === 'completed') {
     const existing = Array.isArray(session.completedBy) ? session.completedBy : [];
     if (existing.includes(me.uid)) {
-      throw new Error('You already marked this session complete — waiting for your partner.');
+      throw new Error('You already marked this session as done. Your partner still has to.');
     }
     const nextCompletedBy = [...new Set([...existing, me.uid])];
     const bothCompleted = session.participants.every((p) => nextCompletedBy.includes(p));
