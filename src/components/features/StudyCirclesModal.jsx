@@ -42,6 +42,8 @@ const INITIAL_CIRCLES = [
   },
 ];
 
+const SAMPLE_IDS = new Set(INITIAL_CIRCLES.map((c) => c.id));
+
 const StudyCirclesModal = ({ isOpen, onClose }) => {
   const { currentUser, userProfile } = useAuth();
   const toast = useToast();
@@ -81,7 +83,7 @@ const StudyCirclesModal = ({ isOpen, onClose }) => {
       return updated;
     });
 
-    toast.success('Updated Study Circle RSVP!');
+    toast.success('Saved on this device');
   };
 
   const handleCreateCircle = (e) => {
@@ -111,7 +113,7 @@ const StudyCirclesModal = ({ isOpen, onClose }) => {
     setNewTitle('');
     setNewSkill('');
     setNewDesc('');
-    toast.success('Your Campus Study Circle is now live!');
+    toast.success('Circle saved on this device');
   };
 
   return (
@@ -124,10 +126,10 @@ const StudyCirclesModal = ({ isOpen, onClose }) => {
             </span>
             <div>
               <h2 className="text-base font-black text-slate-900 dark:text-white">
-                Campus Study Circles & Workshops
+                Study Circles
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Join peer-led group learning circles or host one for your course
+                Saved on this device only. Other students can't see your circles.
               </p>
             </div>
           </div>
@@ -136,9 +138,9 @@ const StudyCirclesModal = ({ isOpen, onClose }) => {
             <button
               onClick={() => setShowHostForm((prev) => !prev)}
               type="button"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-700 transition"
+              className="inline-flex shrink-0 items-center whitespace-nowrap gap-1.5 rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-700 transition"
             >
-              <Plus size={14} /> {showHostForm ? 'View Circles' : 'Host a Circle'}
+              <Plus size={14} /> {showHostForm ? 'View Circles' : 'Add a Circle'}
             </button>
             <button
               onClick={onClose}
@@ -222,7 +224,7 @@ const StudyCirclesModal = ({ isOpen, onClose }) => {
                   type="submit"
                   className="px-5 py-2 text-xs font-black text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow"
                 >
-                  Publish Circle
+                  Save Circle
                 </button>
               </div>
             </form>
@@ -238,10 +240,15 @@ const StudyCirclesModal = ({ isOpen, onClose }) => {
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-black text-emerald-600 dark:text-emerald-400">
                             {circle.skill}
                           </span>
+                          {SAMPLE_IDS.has(circle.id) && (
+                            <span className="whitespace-nowrap rounded-md bg-slate-200 px-2 py-0.5 text-[10px] font-black text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                              Sample circle
+                            </span>
+                          )}
                           <span className="text-xs text-slate-400">
                             Host: <strong className="text-slate-700 dark:text-slate-200">{circle.hostName}</strong> ({circle.hostCourse})
                           </span>

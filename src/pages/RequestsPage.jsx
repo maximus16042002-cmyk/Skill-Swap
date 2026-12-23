@@ -202,7 +202,7 @@ const RequestsPage = () => {
   const onWithdraw = (r) => run(r, () => cancelSwapRequest(r.id, uid), () => toast.info('Request withdrawn'));
 
   const emptyCopy = {
-    incoming: { icon: Inbox, title: 'No incoming requests', description: 'When classmates propose a swap with you, it lands here. A complete profile attracts more requests!' },
+    incoming: { icon: Inbox, title: 'No incoming requests', description: 'When classmates propose a swap with you, it lands here.' },
     sent: { icon: Send, title: 'You haven’t sent any requests', description: 'Find someone who teaches what you want to learn and propose a swap.' },
     partners: { icon: Handshake, title: 'No swap partners yet', description: 'Accepted swaps appear here with quick links to chat and schedule sessions.' },
   }[tab];

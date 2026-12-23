@@ -48,7 +48,7 @@ const AchievementsPage = () => {
                   onClick={() => setCertOpen(true)}
                   className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 px-3 py-1 text-[11px] font-black text-slate-950 shadow hover:from-amber-300 hover:to-amber-400 transition"
                 >
-                  <Award size={13} /> View Official Certificate
+                  <Award size={13} /> View certificate
                 </button>
                 <Link to="/leaderboard" className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold hover:bg-white/20">See leaderboard <ChevronRight size={12} /></Link>
               </div>

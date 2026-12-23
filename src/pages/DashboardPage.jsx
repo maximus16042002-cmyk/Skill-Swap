@@ -347,7 +347,7 @@ const ProfileChecklist = () => {
   if (completion >= 100) return null;
   const items = getProfileChecklist(me);
   return (
-    <Section title="Complete your profile" icon={UserCheck} subtitle={`${completion}% done · complete profiles get 3× more requests`}>
+    <Section title="Complete your profile" icon={UserCheck} subtitle={`${completion}% done`}>
       <ProgressBar value={completion / 100} className="mb-4" />
       <ul className="space-y-2">
         {items.map((it) => (

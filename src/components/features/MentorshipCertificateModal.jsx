@@ -1,20 +1,20 @@
 import React, { useRef } from 'react';
-import { Award, Printer, X, ShieldCheck } from 'lucide-react';
-import { APP_NAME, collegeLabel } from '../../utils/constants';
+import { Award, Printer, X } from 'lucide-react';
+import { APP_NAME } from '../../utils/constants';
 
 const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo, xp, completedSessionsCount = 0 }) => {
   const certRef = useRef(null);
 
   if (!isOpen || !studentProfile) return null;
 
-  const issueDate = new Date().toLocaleDateString('en-US', {
+  const madeOn = new Date().toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
   });
 
-  const certId = `SS-${(studentProfile.uid || 'STUDENT').slice(0, 6).toUpperCase()}-${new Date().getFullYear()}`;
-  const skillsTaught = (studentProfile.skillsToTeach || []).slice(0, 4).join(', ') || 'Peer Knowledge Exchange';
+  const skills = (studentProfile.skillsToTeach || []).slice(0, 4).join(', ');
+  const studies = [studentProfile.course, studentProfile.year].filter(Boolean).join(', ');
 
   const handlePrint = () => {
     window.print();
@@ -24,7 +24,7 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Official Peer Mentorship Certificate"
+      aria-label="Peer Mentorship Certificate"
       tabIndex={0}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto"
     >
@@ -34,7 +34,7 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
           <div className="flex items-center gap-2">
             <Award className="h-6 w-6 text-amber-500" />
             <h2 className="text-lg font-black text-slate-900 dark:text-white">
-              Official Peer Mentorship Certificate
+              Peer Mentorship Certificate
             </h2>
           </div>
           <div className="flex items-center gap-3">
@@ -68,70 +68,51 @@ const MentorshipCertificateModal = ({ isOpen, onClose, studentProfile, levelInfo
                   SS
                 </span>
                 <span className="text-xs font-black text-brand-800 dark:text-brand-300">
-                  {collegeLabel(studentProfile.email) || APP_NAME}
+                  {APP_NAME}
                 </span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
                 Certificate of Peer Mentorship
               </h1>
               <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                Department of Computer Science & Applications • {APP_NAME}
+                A summary of one student's activity on {APP_NAME}
               </p>
             </div>
 
             <div className="my-8 h-0.5 w-32 mx-auto bg-gradient-to-r from-transparent via-amber-500 to-transparent" />
 
             <div className="relative space-y-4">
-              <p className="text-sm italic text-slate-500 dark:text-slate-400">
-                This is proudly presented to
-              </p>
               <h2 className="text-3xl sm:text-4xl font-black text-brand-900 dark:text-brand-200 tracking-tight font-serif">
                 {studentProfile.fullName}
               </h2>
               <p className="text-sm font-medium text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
-                of <strong className="text-slate-900 dark:text-white">{studentProfile.course || 'BCA'}</strong> ({studentProfile.year || '3rd Year'}), in recognition of outstanding peer mentorship and dedication to reciprocal collaborative learning in:
+                {studies}
               </p>
-              <div className="inline-block rounded-lg bg-amber-500/10 px-4 py-1.5 border border-amber-500/20 text-sm font-bold text-amber-800 dark:text-amber-300">
-                {skillsTaught}
-              </div>
+              {skills && (
+                <div className="inline-block rounded-lg bg-amber-500/10 px-4 py-1.5 border border-amber-500/20 text-sm font-bold text-amber-800 dark:text-amber-300">
+                  Can teach {skills}
+                </div>
+              )}
             </div>
 
             <div className="relative my-8 grid grid-cols-3 gap-4 border-y border-amber-200/60 py-4 dark:border-slate-800 max-w-lg mx-auto">
               <div>
-                <p className="text-[10px] font-bold text-slate-400">Verified Sessions</p>
+                <p className="text-[10px] font-bold text-slate-400">Completed sessions</p>
                 <p className="text-lg font-black text-slate-800 dark:text-white">{completedSessionsCount}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-400">Reputation Level</p>
-                <p className="text-lg font-black text-amber-600 dark:text-amber-400">{levelInfo?.name || 'Mentor'}</p>
+                <p className="text-[10px] font-bold text-slate-400">Level</p>
+                <p className="text-lg font-black text-amber-600 dark:text-amber-400">{levelInfo?.name}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-400">Total Merits</p>
+                <p className="text-[10px] font-bold text-slate-400">Points</p>
                 <p className="text-lg font-black text-brand-600 dark:text-brand-300">{xp?.total || 0} XP</p>
               </div>
             </div>
 
-            <div className="relative mt-12 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-slate-500 dark:text-slate-400 px-4">
-              <div className="text-center sm:text-left">
-                <p className="font-semibold text-slate-700 dark:text-slate-300">Certificate ID: <span className="font-mono">{certId}</span></p>
-                <p>Issued on: {issueDate}</p>
-                <div className="flex items-center gap-1 mt-1 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
-                  <ShieldCheck size={14} /> Blockchain/Firestore Cryptographically Verified
-                </div>
-              </div>
-
-              <div className="flex gap-12">
-                <div className="text-center">
-                  <div className="w-36 border-b border-slate-400 mb-1" />
-                  <p className="font-bold text-slate-800 dark:text-slate-200">Peer Coordinator</p>
-                  <p className="text-[10px]">Skill Swap Council</p>
-                </div>
-                <div className="text-center">
-                  <div className="w-36 border-b border-slate-400 mb-1" />
-                  <p className="font-bold text-slate-800 dark:text-slate-200">Head of Department</p>
-                  <p className="text-[10px]">Computer Science & Applications</p>
-                </div>
-              </div>
+            <div className="relative mt-12 px-4 text-xs text-slate-500 dark:text-slate-400">
+              <p className="font-semibold text-slate-700 dark:text-slate-300">Made by {APP_NAME} on {madeOn}, from the student's own account.</p>
+              <p className="mt-1">No college has issued or checked it.</p>
             </div>
           </div>
         </div>
