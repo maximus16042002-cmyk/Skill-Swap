@@ -21,6 +21,7 @@ import {
 import { otherParticipantId, otherParticipantName } from '../utils/sessions';
 import { swapFromMySide } from '../utils/swaps';
 import { timeAgo, formatTime, dayLabel, isSameDay, toMillis, firstName, shortCourse } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const QUICK_REPLIES = ['When are you free this week?', 'Library at 4:30 works for me', 'Can you share the notes?', 'Thanks so much!'];
 const EMOJIS = ['👋', '🙏', '🔥', '🎉', '😄', '👍', '📚', '💡'];
@@ -54,7 +55,7 @@ const ChatList = ({ conversations, activeId, uid, students }) => {
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name" className="field pl-11" aria-label="Search chats by name" />
         </div>
       </div>
-      <ul className="-mx-3 min-h-0 flex-1 overflow-y-auto pb-3 md:mr-0 md:pr-3">
+      <ul className="relative -mx-3 min-h-0 flex-1 overflow-y-auto pb-3 md:mr-0 md:pr-3">
         {shown.map((c) => {
           const otherId = otherParticipantId(c, uid);
           const name = otherParticipantName(c, uid);
@@ -236,7 +237,7 @@ const Thread = ({ conversation, request, nextMeeting, uid, students }) => {
           {slip(`hidden pb-4 lg:grid ${padOpen ? '' : 'grid-cols-2'}`)}
         </div>
 
-        <div ref={scroller} role="log" aria-label={`Chat with ${otherName}`} tabIndex={0} className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4 py-5 -outline-offset-2 md:-mr-2 md:ml-0 md:pl-0 md:pr-2">
+        <div ref={scroller} role="log" aria-label={`Chat with ${otherName}`} tabIndex={0} className="relative -mx-4 min-h-0 flex-1 overflow-y-auto px-4 py-5 -outline-offset-2 md:-mr-2 md:ml-0 md:pl-0 md:pr-2">
           {failed && !messages ? (
             <p className="text-lg text-muted">These messages couldn’t be loaded. Check your connection, then refresh the page.</p>
           ) : !messages ? (
@@ -285,6 +286,7 @@ const Thread = ({ conversation, request, nextMeeting, uid, students }) => {
 };
 
 const MessagesPage = () => {
+  usePageTitle('Messages');
   const { conversationId } = useParams();
   const toast = useToast();
   const { conversations, uid, students, ready, requests, sessionGroups } = useAppData();

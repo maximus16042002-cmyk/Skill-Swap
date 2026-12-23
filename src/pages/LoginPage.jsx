@@ -175,6 +175,7 @@ const LoginPage = () => {
   return (
     <AuthLayout
       title="Sign in to Skill Swap"
+      tab="Sign in"
       aside={usingEmulators ? <DemoModePanel onSignIn={quickLogin} busyEmail={quickEmail} /> : <AuthSlip filled get="You teach me." give="I teach you." />}
     >
       {error && <Alert tone="bad" className="mb-5">{error}</Alert>}

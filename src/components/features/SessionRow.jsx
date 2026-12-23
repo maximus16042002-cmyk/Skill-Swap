@@ -104,7 +104,7 @@ const SessionRow = ({ session, onReview, heading: Heading = 'h3' }) => {
   const joinLook = buttonClass({ variant: canFinish ? 'outline' : 'primary' });
 
   return (
-    <li className="match-row border-b border-line py-6">
+    <li className="match-row match-row-tall border-b border-line py-6">
       <div className="flex items-start gap-3 [grid-area:who]">
         <Avatar name={partnerName} uid={partnerId} avatarId={students.find((s) => s.uid === partnerId)?.avatar} size="md" />
         <div className="min-w-0">
@@ -161,7 +161,7 @@ const SessionRow = ({ session, onReview, heading: Heading = 'h3' }) => {
             {!iSaidDone && !theySaidDone && <MenuItem icon={Ban} danger onClick={() => change('cancelled', 'Session cancelled')}>Cancel session</MenuItem>}
           </Menu>
         ) : (
-          <Link to={`/messages/${session.swapRequestId}`} className={buttonClass({ variant: 'ghost' })}>Message</Link>
+          <Link to={`/messages/${session.swapRequestId}`} className={buttonClass({ variant: past && (reviewed || !onReview) ? 'outline' : 'ghost' })}>Message</Link>
         )}
         {upcoming && canSkipTime && (
           <Button variant="ghost" disabled={busy} onClick={skipAhead} title="Demo only: moves this session's start to now so it can be marked as done">Skip (demo)</Button>

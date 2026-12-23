@@ -17,8 +17,8 @@ const Half = ({ side, fill, who, what, hint, size, max, stacked }) => {
       {open ? (
         <span className={`${t.who} leading-snug text-muted`}>{hint}</span>
       ) : (
-        <span className={`min-w-0 flex-1 leading-tight ${stacked ? '' : 'flex items-baseline gap-x-2.5'}`}>
-          <span className={`${t.who} ${quiet} ${stacked ? 'block' : 'max-w-[55%] shrink-0 [overflow-wrap:anywhere]'}`}>{who}</span>{' '}
+        <span className={`min-w-0 flex-1 leading-tight ${stacked ? '' : 'flex flex-wrap items-baseline gap-x-2.5'}`}>
+          <span className={`${t.who} ${quiet} ${stacked ? 'block' : 'max-w-full [overflow-wrap:anywhere]'}`}>{who}</span>{' '}
           <span className={`${t.what} min-w-0 break-words font-bold`}>{joinWords(what, max)}</span>
         </span>
       )}

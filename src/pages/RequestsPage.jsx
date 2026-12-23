@@ -67,7 +67,7 @@ const RequestRow = ({ request, uid, avatar, busy, justSaidYes, onAnswer, onWithd
 
   const accepted = status === 'accepted';
   return (
-    <li className="match-row border-b border-line py-6">
+    <li className="match-row match-row-tall border-b border-line py-6">
       <div className="flex items-start gap-3 [grid-area:who]">
         <Avatar name={name} uid={id} avatarId={avatar} size="md" />
         <div className="min-w-0">

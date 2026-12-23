@@ -216,10 +216,17 @@
       grid-template-areas: 'who slip slip' 'who days act';
     }
     .match-row-plain { grid-template-areas: 'who slip slip' 'who days days'; }
+    /* More to read and more to press, so each gets its own line. */
+    .match-row-tall {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas: 'who slip' 'who days' 'who act';
+    }
   }
   @container (min-width: 860px) {
     .match-row {
       grid-template-columns: 14rem minmax(0, 1fr) 9.5rem;
+      grid-template-rows: auto 1fr;
       grid-template-areas: 'who slip act' 'who days act';
     }
     .match-row-plain { grid-template-areas: 'who slip slip' 'who days days'; }

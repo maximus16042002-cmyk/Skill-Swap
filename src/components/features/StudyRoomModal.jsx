@@ -27,7 +27,7 @@ const StudyRoomModal = ({ open, onClose, session, uid }) => {
         ref={frame}
         src={url}
         title="Video call"
-        className="h-[52dvh] w-full rounded-lg border border-line bg-ink-950"
+        className="h-[52dvh] w-full rounded-lg border border-line bg-ink-950 [color-scheme:light]"
         allow="camera; microphone; fullscreen; display-capture; autoplay"
       />
       <p className="mt-3 text-base text-muted">When you’ve finished, both of you mark the session as done.</p>

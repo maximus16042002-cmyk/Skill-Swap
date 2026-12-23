@@ -28,6 +28,7 @@ import { swapFromMySide } from '../utils/swaps';
 import { WEEK_DAYS, isDemoProfile } from '../utils/profile';
 import { shortCourse, timeAgo, toDate, firstName, joinWords, pluralize, toMillis, safeUrl } from '../utils/format';
 import { collegeLabel } from '../utils/constants';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const LINKS = { github: ['GitHub', Github], linkedin: ['LinkedIn', Linkedin], portfolio: ['Website', Globe], instagram: ['Instagram', Instagram] };
 const NAME_LINK = '-my-2.5 inline-block py-2.5 font-bold hover:underline hover:decoration-2 hover:underline-offset-4';
@@ -146,6 +147,7 @@ const StudentProfilePage = () => {
   const isSelf = targetUid === uid;
   const fromDirectory = students.find((s) => s.uid === targetUid);
   const student = isSelf ? { ...me, uid } : (fromDirectory || fetched);
+  usePageTitle(student?.fullName || 'Student');
 
   // Profiles outside the live directory (e.g. directory unavailable) are fetched once.
   useEffect(() => {
@@ -334,10 +336,12 @@ const StudentProfilePage = () => {
           />
           {pending && incoming && latest.message && <p className="mt-4 text-lg leading-snug [overflow-wrap:anywhere]">“{latest.message}”</p>}
           {facts.length > 0 && <ul className="mt-4 space-y-1 text-lg leading-snug">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            {actions()}
-            {!isSelf && !student.isDemo && <SaveButton student={student} saved={saved} onToggle={toggleSave} />}
-            <Button variant="ghost" size="icon" onClick={share} aria-label="Share this profile" className="sm:w-auto sm:px-3"><Share2 size={19} aria-hidden="true" /><span className="hidden sm:inline">Share</span></Button>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex flex-wrap items-center gap-2">{actions()}</div>
+            <div className="-ml-3 flex items-center">
+              {!isSelf && !student.isDemo && <SaveButton student={student} saved={saved} onToggle={toggleSave} />}
+              <Button variant="ghost" onClick={share} aria-label="Share this profile" className="px-3"><Share2 size={19} aria-hidden="true" /> Share</Button>
+            </div>
           </div>
         </section>
       </div>

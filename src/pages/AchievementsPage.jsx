@@ -80,7 +80,7 @@ const AchievementsPage = () => {
         actions={(
           <>
             <Button variant="outline" size="lg" onClick={() => setCertificateOpen(true)}>View certificate</Button>
-            <Link to="/leaderboard" className={buttonClass({ variant: 'ghost', size: 'lg' })}>See the leaderboard</Link>
+            <Link to="/leaderboard" className={buttonClass({ variant: 'ghost', size: 'lg' })}>Leaderboard</Link>
           </>
         )}
       />

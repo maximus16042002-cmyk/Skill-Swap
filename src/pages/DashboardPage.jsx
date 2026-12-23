@@ -13,6 +13,7 @@ import { SlipSkeleton } from '../components/swap/SwapSlip';
 import { useAppData } from '../context/AppDataContext';
 import { dayAndTime, firstName, joinWords, pluralize } from '../utils/format';
 import { otherParticipantName } from '../utils/sessions';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** The one line under "Hey": what matters most right now, by name. */
 const useSummary = (isNew) => {
@@ -42,6 +43,7 @@ const Loading = () => (
 );
 
 const DashboardPage = () => {
+  usePageTitle('Home');
   const { acceptedSwaps, me, ready } = useAppData();
   // The page is laid out from all three, so it appears in one go once they're in.
   const loaded = ready.requests && ready.sessions && ready.students;

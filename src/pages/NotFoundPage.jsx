@@ -3,11 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import PublicLayout from '../layouts/PublicLayout';
 import { buttonClass } from '../components/common/buttonStyles';
 import { useAuth } from '../context/AuthContext';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 /** A swap that only goes one way: you asked, and nothing comes back. */
 const NotFoundPage = () => {
   const { pathname } = useLocation();
   const { isAuthenticated } = useAuth();
+  usePageTitle('Page not found');
   const asked = pathname.length > 40 ? `${pathname.slice(0, 40)}…` : pathname;
   return (
     <PublicLayout>

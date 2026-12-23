@@ -51,7 +51,7 @@ const formatSampleStudent = (s) => ({
     days: ['Monday', 'Wednesday', 'Friday'],
     preferredTime: s.availability || 'Library after class',
   },
-  headline: s.department ? `${s.department} · ${s.category}` : '',
+  headline: s.department ? `${s.department}, ${s.category}` : '',
   createdAt: null,
   isDemo: true,
 });

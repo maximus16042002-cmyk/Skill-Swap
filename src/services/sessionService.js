@@ -125,7 +125,7 @@ const STATUS_COPY = {
   declined: { type: 'session_declined', title: (n, s) => `${n} can't make the ${s} session`, body: 'Try proposing a different time.' },
   cancelled: { type: 'session_cancelled', title: (n, s) => `${n} cancelled the ${s} session`, body: 'You can propose a new time from Sessions.' },
   completed: { type: 'session_completed', title: (n, s) => `${n} also marked your ${s} session as done`, body: 'You both said it\'s done. Write a review to earn XP.' },
-  completed_pending: { type: 'session_completed', title: (n, s) => `${n} marked your ${s} session as done`, body: 'If you met, press "Mark as done" on Sessions too.' },
+  completed_pending: { type: 'session_completed', title: (n, s) => `${n} marked your ${s} session as done`, body: 'If you met, press “Mark as done” on Sessions too.' },
 };
 
 /**

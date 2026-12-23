@@ -1,5 +1,6 @@
 import React from 'react';
 import PublicLayout from '../../layouts/PublicLayout';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 /** Two big arrows beside the form. They stay outlines until there is something to put on them. */
 export const AuthSlip = ({ get, give, title, note, filled = false }) => {
@@ -18,17 +19,20 @@ export const AuthSlip = ({ get, give, title, note, filled = false }) => {
 };
 
 /** Sign-in, sign-up and email check: the form on the left, one thing beside it on wide screens. */
-const AuthLayout = ({ title, intro, aside, children }) => (
-  <PublicLayout minimal>
-    <div className="wrap grid gap-x-16 gap-y-12 pb-20 pt-9 sm:pt-14 lg:grid-cols-[minmax(0,29rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] xl:gap-x-20">
-      <div className="w-full max-w-[34rem]">
-        <h1 className="text-[2.25rem] font-bold leading-[1.05] sm:text-[3rem]">{title}</h1>
-        {intro && <p className="mt-3 text-lg text-muted">{intro}</p>}
-        <div className="mt-7">{children}</div>
+const AuthLayout = ({ title, tab = title, intro, aside, children }) => {
+  usePageTitle(tab);
+  return (
+    <PublicLayout minimal>
+      <div className="wrap grid gap-x-16 gap-y-12 pb-20 pt-9 sm:pt-14 lg:grid-cols-[minmax(0,29rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] xl:gap-x-20">
+        <div className="w-full max-w-[34rem]">
+          <h1 className="text-[2.25rem] font-bold leading-[1.05] sm:text-[3rem]">{title}</h1>
+          {intro && <p className="mt-3 text-lg text-muted">{intro}</p>}
+          <div className="mt-7">{children}</div>
+        </div>
+        {aside}
       </div>
-      {aside}
-    </div>
-  </PublicLayout>
-);
+    </PublicLayout>
+  );
+};
 
 export default AuthLayout;

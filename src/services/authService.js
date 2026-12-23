@@ -458,7 +458,7 @@ export const mapFirebaseAuthError = (error) => {
     case 'auth/wrong-password':
     case 'auth/user-not-found':
       if (usingEmulators) {
-        return 'That email and password aren’t in the local demo database. Pick a demo account below, or register — your real Skill Swap account only exists on the live site.';
+        return 'That email and password aren’t in the local demo database. Pick a demo account below, or register. Your real Skill Swap account only exists on the live site.';
       }
       return 'Incorrect college email or password. Please verify your credentials and try again.';
     
