@@ -15,6 +15,9 @@ import { createUserProfile, getUserProfile } from './firestoreService.js';
 import { checkIsFirestoreAdmin } from './announcementService.js';
 import { isValidCollegeEmail, ALLOWED_EMAIL_HINT } from '../utils/constants.js';
 import { 
+  browserLocalPersistence,
+  browserSessionPersistence,
+  setPersistence,
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
   signOut, 
@@ -379,10 +382,12 @@ export const ensureVerifiedStudentProfile = async (user = null, metadata = {}) =
  * @param {string} password 
  * @returns {Promise<object>} User credential
  */
-export const loginStudent = async (email, password) => {
+export const loginStudent = async (email, password, { remember = true } = {}) => {
   if (!auth) {
     throw new Error('Firebase Auth is not initialized. Please verify your .env credentials.');
   }
+  // On a shared computer the sign-in is forgotten when the tab closes.
+  await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
   return await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
 };
 

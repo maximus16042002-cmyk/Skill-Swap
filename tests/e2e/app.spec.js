@@ -55,7 +55,7 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     await expect(page).toHaveURL(/\/register$/);
 
     await page.goto('/admin/login');
-    await expect(page.getByRole('heading', { name: /Administrative Console/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Admin console/i })).toBeVisible();
 
     await page.goto('/nonexistent-route-check');
     await expect(page.getByText(/404|not found/i).first()).toBeVisible();
@@ -86,8 +86,8 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     await page.goto('/admin');
     await expect(page).toHaveURL(/\/admin\/login$/);
     if (String(process.env.VITE_ENABLE_DEMO_AUTH || '').trim() !== 'true') {
-      await expect(page.getByRole('button', { name: /Presentation Mode: Launch Admin Directly/i })).toHaveCount(0);
-      await expect(page.getByRole('button', { name: /Auto-fill demo credentials/i })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /Open with the demo admin/i })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /Fill in demo details/i })).toHaveCount(0);
     }
   });
 

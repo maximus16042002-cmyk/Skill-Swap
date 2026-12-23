@@ -39,6 +39,19 @@ export const EmptyState = ({ title, description, action, compact = false, classN
 );
 
 // -----------------------------------------------------------------
+// Alert: what just happened, or what to fix
+// -----------------------------------------------------------------
+export const Alert = ({ tone = 'plain', title, children, className = '' }) => (
+  <div
+    role={tone === 'bad' ? 'alert' : 'status'}
+    className={`rounded-lg px-4 py-3 text-base leading-snug ${tone === 'bad' ? 'bg-bad/10 text-bad' : 'bg-sunk text-ink'} ${className}`}
+  >
+    {title && <p className="font-bold">{title}</p>}
+    {children && <div className={title ? 'mt-0.5' : ''}>{children}</div>}
+  </div>
+);
+
+// -----------------------------------------------------------------
 // Progress ring
 // -----------------------------------------------------------------
 export const ProgressRing = ({ value = 0, size = 64, stroke = 6, className = '', children }) => {

@@ -72,7 +72,14 @@ export const SKILL_CATEGORIES = [
   'Other',
 ];
 
-// Courses offered in the profile dropdowns
+// Years and courses offered in the profile drop-downs
+export const YEARS = [
+  '1st Year (Sem 1-2)',
+  '2nd Year (Sem 3-4)',
+  '3rd Year (Sem 5-6)',
+  'Postgraduate (PG Sem 1-4)',
+];
+
 export const COURSES = [
   'BCA (Bachelor of Computer Applications)',
   'B.Sc Computer Science & Mathematics',

@@ -161,10 +161,10 @@ export const AuthProvider = ({ children }) => {
   /**
    * Log in student using Firebase Auth
    */
-  const login = async (email, password) => {
+  const login = async (email, password, options) => {
     clearAdminSession();
     setAdminSession(null);
-    const cred = await loginStudent(email, password);
+    const cred = await loginStudent(email, password, options);
     if (cred?.user) {
       const cached = getStoredUserProfile(cred.user.uid);
       if (cached) {
@@ -209,7 +209,9 @@ export const AuthProvider = ({ children }) => {
    * Resend verification email for the currently signed-in student
    */
   const resendVerification = async () => {
-    return await resendVerificationEmail(currentUser);
+    // The services use Firebase's own signed-in user. `currentUser` here can be a
+    // plain copy, which can't be refreshed or sent an email.
+    return await resendVerificationEmail();
   };
 
   /**
@@ -217,7 +219,7 @@ export const AuthProvider = ({ children }) => {
    */
   const checkVerificationAndCompleteProfile = async (metadata = {}) => {
     setProfileError(null);
-    const refreshed = await refreshVerifiedUser(currentUser);
+    const refreshed = await refreshVerifiedUser();
     if (refreshed) setCurrentUser({ ...refreshed });
     if (!refreshed?.emailVerified) {
       return { verified: false, profile: null };

@@ -1,389 +1,167 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { 
-  User, 
-  Mail, 
-  Lock, 
-  CheckCircle2, 
-  AlertCircle, 
-  Repeat, 
-  ArrowRight
-} from 'lucide-react';
 import Button from '../components/common/Button';
+import Checkbox from '../components/common/Checkbox';
 import Input from '../components/common/Input';
-import PublicLayout from '../layouts/PublicLayout';
-import { 
-  COURSES, 
-  ALLOWED_EMAIL_HINT, 
-  EMAIL_PLACEHOLDER, 
-  isValidCollegeEmail 
-} from '../utils/constants';
+import Select from '../components/common/Select';
+import AuthLayout, { AuthSlip } from '../components/auth/AuthLayout';
+import { Alert } from '../components/ui/primitives';
+import { buttonClass } from '../components/common/buttonStyles';
+import { COURSES, YEARS, ALLOWED_EMAIL_HINT, EMAIL_PLACEHOLDER, isValidCollegeEmail } from '../utils/constants';
 import { useAuth } from '../context/AuthContext';
 import { mapFirebaseAuthError } from '../services/authService';
 
+const STRENGTH = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'];
+
+/** 0 to 4: length, mixed case, a number, a symbol. */
+const passwordScore = (pwd) => [pwd.length >= 8, /[A-Z]/.test(pwd) && /[a-z]/.test(pwd), /[0-9]/.test(pwd), /[^A-Za-z0-9]/.test(pwd)].filter(Boolean).length;
+
+const PasswordStrength = ({ password }) => {
+  const score = passwordScore(password);
+  return (
+    <div>
+      <div className="flex gap-1" aria-hidden="true">
+        {[1, 2, 3, 4].map((n) => <span key={n} className={`h-1.5 flex-1 rounded-sm ${n <= Math.max(score, 1) ? 'bg-ink' : 'bg-line'}`} />)}
+      </div>
+      <p className="mt-1.5 text-[15px] text-muted" role="status">
+        Password strength: <span className="font-semibold text-ink">{STRENGTH[score]}</span>
+      </p>
+    </div>
+  );
+};
+
+const validate = (form) => {
+  const errors = {};
+  if (!form.fullName.trim()) errors.fullName = 'Full name is required';
+  else if (form.fullName.trim().length < 2) errors.fullName = 'Please enter your full name';
+
+  if (!form.email.trim()) errors.email = 'College email is required';
+  else if (!form.email.includes('@')) errors.email = 'Please enter a valid email address';
+  else if (!isValidCollegeEmail(form.email)) errors.email = `Use your college email. It must end in ${ALLOWED_EMAIL_HINT}`;
+
+  if (!form.password) errors.password = 'Password is required';
+  else if (form.password.length < 6) errors.password = 'Password must be at least 6 characters long';
+
+  if (!form.confirmPassword) errors.confirmPassword = 'Type your password again';
+  else if (form.password !== form.confirmPassword) errors.confirmPassword = 'Passwords do not match';
+
+  if (!form.agreeTerms) errors.agreeTerms = 'Please confirm that you are a student';
+  return errors;
+};
+
 const RegisterPage = () => {
-  const [formData, setFormData] = useState({
+  const [form, setForm] = useState({
     fullName: '',
     email: '',
     course: COURSES[0],
-    yearSemester: '3rd Year (Sem 5-6)',
+    yearSemester: YEARS[2],
     password: '',
     confirmPassword: '',
     agreeTerms: false,
   });
-
   const [errors, setErrors] = useState({});
-  const [firebaseError, setFirebaseError] = useState('');
+  const [failed, setFailed] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [registeredSuccess, setRegisteredSuccess] = useState(false);
-  
+  const [done, setDone] = useState(false);
+  const formRef = useRef(null);
   const { register } = useAuth();
   const navigate = useNavigate();
+  const name = form.fullName.trim().split(/\s+/)[0];
 
-  const getPasswordStrength = (pwd) => {
-    if (!pwd) return { score: 0, label: '', color: '', text: '' };
-    let score = 0;
-    if (pwd.length >= 8) score += 1;
-    if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score += 1;
-    if (/[0-9]/.test(pwd)) score += 1;
-    if (/[^A-Za-z0-9]/.test(pwd)) score += 1;
-
-    switch (score) {
-      case 1:
-        return { score: 25, label: 'Weak', color: 'bg-rose-500', text: 'text-rose-600' };
-      case 2:
-        return { score: 50, label: 'Fair', color: 'bg-amber-500', text: 'text-amber-600' };
-      case 3:
-        return { score: 75, label: 'Good', color: 'bg-sky-500', text: 'text-sky-600' };
-      case 4:
-        return { score: 100, label: 'Strong', color: 'bg-emerald-500', text: 'text-emerald-600' };
-      default:
-        return { score: 15, label: 'Very Weak', color: 'bg-rose-400', text: 'text-rose-500' };
-    }
+  const change = (e) => {
+    const { name: field, value, type, checked } = e.target;
+    setForm((prev) => ({ ...prev, [field]: type === 'checkbox' ? checked : value }));
+    setErrors((prev) => ({ ...prev, [field]: '' }));
+    setFailed('');
   };
 
-  const strength = getPasswordStrength(formData.password);
-
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value,
-    }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
-    }
-    if (firebaseError) {
-      setFirebaseError('');
-    }
-  };
-
-  const validate = () => {
-    const newErrors = {};
-
-    if (!formData.fullName.trim()) {
-      newErrors.fullName = 'Full name is required';
-    } else if (formData.fullName.trim().length < 2) {
-      newErrors.fullName = 'Please enter your complete full name';
-    }
-
-    if (!formData.email.trim()) {
-      newErrors.email = 'College email is required';
-    } else if (!formData.email.includes('@')) {
-      newErrors.email = 'Please enter a valid email address';
-    } else if (!isValidCollegeEmail(formData.email)) {
-      newErrors.email = `Use your college email. It must end in ${ALLOWED_EMAIL_HINT}`;
-    }
-
-    if (!formData.course) {
-      newErrors.course = 'Please select your academic course';
-    }
-
-    if (!formData.yearSemester) {
-      newErrors.yearSemester = 'Please select your year / semester';
-    }
-
-    if (!formData.password) {
-      newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters long';
-    }
-
-    if (!formData.confirmPassword) {
-      newErrors.confirmPassword = 'Confirm your password';
-    } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
-    }
-
-    if (!formData.agreeTerms) {
-      newErrors.agreeTerms = 'Please confirm that you are a student';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setFirebaseError('');
-
-    if (!validate()) return;
+    setFailed('');
+    const found = validate(form);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      // Take people to the first thing to fix.
+      requestAnimationFrame(() => formRef.current?.querySelector('[aria-invalid="true"]')?.focus());
+      return;
+    }
 
     setIsLoading(true);
-
     try {
       // Create Firebase Auth account and send verification email (profile created after verification)
-      const result = await register(formData.email, formData.password, {
-        fullName: formData.fullName,
-        course: formData.course,
-        year: formData.yearSemester,
+      const result = await register(form.email, form.password, {
+        fullName: form.fullName,
+        course: form.course,
+        year: form.yearSemester,
       });
-
       if (result?.requiresVerification) {
         navigate('/verify-email', { replace: true });
       } else {
-        setRegisteredSuccess(true);
-        setTimeout(() => {
-          navigate('/dashboard');
-        }, 1000);
+        setDone(true);
+        setTimeout(() => navigate('/dashboard'), 1000);
       }
     } catch (err) {
       console.error('Registration error:', err);
-      setFirebaseError(mapFirebaseAuthError(err));
+      setFailed(mapFirebaseAuthError(err));
     } finally {
       setIsLoading(false);
     }
   };
 
+  if (done) {
+    return (
+      <AuthLayout title={`Welcome, ${name}`} intro="Your account is ready. Opening your home page…" aside={<AuthSlip title={`${name}’s swap slip`} get="What you want to learn" give="What you can teach" />}>
+        <Link to="/dashboard" className={buttonClass({ size: 'lg' })}>Go to your home</Link>
+      </AuthLayout>
+    );
+  }
+
   return (
-    <PublicLayout>
-      <div className="min-h-[calc(100vh-16rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <AuthLayout
+      title="Create your account"
+      intro="You need a college email. It’s free."
+      aside={(
+        <AuthSlip
+          title={name ? `${name}’s swap slip` : 'Your swap slip'}
+          get="What you want to learn"
+          give="What you can teach"
+          note="You fill this in right after you verify your email. Then you see who fits both ways."
+        />
+      )}
+    >
+      {failed && <Alert tone="bad" title="Couldn’t create your account" className="mb-5">{failed}</Alert>}
 
-        <div className="max-w-xl w-full space-y-6 relative z-10">
-          
-          <div className="text-center">
-            <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group" aria-label="Skill Swap Home">
-              <div className="w-13 h-13 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-900/40 group-hover:scale-105 group-hover:shadow-brand-900/50 transition-all duration-300">
-                <Repeat size={24} className="text-gold-300" />
-              </div>
-            </Link>
-
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Create Your Student Account
-            </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Sign up with your college email.
-            </p>
-          </div>
-
-          <div className="bg-white/85 dark:bg-slate-900/85 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 rounded-3xl shadow-2xl p-7 sm:p-9 relative">
-            {firebaseError && (
-              <div
-                role="alert"
-                className="mb-6 p-4 rounded-2xl bg-rose-50/90 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs flex items-start gap-2.5 shadow-2xs"
-              >
-                <AlertCircle size={18} className="shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
-                <div className="leading-relaxed">
-                  <span className="font-bold block mb-0.5">Registration Failed</span>
-                  <span>{firebaseError}</span>
-                </div>
-              </div>
-            )}
-
-            {registeredSuccess ? (
-              <div className="text-center py-6 space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mx-auto shadow-xs">
-                  <CheckCircle2 size={32} />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                  Welcome to Skill Swap, {formData.fullName}!
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto leading-relaxed">
-                  Your account has been created. Taking you to your dashboard...
-                </p>
-                <div className="pt-2">
-                  <Button
-                    size="lg"
-                    variant="primary"
-                    className="w-full justify-center shadow-md shadow-brand-500/20"
-                    onClick={() => navigate('/dashboard')}
-                  >
-                    Enter Student Dashboard
-                    <ArrowRight size={17} />
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Input
-                    label="Full Name"
-                    id="reg-fullName"
-                    name="fullName"
-                    required
-                    icon={User}
-                    placeholder="e.g. Ananya Sharma"
-                    value={formData.fullName}
-                    onChange={handleChange}
-                    error={errors.fullName}
-                  />
-
-                  <Input
-                    label="College Email"
-                    id="reg-email"
-                    name="email"
-                    type="email"
-                    required
-                    icon={Mail}
-                    placeholder={EMAIL_PLACEHOLDER}
-                    value={formData.email}
-                    onChange={handleChange}
-                    error={errors.email}
-                    helperText={`Must end in ${ALLOWED_EMAIL_HINT}`}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="reg-course" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                      Course <span className="text-rose-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="reg-course"
-                        name="course"
-                        value={formData.course}
-                        onChange={handleChange}
-                        className="block w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 py-2.5 px-3.5 text-sm text-slate-900 dark:text-slate-100 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all"
-                      >
-                        {COURSES.map((course) => (
-                          <option key={course} value={course}>
-                            {course}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    {errors.course && (
-                      <p className="mt-1 text-xs text-rose-600 font-medium">{errors.course}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label htmlFor="reg-yearSemester" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                      Year / Semester <span className="text-rose-500">*</span>
-                    </label>
-                    <select
-                      id="reg-yearSemester"
-                      name="yearSemester"
-                      value={formData.yearSemester}
-                      onChange={handleChange}
-                      className="block w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 py-2.5 px-3.5 text-sm text-slate-900 dark:text-slate-100 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-all"
-                    >
-                      <option value="1st Year (Sem 1-2)">1st Year (Sem 1-2)</option>
-                      <option value="2nd Year (Sem 3-4)">2nd Year (Sem 3-4)</option>
-                      <option value="3rd Year (Sem 5-6)">3rd Year (Sem 5-6)</option>
-                      <option value="Postgraduate (PG Sem 1-4)">Postgraduate (PG Sem 1-4)</option>
-                    </select>
-                    {errors.yearSemester && (
-                      <p className="mt-1 text-xs text-rose-600 font-medium">{errors.yearSemester}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <Input
-                    label="Password"
-                    id="reg-password"
-                    name="password"
-                    type="password"
-                    required
-                    icon={Lock}
-                    showPasswordToggle={true}
-                    placeholder="Min 6 characters"
-                    value={formData.password}
-                    onChange={handleChange}
-                    error={errors.password}
-                    autoComplete="new-password"
-                  />
-
-                  <Input
-                    label="Confirm Password"
-                    id="reg-confirmPassword"
-                    name="confirmPassword"
-                    type="password"
-                    required
-                    icon={Lock}
-                    showPasswordToggle={true}
-                    placeholder="Re-enter password"
-                    value={formData.confirmPassword}
-                    onChange={handleChange}
-                    error={errors.confirmPassword}
-                    autoComplete="new-password"
-                  />
-                </div>
-
-                {formData.password && (
-                  <div className="space-y-1.5 pt-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-500 dark:text-slate-400 font-medium">Password strength:</span>
-                      <span className={`font-bold ${strength.text}`}>
-                        {strength.label}
-                      </span>
-                    </div>
-                    <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full transition-all duration-300 ${strength.color}`}
-                        style={{ width: `${strength.score}%` }}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div className="pt-2">
-                  <label className="flex items-start gap-2.5 cursor-pointer text-xs text-slate-600 dark:text-slate-400">
-                    <input
-                      type="checkbox"
-                      name="agreeTerms"
-                      checked={formData.agreeTerms}
-                      onChange={handleChange}
-                      className="mt-0.5 rounded border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-brand-600 focus:ring-brand-500"
-                    />
-                    <span>
-                      I confirm that I am a currently enrolled student.
-                    </span>
-                  </label>
-                  {errors.agreeTerms && (
-                    <p className="mt-1.5 text-xs text-rose-600 font-medium">
-                      {errors.agreeTerms}
-                    </p>
-                  )}
-                </div>
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  loading={isLoading}
-                  disabled={isLoading}
-                  className="w-full justify-center shadow-lg shadow-brand-500/20 mt-3"
-                >
-                  Create Student Account
-                  <ArrowRight size={17} />
-                </Button>
-
-                <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
-                  Already registered?{' '}
-                  <Link to="/login" className="font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300">
-                    Sign in to your account
-                  </Link>
-                </div>
-              </form>
-            )}
-          </div>
-
+      <form ref={formRef} onSubmit={submit} noValidate className="space-y-5">
+        <Input label="Full name" id="reg-fullName" name="fullName" autoComplete="name" value={form.fullName} onChange={change} error={errors.fullName} />
+        <Input
+          label="College email"
+          id="reg-email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder={EMAIL_PLACEHOLDER}
+          value={form.email}
+          onChange={change}
+          error={errors.email}
+          helperText={`Must end in ${ALLOWED_EMAIL_HINT}`}
+        />
+        <div className="grid gap-5 sm:grid-cols-[1.9fr_1fr]">
+          <Select label="Course" id="reg-course" name="course" value={form.course} onChange={change} options={COURSES} />
+          <Select label="Year" id="reg-yearSemester" name="yearSemester" value={form.yearSemester} onChange={change} options={YEARS} />
         </div>
-      </div>
-    </PublicLayout>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Input label="Password" id="reg-password" name="password" type="password" autoComplete="new-password" showPasswordToggle value={form.password} onChange={change} error={errors.password} helperText="At least 6 characters" />
+          <Input label="Password again" id="reg-confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" showPasswordToggle value={form.confirmPassword} onChange={change} error={errors.confirmPassword} />
+        </div>
+        {form.password && <PasswordStrength password={form.password} />}
+        <Checkbox id="reg-agreeTerms" name="agreeTerms" label="I confirm that I am a currently enrolled student." checked={form.agreeTerms} onChange={change} error={errors.agreeTerms} />
+        <Button type="submit" size="lg" loading={isLoading} className="w-full">Create student account</Button>
+      </form>
+
+      <p className="mt-6 text-lg">
+        Already registered? <Link to="/login" className="text-link inline-block py-2">Sign in</Link>
+      </p>
+    </AuthLayout>
   );
 };
 

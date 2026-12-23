@@ -189,6 +189,11 @@
 
   .on-paper .slip { --slip-bg: var(--paper); }
 
+  /* From inside .wrap out to the right-hand edge of the window */
+  .bleed-right {
+    margin-right: calc(-1 * max(clamp(1rem, 3.2vw, 2rem), 50vw - 632px + clamp(1rem, 3.2vw, 2rem)));
+  }
+
   /* One student in a list: who, the slip, when you're both free, what to do.
      It follows the width of the list it sits in, not the window. */
   .match-list { container-type: inline-size; }

@@ -179,6 +179,6 @@ test.describe('Autonomous QA — Verified Remediation & Regression Suite', () =>
     // Attempt direct access to /admin
     await page.goto('/admin');
     await expect(page).toHaveURL(/\/admin\/login$/);
-    await expect(page.getByText(/Administrator Access|Control Center/i).first()).toBeVisible();
+    await expect(page.getByText(/Admin console/i).first()).toBeVisible();
   });
 });

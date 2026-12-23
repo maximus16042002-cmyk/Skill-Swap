@@ -41,7 +41,7 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
     await page.goto('/admin/login');
     await page.locator('#admin-email').fill('admin@mountcarmeluniversity.edu.in');
     await page.locator('#admin-password').fill('admin12345');
-    await page.getByRole('button', { name: /Access Admin Control Center/i }).click();
+    await page.getByRole('button', { name: /Sign in as admin/i }).click();
 
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByText(/Administrative|Overview|Analytics/i).first()).toBeVisible();
