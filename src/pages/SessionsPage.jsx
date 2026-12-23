@@ -1,123 +1,44 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { CalendarDays, CalendarPlus, List, ChevronLeft, ChevronRight, Hourglass, BellRing, PartyPopper, History, Clock4, Timer, CheckCircle2, Star } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
-import { PageHeader, Tabs, EmptyState, StatTile, CardSkeleton } from '../components/ui/primitives';
+import { PageHeader, Tabs, EmptyState } from '../components/ui/primitives';
+import { MatchRowSkeleton } from '../components/swap/MatchRow';
 import Button from '../components/common/Button';
-import SessionCard from '../components/features/SessionCard';
+import SessionRow from '../components/features/SessionRow';
+import SessionCalendar from '../components/features/SessionCalendar';
 import ScheduleSessionModal from '../components/features/ScheduleSessionModal';
 import ReviewModal from '../components/features/ReviewModal';
-import { buildMonthGrid } from '../utils/sessions';
-import { isSameDay, toDate, dayLabel } from '../utils/format';
+import { formatLength, pluralize } from '../utils/format';
 
-const Group = ({ title, icon: Icon, sessions, onReview, tone = 'text-slate-500', hint }) => {
+const Group = ({ id, title, note, sessions, onReview }) => {
   if (!sessions.length) return null;
   return (
-    <section>
-      <div className="mb-3 flex items-center gap-2">
-        <Icon size={16} className={tone} />
-        <h2 className="text-sm font-black text-slate-700 dark:text-slate-200">{title}</h2>
-        <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-black text-slate-600 dark:bg-white/10 dark:text-slate-300">{sessions.length}</span>
-        {hint && <span className="text-xs text-slate-400">· {hint}</span>}
-      </div>
-      <div className="grid gap-3 xl:grid-cols-2">
-        {sessions.map((s, i) => <SessionCard key={s.id} session={s} index={i} onReview={onReview} />)}
-      </div>
+    <section aria-labelledby={id}>
+      <h2 id={id} className="text-2xl font-bold sm:text-3xl">{title}</h2>
+      {note && <p className="mt-1 max-w-2xl text-base text-muted sm:text-lg">{note}</p>}
+      <ul className="match-list mt-4 border-t border-line">
+        {sessions.map((s) => <SessionRow key={s.id} session={s} onReview={onReview} />)}
+      </ul>
     </section>
   );
 };
 
-const CalendarView = ({ sessions, onReview }) => {
-  const [cursor, setCursor] = useState(() => {
-    const d = new Date();
-    return { year: d.getFullYear(), month: d.getMonth() };
-  });
-  const [selected, setSelected] = useState(() => new Date());
-
-  const grid = useMemo(() => buildMonthGrid(cursor.year, cursor.month), [cursor]);
-  const visible = sessions.filter((s) => !['declined', 'cancelled'].includes(s.status));
-  const forDay = (d) => visible.filter((s) => isSameDay(s.scheduledAt, d));
-  const selectedSessions = forDay(selected).sort((a, b) => toDate(a.scheduledAt) - toDate(b.scheduledAt));
-  const monthName = new Date(cursor.year, cursor.month, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-  const shift = (delta) => setCursor((c) => {
-    const d = new Date(c.year, c.month + delta, 1);
-    return { year: d.getFullYear(), month: d.getMonth() };
-  });
-
-  const dotTone = {
-    proposed: 'bg-amber-400',
-    confirmed: 'bg-emerald-500',
-    completed: 'bg-brand-500',
-  };
-
-  return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
-      <div className="surface p-4 sm:p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-black text-slate-900 dark:text-white">{monthName}</h2>
-          <div className="flex items-center gap-1">
-            <button type="button" onClick={() => shift(-1)} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" aria-label="Previous month"><ChevronLeft size={18} /></button>
-            <button type="button" onClick={() => { const d = new Date(); setCursor({ year: d.getFullYear(), month: d.getMonth() }); setSelected(d); }} className="rounded-xl px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10">Today</button>
-            <button type="button" onClick={() => shift(1)} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" aria-label="Next month"><ChevronRight size={18} /></button>
-          </div>
-        </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-black text-slate-400">
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} className="py-1">{d}</div>)}
-        </div>
-        <div className="grid grid-cols-7 gap-1">
-          {grid.map((d) => {
-            const inMonth = d.getMonth() === cursor.month;
-            const today = isSameDay(d, new Date());
-            const isSelected = isSameDay(d, selected);
-            const items = forDay(d);
-            return (
-              <button
-                key={d.toISOString()}
-                type="button"
-                onClick={() => setSelected(d)}
-                className={`relative flex min-h-[4.5rem] flex-col items-start rounded-xl border p-1.5 text-left transition sm:min-h-[5.5rem] ${isSelected ? 'border-brand-400 bg-brand-50 ring-2 ring-brand-500/20 dark:border-brand-400/50 dark:bg-brand-500/10' : 'border-transparent hover:bg-slate-50 dark:hover:bg-white/[0.03]'} ${inMonth ? '' : 'opacity-40'}`}
-                aria-label={`${d.toDateString()}${items.length ? `, ${items.length} sessions` : ''}`}
-              >
-                <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${today ? 'bg-carmel-600 text-white' : 'text-slate-700 dark:text-slate-200'}`}>{d.getDate()}</span>
-                <div className="mt-1 hidden w-full space-y-0.5 sm:block">
-                  {items.slice(0, 2).map((s) => (
-                    <span key={s.id} className={`block truncate rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white ${dotTone[s.status] || 'bg-slate-400'}`}>{s.skill}</span>
-                  ))}
-                  {items.length > 2 && <span className="block text-[10px] font-bold text-slate-400">+{items.length - 2} more</span>}
-                </div>
-                <div className="mt-auto flex gap-0.5 sm:hidden">
-                  {items.slice(0, 3).map((s) => <span key={s.id} className={`h-1.5 w-1.5 rounded-full ${dotTone[s.status] || 'bg-slate-400'}`} />)}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-4 flex flex-wrap gap-4 text-[11px] font-semibold text-slate-500">
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-400" /> Proposed</span>
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Confirmed</span>
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-brand-500" /> Completed</span>
-        </div>
-      </div>
-      <div>
-        <h3 className="mb-3 text-sm font-black text-slate-700 dark:text-slate-200">{dayLabel(selected)}</h3>
-        {selectedSessions.length ? (
-          <div className="space-y-3">{selectedSessions.map((s, i) => <SessionCard key={s.id} session={s} index={i} compact onReview={onReview} />)}</div>
-        ) : (
-          <div className="surface"><EmptyState compact icon={CalendarDays} title="Nothing scheduled" description="Pick another day or propose a new session." /></div>
-        )}
-      </div>
-    </div>
-  );
+/** "2 sessions coming up. 3 done so far, 4 hours in all." */
+const soFar = (upcoming, completed) => {
+  const minutes = completed.reduce((sum, s) => sum + (Number(s.durationMinutes) || 0), 0);
+  return [
+    upcoming ? `${pluralize(upcoming, 'session')} coming up.` : 'Nothing coming up.',
+    completed.length > 0 && `${completed.length} done so far, ${formatLength(minutes)} in all.`,
+  ].filter(Boolean).join(' ');
 };
 
 const SessionsPage = () => {
   const [params, setParams] = useSearchParams();
-  const { sessions, sessionGroups, sessionsToReview, ready, uid } = useAppData();
+  const { sessions, sessionGroups, sessionsToReview, ready } = useAppData();
   const [view, setView] = useState('list');
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [reviewSession, setReviewSession] = useState(null);
-  const [historyFilter, setHistoryFilter] = useState('all');
+  const [pastFilter, setPastFilter] = useState('all');
 
   useEffect(() => {
     if (params.get('new') === '1') {
@@ -129,70 +50,61 @@ const SessionsPage = () => {
   }, [params, setParams]);
 
   const completed = sessions.filter((s) => s.status === 'completed');
-  const minutes = completed.reduce((sum, s) => sum + (Number(s.durationMinutes) || 0), 0);
-  const taught = completed.filter((s) => s.proposedBy === uid).length;
-  const history = sessionGroups.past.filter((s) => historyFilter === 'all' || s.status === historyFilter);
+  const toReview = new Set(sessionsToReview.map((s) => s.id));
+  const past = sessionGroups.past.filter((s) => !toReview.has(s.id));
+  const count = (status) => past.filter((s) => s.status === status).length;
+  const shownPast = past.filter((s) => pastFilter === 'all' || s.status === pastFilter);
 
   return (
     <div>
       <PageHeader
-        eyebrow="Study sessions"
         title="Sessions"
-        icon={CalendarDays}
-        description="Propose times, confirm invites, add sessions to your calendar and review partners afterwards."
-        actions={(
-          <>
-            <Tabs size="sm" layoutId="sessions-view" value={view} onChange={setView} tabs={[{ id: 'list', label: 'List', icon: List }, { id: 'calendar', label: 'Calendar', icon: CalendarDays }]} />
-            <Button onClick={() => setScheduleOpen(true)}><CalendarPlus size={16} /> Schedule</Button>
-          </>
-        )}
+        description={ready.sessions && sessions.length ? soFar(sessionGroups.upcoming.length, completed) : 'The times you’ve agreed to meet.'}
+        actions={<Button size="lg" onClick={() => setScheduleOpen(true)}>Schedule a session</Button>}
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile icon={Clock4} label="Upcoming" value={sessionGroups.upcoming.length} hint="Confirmed sessions" tone="emerald" />
-        <StatTile icon={CheckCircle2} label="Completed" value={completed.length} hint={`${taught} you proposed`} tone="brand" />
-        <StatTile icon={Timer} label="Hours exchanged" value={(minutes / 60).toFixed(minutes % 60 ? 1 : 0)} hint="Across completed sessions" tone="violet" />
-        <StatTile icon={Star} label="To review" value={sessionsToReview.length} hint="Earn 25 XP each" tone="gold" />
-      </div>
-
       {!ready.sessions ? (
-        <div className="grid gap-3 xl:grid-cols-2"><CardSkeleton /><CardSkeleton /></div>
+        <div className="match-list border-t border-line"><MatchRowSkeleton /><MatchRowSkeleton /></div>
       ) : sessions.length === 0 ? (
-        <div className="surface">
-          <EmptyState
-            icon={CalendarDays}
-            title="No sessions yet"
-            description="Once a swap is accepted, propose a time to meet on campus or online. Your partner confirms with one tap."
-            action={<Button onClick={() => setScheduleOpen(true)}><CalendarPlus size={16} /> Schedule your first session</Button>}
-          />
+        <div className="border-t border-line">
+          <EmptyState title="No sessions yet" description="Once someone says yes to a swap, suggest a time to meet on campus or online. They confirm it, and it shows up here." />
         </div>
-      ) : view === 'calendar' ? (
-        <CalendarView sessions={sessions} onReview={setReviewSession} />
       ) : (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-          <Group title="Needs your response" icon={BellRing} tone="text-amber-500" sessions={sessionGroups.needsResponse} onReview={setReviewSession} />
-          <Group title="Ready to complete" icon={PartyPopper} tone="text-gold-500" hint="Both students must press Session complete to approve" sessions={sessionGroups.toComplete} onReview={setReviewSession} />
-          <Group title="Upcoming" icon={Clock4} tone="text-emerald-500" sessions={sessionGroups.upcoming} onReview={setReviewSession} />
-          <Group title="Waiting on partner" icon={Hourglass} tone="text-slate-400" sessions={sessionGroups.awaitingPartner} onReview={setReviewSession} />
-          {sessionGroups.past.length > 0 && (
-            <section>
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <History size={16} className="text-slate-400" />
-                  <h2 className="text-sm font-black text-slate-700 dark:text-slate-200">History</h2>
-                </div>
-                <div className="flex gap-1.5">
-                  {['all', 'completed', 'cancelled', 'declined'].map((f) => (
-                    <button key={f} type="button" onClick={() => setHistoryFilter(f)} className={`chip capitalize ${historyFilter === f ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900' : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300'}`}>{f}</button>
-                  ))}
-                </div>
-              </div>
-              <div className="grid gap-3 xl:grid-cols-2">
-                {history.map((s, i) => <SessionCard key={s.id} session={s} index={i} onReview={setReviewSession} />)}
-              </div>
-            </section>
+        <>
+          <Tabs className="mb-8" layoutId="sessions-view" label="View" value={view} onChange={setView} tabs={[{ id: 'list', label: 'List' }, { id: 'calendar', label: 'Calendar' }]} />
+          {view === 'calendar' ? (
+            <SessionCalendar sessions={sessions} onReview={setReviewSession} />
+          ) : (
+            <div className="space-y-14">
+              <Group id="needs-answer" title="Needs your answer" sessions={sessionGroups.needsResponse} onReview={setReviewSession} />
+              <Group id="did-you-meet" title="Did you meet?" note="You both mark a session as done. After that you can review each other." sessions={sessionGroups.toComplete} onReview={setReviewSession} />
+              <Group id="how-was-it" title="How was it?" note="A review helps them find more swaps, and earns you 25 XP." sessions={sessionsToReview} onReview={setReviewSession} />
+              <Group id="coming-up" title="Coming up" sessions={sessionGroups.upcoming} onReview={setReviewSession} />
+              <Group id="waiting-for-them" title="Waiting for them" sessions={sessionGroups.awaitingPartner} onReview={setReviewSession} />
+              {past.length > 0 && (
+                <section aria-labelledby="past">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+                    <h2 id="past" className="text-2xl font-bold sm:text-3xl">Past sessions</h2>
+                    <label className="flex items-center text-base text-muted">
+                      Show
+                      <select value={pastFilter} onChange={(e) => setPastFilter(e.target.value)} className="min-h-11 cursor-pointer rounded-lg bg-page pl-1.5 pr-1 font-semibold text-ink">
+                        <option value="all">All ({past.length})</option>
+                        <option value="completed">Done ({count('completed')})</option>
+                        <option value="cancelled">Cancelled ({count('cancelled')})</option>
+                        <option value="declined">Declined ({count('declined')})</option>
+                      </select>
+                    </label>
+                  </div>
+                  {shownPast.length ? (
+                    <ul className="match-list mt-3 border-t border-line">
+                      {shownPast.map((s) => <SessionRow key={s.id} session={s} onReview={setReviewSession} />)}
+                    </ul>
+                  ) : <p className="mt-3 border-t border-line pt-5 text-lg text-muted">None of those.</p>}
+                </section>
+              )}
+            </div>
           )}
-        </motion.div>
+        </>
       )}
 
       <ScheduleSessionModal open={scheduleOpen} onClose={() => setScheduleOpen(false)} />

@@ -18,6 +18,9 @@ import {
 } from 'firebase/firestore';
 import { mapFirestoreError } from './firestoreService.js';
 
+/** Stored as `tone`. Students see the name when it isn't everyday news. */
+export const ANNOUNCEMENT_KINDS = { info: 'Everyday', success: 'Good news', warning: 'Important' };
+
 export const subscribeToAnnouncements = (onData, onError, max = 5) => {
   if (!db) {
     onData([]);
@@ -38,7 +41,7 @@ export const publishAnnouncement = async ({ title, body, tone = 'info', authorNa
     const ref = await addDoc(collection(db, 'announcements'), {
       title: cleanTitle.slice(0, 120),
       body: String(body || '').trim().slice(0, 600),
-      tone: ['info', 'success', 'warning'].includes(tone) ? tone : 'info',
+      tone: ANNOUNCEMENT_KINDS[tone] ? tone : 'info',
       authorName: String(authorName).slice(0, 100),
       createdAt: serverTimestamp(),
     });

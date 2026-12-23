@@ -35,7 +35,7 @@ const atDay = (days, hour = 16, minute = 30) => {
 const STUDENTS = [
   {
     key: 'ananya', fullName: 'Ananya Sharma', course: 'BCA (Bachelor of Computer Applications)', year: '3rd Year (Sem 5-6)', avatar: 'carmel',
-    headline: 'Full-stack dev · React & Python mentor',
+    headline: 'Full-stack dev, React and Python mentor',
     bio: 'Frontend enthusiast who builds React apps for campus clubs. I love teaching Python from zero and want to get better at product design and speaking on stage.',
     skillsToTeach: ['Python', 'React.js', 'Web Development'], skillsToLearn: ['UI/UX Design', 'Figma', 'Public Speaking'],
     interests: ['Hackathons', 'Open Source', 'Coffee'], days: ['Monday', 'Thursday', 'Friday'], time: '4:30 PM – 6:00 PM', venue: 'MCC Central Library',
@@ -60,7 +60,7 @@ const STUDENTS = [
   },
   {
     key: 'rhea', fullName: 'Rhea Fernandes', course: 'BA Psychology & English Literature', year: '2nd Year (Sem 3-4)', avatar: 'rose',
-    headline: 'DALF B2 French · creative writer',
+    headline: 'French speaker (DALF B2) and creative writer',
     bio: 'DALF B2 certified French speaker and literature lover. Want to learn digital photography and portrait lighting for my blog.',
     skillsToTeach: ['French', 'Creative Writing', 'Public Speaking'], skillsToLearn: ['Digital Photography', 'Lightroom Editing', 'React.js'],
     interests: ['Poetry', 'Film'], days: ['Monday', 'Tuesday', 'Wednesday'], time: '4:00 PM – 5:30 PM', venue: 'Quadrangle Lawn',
@@ -84,7 +84,7 @@ const STUDENTS = [
   },
   {
     key: 'sneha', fullName: 'Sneha Joseph', course: 'BBA (Business Administration)', year: '3rd Year (Sem 5-6)', avatar: 'mint',
-    headline: 'Certified yoga instructor · track athlete',
+    headline: 'Certified yoga instructor and track athlete',
     bio: 'Certified yoga instructor and track athlete. I need a tutor for business statistics and want to understand financial accounting properly.',
     skillsToTeach: ['Yoga', 'Calisthenics', 'Nutrition Basics'], skillsToLearn: ['Business Statistics', 'Financial Accounting', 'Acoustic Guitar'],
     interests: ['Running', 'Wellness'], days: ['Monday', 'Wednesday', 'Saturday'], time: '7:00 AM – 8:30 AM', venue: 'Quadrangle Lawn',
@@ -92,7 +92,7 @@ const STUDENTS = [
   },
   {
     key: 'meera', fullName: 'Meera Varma', course: 'BA Economics & Political Science', year: '3rd Year (Sem 5-6)', avatar: 'ember',
-    headline: 'Debate captain · Model UN delegate',
+    headline: 'Debate captain and Model UN delegate',
     bio: 'Debating society captain and MUN delegate. I want to learn video editing for social impact campaigns.',
     skillsToTeach: ['Public Speaking', 'Debate', 'Microeconomics'], skillsToLearn: ['Video Editing', 'Premiere Pro', 'Web Development'],
     interests: ['Policy', 'Podcasts'], days: ['Monday', 'Friday'], time: '4:00 PM – 6:00 PM', venue: 'Seminar Hall 2',
@@ -108,7 +108,7 @@ const STUDENTS = [
   },
   {
     key: 'farah', domain: 'samplecollege.ac.in', fullName: 'Farah Khan', course: 'B.Com (Regular / Honors)', year: '3rd Year (Sem 5-6)', avatar: 'forest',
-    headline: 'CA aspirant · Excel wizard',
+    headline: 'CA aspirant, good with Excel',
     bio: 'CA aspirant who lives in spreadsheets. I can make Excel do anything; I want to design better-looking reports.',
     skillsToTeach: ['Financial Accounting', 'Excel Modeling', 'Financial Modeling'], skillsToLearn: ['UI/UX Design', 'Figma', 'Python'],
     interests: ['Finance', 'Baking'], days: ['Tuesday', 'Thursday'], time: '1:00 PM – 2:00 PM', venue: 'Commerce Block',
@@ -116,7 +116,7 @@ const STUDENTS = [
   },
   {
     key: 'nandini', domain: 'samplecollege.ac.in', fullName: 'Nandini Iyer', course: 'M.Sc Data Science', year: 'Postgraduate (PG Sem 1-4)', avatar: 'midnight',
-    headline: 'PG researcher · Python & SQL',
+    headline: 'PG researcher, Python and SQL',
     bio: 'Postgraduate data science researcher. Happy to teach Python, SQL and data structures; learning Japanese and keyboard on the side.',
     skillsToTeach: ['Python', 'SQL Basics', 'Data Structures'], skillsToLearn: ['Japanese', 'Keyboard', 'UI/UX Design'],
     interests: ['Research', 'Anime'], days: ['Wednesday', 'Friday'], time: '5:00 PM onwards', venue: 'Computer Science Lab',
@@ -269,7 +269,7 @@ const main = async () => {
       swap('swap-ananya-pooja', 'ananya', 'pooja', 'accepted', { daysAgo: 16, offered: ['Python'], requested: ['Figma', 'UI/UX Design'], message: 'Hi Pooja! I can take you from zero to pandas if you can teach me Figma properly 🙏' }),
       swap('swap-rhea-ananya', 'rhea', 'ananya', 'accepted', { daysAgo: 8, offered: ['Public Speaking'], requested: ['React.js'], message: 'Bonjour! I want to build a site for my poetry blog. I can coach you for your seminar presentation in return.' }),
       swap('swap-ishita-ananya', 'ishita', 'ananya', 'accepted', { daysAgo: 5, offered: ['Video Editing'], requested: ['React.js'], message: 'Your React projects are so clean! Video editing for React lessons?' }),
-      swap('swap-diya-ananya', 'diya', 'ananya', 'pending', { daysAgo: 0.12, offered: ['Statistics'], requested: ['Python'], message: 'Hi Ananya! I teach stats and ML — would love to level up my Python for my final-year project.' }),
+      swap('swap-diya-ananya', 'diya', 'ananya', 'pending', { daysAgo: 0.12, offered: ['Statistics'], requested: ['Python'], message: 'Hi Ananya! I teach stats and ML and would love to level up my Python for my final-year project.' }),
       swap('swap-meera-ananya', 'meera', 'ananya', 'pending', { daysAgo: 1, offered: ['Public Speaking'], requested: ['Web Development'], message: 'Debate captain here 🎤 Happy to coach you on public speaking if you help me build a campaign website.' }),
       swap('swap-ananya-farah', 'ananya', 'farah', 'pending', { daysAgo: 2, offered: ['Python'], requested: ['Excel Modeling'], message: 'Hey Farah, Python for Excel automation?' }),
       swap('swap-ananya-kavya', 'ananya', 'kavya', 'rejected', { daysAgo: 6, offered: ['Python'], requested: ['Acoustic Guitar'] }),
@@ -319,13 +319,13 @@ const main = async () => {
       ['pooja', 'That session was SO good. Pandas finally makes sense 🙌', -9.8 * DAY],
       ['ananya', 'You picked it up fast! Figma next time? I\'m stuck on auto-layout.', -9.7 * DAY],
       ['pooja', 'Haha everyone is. I\'ll make you a little practice file.', -9.6 * DAY],
-      ['pooja', 'Booked our next Figma session for Wednesday — see you at the library!', -1 * DAY],
+      ['pooja', 'Booked our next Figma session for Wednesday, see you at the library!', -1 * DAY],
       ['ananya', 'Confirmed ✅ bringing snacks this time.', -0.9 * DAY],
     ]);
     await chat('swap-rhea-ananya', 'rhea', 'ananya', [
       ['ananya', 'Hi Rhea! Excited to help with the blog. Do you have a design in mind?', -7.5 * DAY],
       ['rhea', 'Something minimal, like a literary magazine. I\'ll send references!', -7.4 * DAY],
-      ['rhea', 'Also my seminar is next week — can we do a speaking practice run first?', -2 * DAY],
+      ['rhea', 'Also my seminar is next week, can we do a speaking practice run first?', -2 * DAY],
       ['rhea', 'I proposed a session for tomorrow evening, let me know if that works 🙂', -0.2 * DAY],
     ], { readByB: false });
     await chat('swap-ishita-ananya', 'ishita', 'ananya', [
@@ -368,7 +368,7 @@ const main = async () => {
       session('sess-ap-3', 'swap-ananya-pooja', 'ananya', 'pooja', 'pooja', 'UI/UX Design', atDay(2, 16, 30), 'confirmed', { duration: 90, notes: 'Wireframing the blog homepage' }),
       session('sess-ra-1', 'swap-rhea-ananya', 'rhea', 'ananya', 'rhea', 'Public Speaking', atDay(1, 17, 0), 'proposed', { venue: 'Seminar Hall 2', notes: 'Seminar dry-run with feedback' }),
       session('sess-ia-1', 'swap-ishita-ananya', 'ishita', 'ananya', 'ishita', 'React.js', at(-30 * 60000), 'confirmed', { venue: 'Computer Science Lab (Block C)', notes: 'Portfolio hero section', duration: 120 }),
-      session('sess-ia-2', 'swap-ishita-ananya', 'ishita', 'ananya', 'ananya', 'Video Editing', atDay(5, 15, 0), 'confirmed', { mode: 'online', venue: 'Online', meetingLink: 'https://meet.google.com/abc-defg-hij', duration: 45 }),
+      session('sess-ia-2', 'swap-ishita-ananya', 'ishita', 'ananya', 'ananya', 'Video Editing', atDay(5, 15, 0), 'confirmed', { mode: 'online', venue: 'Online', duration: 45 }),
       session('sess-pn-1', 'swap-pooja-nandini', 'pooja', 'nandini', 'nandini', 'SQL Basics', atDay(-12, 17, 0), 'completed'),
       session('sess-pn-2', 'swap-pooja-nandini', 'pooja', 'nandini', 'pooja', 'UI/UX Design', atDay(-6, 17, 0), 'completed'),
       session('sess-tr-1', 'swap-tanvi-rhea', 'tanvi', 'rhea', 'tanvi', 'Digital Photography', atDay(-14, 11, 0), 'completed', { venue: 'Quadrangle Lawn' }),
@@ -423,9 +423,9 @@ const main = async () => {
     });
     const notifications = [
       notification('n-diya-req', 'diya', 'swap_request', 'Diya Krishnan wants to swap skills', 'They\'d like to learn Python from you.', '/requests', 3, false),
-      notification('n-rhea-sess', 'rhea', 'session_proposed', 'Rhea Fernandes proposed a Public Speaking session', 'Tomorrow · Seminar Hall 2', '/sessions', 5, false),
+      notification('n-rhea-sess', 'rhea', 'session_proposed', 'Rhea Fernandes proposed a Public Speaking session', 'Tomorrow at 5:00 PM, Seminar Hall 2', '/sessions', 5, false),
       notification('n-meera-req', 'meera', 'swap_request', 'Meera Varma wants to swap skills', 'They\'d like to learn Web Development from you.', '/requests', 24, false),
-      notification('n-pooja-conf', 'pooja', 'session_confirmed', 'Pooja Hegde confirmed your UI/UX Design session', 'It\'s on the calendar — see you there!', '/sessions', 22, true),
+      notification('n-pooja-conf', 'pooja', 'session_confirmed', 'Pooja Hegde confirmed your UI/UX Design session', 'See you there!', '/sessions', 22, true),
       notification('n-pooja-rev', 'pooja', 'review_received', 'Pooja Hegde rated your session ★★★★★', '“Ananya explains Python like a story.”', `/student/${uid.ananya}`, 228, true),
       notification('n-ishita-acc', 'ishita', 'swap_accepted', 'Ishita Rao accepted your swap!', 'Say hello and schedule your first session.', '/messages/swap-ishita-ananya', 120, true),
     ];
@@ -435,7 +435,7 @@ const main = async () => {
 
     // 8. Announcement
     await setDoc(doc(db, 'announcements', 'skill-swap-week'), {
-      title: 'Skill Swap Week · 20–24 October',
+      title: 'Skill Swap Week starts Monday',
       body: 'Complete a session during Skill Swap Week and get featured on the campus leaderboard. Library reading hall rooms are reserved 4–6 PM daily.',
       tone: 'info',
       authorName: 'MCC Academic Affairs',

@@ -7,21 +7,35 @@ I built it for the Agile Software Engineering course in my 5th semester (BCA) at
 **Live site:** https://skill-swap-e22dc.web.app
 (You need a college email ending in `.edu.in`, `.ac.in` or `.edu` to sign up.)
 
+![Landing page: a coral arrow that says “You teach me Figma.” above a green arrow, pointing the other way, that says “I teach you Python.”](docs/images/landing.png)
+
 ## What it does
 
 You sign up with a college email and verify it. The domain has to end in `.edu.in`, `.ac.in` or `.edu`. Your profile only gets created after that, and the Firestore rules check the domain and verification again at that point, so it isn't just the UI doing it.
 
-Your college comes from your email domain, so nobody can claim a college they aren't at. Student cards show it, and Discover has a "My college" filter because most sessions happen in person.
+Your college comes from your email domain, so nobody can claim a college they aren't at. Discover shows it for students from other colleges, and can show only your own college, because most sessions happen in person.
 
 Matching looks at both directions. If someone teaches a skill you want, that's 50%. If you teach a skill they want, that's another 50%. When two people score the same, shared free days, shared interests and ratings decide the order.
 
 A swap request stays `pending` until the other student accepts or declines it, and the sender can cancel it. The security rules only allow those status changes. Once a request is accepted, the two students get a chat (Firestore listeners, with unread counts and read receipts).
 
-From the chat you can propose a session time and place. The other person confirms it, and either of you can add it to Google Calendar or download an `.ics` file. After the session both students have to mark it complete, and only then can they review each other. Sessions and reviews give XP, which feeds the levels, badges and leaderboard.
+From the chat you can propose a session time and place. The other person confirms it, and either of you can add it to Google Calendar or download an `.ics` file. After the session both students have to mark it complete, and only then can they review each other. XP comes from your profile, the skills you list and your reviews, and it feeds the levels, badges and leaderboard.
 
 Admins (listed in an `admins` collection) get a console at `/admin` with usage charts. They can override a request's status, remove reviews and post announcements.
 
-Smaller extras: a study planner (built-in templates matched by keyword, not AI), a video call button that opens a Jitsi Meet room, a shared notes drawer in chat, and a printable certificate.
+Smaller extras: a study planner (built-in templates matched by keyword, not AI), a video call that runs in a Jitsi Meet room, a private notes drawer beside each chat, and a printable certificate that sums up your activity. No college issues it, and it says so.
+
+## The design
+
+Every swap is drawn the same way: a coral arrow for what someone teaches you, and a green arrow going back for what you teach them. Those two colours are only used for that. An outlined arrow is a side that's still missing, and the two close up once both people say yes. It works from phones to wide screens, in light and dark mode.
+
+| Home | Discover |
+| --- | --- |
+| ![Home, with two students waiting for an answer and the next session](docs/images/home.png) | ![Discover, a list of students with what each side would teach](docs/images/discover.png) |
+
+![Home, Discover and a chat on a phone, the chat in dark mode](docs/images/phone.png)
+
+These are from the local demo, so the students in them are sample data. There is also a picture of [a chat on a wide screen](docs/images/chat.png), and [the old design next to this one](docs/images/before-after.jpg).
 
 ## Tech stack
 
@@ -59,20 +73,19 @@ Don't commit `.env.local` or any real credentials.
 
 ## Tests
 
-There are 167 automated checks:
+There are 170 automated checks:
 
 | Command | What it runs |
 | --- | --- |
 | `npm test` | 73 checks: matching, XP, sessions, URL sanitising, email and admin guards, swap request logic |
 | `npm run test:rules` | 72 Firestore rules tests against the emulator (ownership, college email, verified email, status changes, admin access) |
-| `npm run test:e2e` | 22 Playwright tests: public pages, route guards, forms, mobile layouts, axe-core accessibility checks |
+| `npm run test:e2e` | 25 Playwright tests: public pages, route guards, forms, sign-up to Home, the admin console, mobile layouts, axe-core accessibility checks |
 | `npm run lint` / `npm run check:bundle` | ESLint and a bundle size budget |
 
 More detail is in [TESTING.md](TESTING.md). Security notes are in [SECURITY.md](SECURITY.md).
 
-## Screenshots
+## Credits
 
-- Two accounts chatting: `audit-results/phase3_5/screenshots/01_messaging_two_way.png`
-- Session confirmed and reviewed: `audit-results/phase3_5/screenshots/02_session_confirmed.png`, `03_session_reviewed.png`
-- Email verification on staging: `audit-results/phase5/screenshots/02_staging_verify_email.png`
-- Admin console: `audit-results/phase3_5/screenshots/04_admin_console.png`
+- Typeface: [Gabarito](https://fonts.google.com/specimen/Gabarito), SIL Open Font License ([licence](src/assets/fonts/OFL.txt))
+- The rows of skills that move as you scroll are based on ScrollVelocity from [React Bits](https://reactbits.dev), MIT + Commons Clause ([licence](src/components/landing/ScrollVelocity.LICENSE.txt))
+- Icons: [Lucide](https://lucide.dev), ISC License

@@ -140,12 +140,13 @@ assert(validTransition === true, 'Allows valid receiver pending -> accepted tran
 // 4. Verify StudentProfilePage.jsx integration
 console.log('\n4. Verifying StudentProfilePage.jsx integration:');
 const profilePageContent = fs.readFileSync(path.resolve('src/pages/StudentProfilePage.jsx'), 'utf8');
-assert(profilePageContent.includes('createSwapRequest'), 'StudentProfilePage calls createSwapRequest');
+const requestHookContent = fs.readFileSync(path.resolve('src/components/features/useSwapRequest.jsx'), 'utf8');
+assert(profilePageContent.includes('useSwapRequest()') && requestHookContent.includes('createSwapRequest({'), 'StudentProfilePage sends requests with createSwapRequest');
 assert(profilePageContent.includes('getLatestSwapRequestBetween'), 'StudentProfilePage checks latest swap request between students');
-assert(profilePageContent.includes('Send Swap Request'), 'StudentProfilePage has Send Swap Request button');
-assert(profilePageContent.includes('Swap Request Pending'), 'StudentProfilePage displays Pending status badge');
-assert(profilePageContent.includes('Swap Accepted!'), 'StudentProfilePage displays Accepted status badge');
-assert(profilePageContent.includes('Propose a Skill Swap with'), 'StudentProfilePage has proposal modal');
+assert(profilePageContent.includes('Request swap'), 'StudentProfilePage has a Request swap button');
+assert(profilePageContent.includes('Request sent'), 'StudentProfilePage says when a request is waiting');
+assert(profilePageContent.includes('You’re swapping with'), 'StudentProfilePage says when a swap is accepted');
+assert(profilePageContent.includes('{dialog}') && requestHookContent.includes('Request a swap with'), 'StudentProfilePage has the request window');
 
 // 5. Verify RequestsPage.jsx integration
 console.log('\n5. Verifying RequestsPage.jsx integration:');
@@ -153,9 +154,9 @@ const requestsPageContent = fs.readFileSync(path.resolve('src/pages/RequestsPage
 assert(requestsPageContent.includes('getReceivedSwapRequests'), 'RequestsPage calls getReceivedSwapRequests');
 assert(requestsPageContent.includes('getSentSwapRequests'), 'RequestsPage calls getSentSwapRequests');
 assert(requestsPageContent.includes('updateSwapRequestStatus'), 'RequestsPage calls updateSwapRequestStatus');
-assert(requestsPageContent.includes('Incoming Requests'), 'RequestsPage has Incoming Requests tab');
-assert(requestsPageContent.includes('Sent Requests'), 'RequestsPage has Sent Requests tab');
-assert(requestsPageContent.includes('Accept Swap'), 'RequestsPage has Accept Swap action');
+assert(requestsPageContent.includes("label: 'Received'"), 'RequestsPage has a Received tab');
+assert(requestsPageContent.includes("label: 'Sent'"), 'RequestsPage has a Sent tab');
+assert(requestsPageContent.includes('>Accept</Button>'), 'RequestsPage has an Accept action');
 assert(requestsPageContent.includes('Decline'), 'RequestsPage has Decline action');
 
 console.log(`\n==========================================`);

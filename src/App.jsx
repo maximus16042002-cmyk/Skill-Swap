@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { AppDataProvider } from './context/AppDataContext';
 import { ProtectedRoute, PublicOnlyRoute, AdminRoute } from './components/common/ProtectedRoute';
+import { LoadingMark } from './components/ui/Logo';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import AppShell from './layouts/AppShell';
 
@@ -29,11 +30,7 @@ const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 
-const PageFallback = () => (
-  <div className="flex min-h-[50vh] items-center justify-center text-slate-400">
-    <div role="status" className="w-6 h-6 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" aria-label="Loading..." />
-  </div>
-);
+const PageFallback = () => <LoadingMark className="min-h-[60vh]" />;
 
 const StudentApp = () => (
   <ProtectedRoute>

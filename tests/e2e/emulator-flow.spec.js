@@ -16,16 +16,16 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole('heading', { name: /Hey Ananya/i })).toBeVisible();
 
-    // Open Study Planner modal and generate a roadmap
+    // Open Study Planner modal and make a plan
     await page.getByRole('button', { name: /(?:AI )?Study Planner/i }).click();
     await page.getByPlaceholder(/React\.js, Python/i).fill('Python');
-    await page.getByRole('button', { name: /Generate Roadmap/i }).click();
+    await page.getByRole('button', { name: /Make a plan/i }).click();
     await expect(page.getByText(/Python for Beginners & Data Science/i)).toBeVisible();
     await page.getByRole('button', { name: /Close/i }).first().click();
 
     // Navigate to Discover and filter
     await page.goto('/discover');
-    await expect(page.getByRole('heading', { name: /Discover/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Find someone to swap with/i })).toBeVisible();
 
     // Navigate to Achievements and open Certificate modal
     await page.goto('/achievements');
@@ -41,9 +41,40 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
     await page.goto('/admin/login');
     await page.locator('#admin-email').fill('admin@mountcarmeluniversity.edu.in');
     await page.locator('#admin-password').fill('admin12345');
-    await page.getByRole('button', { name: /Access Admin Control Center/i }).click();
+    await page.getByRole('button', { name: /Sign in as admin/i }).click();
 
     await expect(page).toHaveURL(/\/admin$/);
     await expect(page.getByText(/Administrative|Overview|Analytics/i).first()).toBeVisible();
+
+    // Refreshing keeps a signed-in admin on the console
+    await page.reload();
+    await expect(page.getByText(/Administrative|Overview|Analytics/i).first()).toBeVisible();
+    await expect(page).toHaveURL(/\/admin$/);
+  });
+
+  test('new student registers, verifies their college email, and reaches Home', async ({ page, request }) => {
+    const email = `new.student.${Date.now()}@samplecollege.ac.in`;
+    await page.goto('/register');
+    await page.locator('#reg-fullName').fill('Test Student');
+    await page.locator('#reg-email').fill(email);
+    await page.locator('#reg-password').fill('localtest123');
+    await page.locator('#reg-confirmPassword').fill('localtest123');
+    await page.getByRole('checkbox', { name: /currently enrolled student/i }).check();
+    await page.getByRole('button', { name: /Create student account/i }).click();
+    await expect(page).toHaveURL(/\/verify-email/);
+
+    // The link hasn't been opened yet, so the button must not let them in
+    const verified = page.getByRole('button', { name: /verified my email/i });
+    await verified.click();
+    await expect(page.getByText(/isn.t verified yet/i)).toBeVisible();
+
+    // The Auth emulator keeps the email instead of sending it. Open its link, then come back.
+    const auth = process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099';
+    const sent = await request.get(`http://${auth}/emulator/v1/projects/demo-skill-swap/oobCodes`);
+    const mail = (await sent.json()).oobCodes.find((c) => c.email === email && c.requestType === 'VERIFY_EMAIL');
+    await request.get(mail.oobLink, { maxRedirects: 0 });
+    await verified.click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByRole('heading', { name: /Hey Test/i })).toBeVisible();
   });
 });

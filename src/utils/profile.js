@@ -48,10 +48,10 @@ export const getProfileChecklist = (profile) => {
   const days = p.availability?.days || [];
   return [
     { id: 'basics', label: 'Add your name, course and year', done: Boolean(p.fullName?.trim() && p.course && p.year), weight: 45 },
-    { id: 'bio', label: 'Write a short bio (10+ characters)', done: Boolean(p.bio && p.bio.trim().length >= 10), weight: 15 },
+    { id: 'bio', label: 'Write a line or two about yourself', done: Boolean(p.bio && p.bio.trim().length >= 10), weight: 15 },
     { id: 'teach', label: 'List a skill you can teach', done: (p.skillsToTeach || []).length > 0, weight: 15 },
     { id: 'learn', label: 'Add a skill you want to learn', done: (p.skillsToLearn || []).length > 0, weight: 15 },
-    { id: 'availability', label: 'Share interests or campus availability', done: (p.interests || []).length > 0 || days.length > 0 || Boolean(p.availability?.preferredTime?.trim()), weight: 10 },
+    { id: 'availability', label: 'Say when you’re free', done: (p.interests || []).length > 0 || days.length > 0 || Boolean(p.availability?.preferredTime?.trim()), weight: 10 },
   ];
 };
 

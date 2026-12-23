@@ -76,12 +76,6 @@ export const formatTime = (value) => {
   return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 };
 
-export const formatDateTime = (value) => {
-  const d = toDate(value);
-  if (!d) return '';
-  return `${dayLabel(d)} · ${formatTime(d)}`;
-};
-
 export const formatDuration = (minutes) => {
   const m = Number(minutes) || 0;
   if (m < 60) return `${m} min`;
@@ -109,13 +103,8 @@ export const shortCourse = (course = '') => String(course).split('(')[0].trim() 
 
 export const pluralize = (count, singular, plural = `${singular}s`) => `${count} ${count === 1 ? singular : plural}`;
 
-export const greeting = (date = new Date()) => {
-  const h = date.getHours();
-  if (h < 5) return 'Burning the midnight oil';
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
-};
+/** 1st, 2nd, 3rd, 11th */
+export const ordinal = (n) => `${n}${{ one: 'st', two: 'nd', few: 'rd' }[new Intl.PluralRules('en', { type: 'ordinal' }).select(n)] || 'th'}`;
 
 export const compactNumber = (n) => {
   const value = Number(n) || 0;
@@ -142,3 +131,21 @@ export const safeUrl = (url) => {
     return null;
   }
 };
+
+/** "Figma", "Figma and Python", "Figma, Python and SQL", "Figma, Python and 3 more" */
+export const joinWords = (words = [], max = Infinity) => {
+  const rest = words.length - max;
+  const shown = rest > 0 ? [...words.slice(0, max), `${rest} more`] : words;
+  return shown.length < 2 ? shown.join('') : `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}`;
+};
+
+/** "45 minutes", "1 hour", "1 hour 30 minutes" */
+export const formatLength = (minutes) => {
+  const m = Number(minutes) || 0;
+  const hours = Math.floor(m / 60);
+  const rest = m % 60;
+  return [hours && pluralize(hours, 'hour'), (rest || !hours) && pluralize(rest, 'minute')].filter(Boolean).join(' ');
+};
+
+/** "Tomorrow at 4:30 pm" */
+export const dayAndTime = (value) => (toDate(value) ? `${dayLabel(value)} at ${formatTime(value)}` : '');

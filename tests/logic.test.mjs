@@ -29,6 +29,7 @@ import {
   buildMonthGrid,
   defaultProposalTime,
   otherParticipantId,
+  whoTeaches,
 } from '../src/utils/sessions.js';
 import { timeAgo, formatDuration, getInitials, toDate, shortCourse } from '../src/utils/format.js';
 import { categorizeSkill, suggestSkills, skillLevelKey, getSkillLevel } from '../src/utils/skillCatalog.js';
@@ -233,7 +234,19 @@ describe('sessions (Sprint 9)', () => {
   test('default proposal time is a future datetime-local value', () => {
     const v = defaultProposalTime(new Date('2026-10-13T10:15:00'));
     assert.equal(v, '2026-10-13T12:00');
+    // Late in the evening it suggests the next morning, not midnight.
+    assert.equal(defaultProposalTime(new Date('2026-10-13T18:30:00')), '2026-10-14T10:00');
+    assert.equal(defaultProposalTime(new Date('2026-10-13T22:30:00')), '2026-10-14T10:00');
     assert.equal(otherParticipantId({ participants: ['me', 'you'] }, 'me'), 'you');
+
+    // Who teaches: the swap request decides, then my own skill lists.
+    const me = { uid: 'me', skillsToTeach: ['Python'], skillsToLearn: ['Figma'] };
+    const request = { id: 'r1', senderId: 'you', offeredSkills: ['Python'], requestedSkills: ['Figma'] };
+    assert.equal(whoTeaches({ skill: 'figma' }, me), 'them');
+    assert.equal(whoTeaches({ skill: 'Python' }, me), 'me');
+    assert.equal(whoTeaches({ skill: 'Python', swapRequestId: 'r1' }, me, [request]), 'them');
+    assert.equal(whoTeaches({ skill: 'Figma', swapRequestId: 'r1' }, me, [request]), 'me');
+    assert.equal(whoTeaches({ skill: 'Chess' }, me), null);
   });
 });
 

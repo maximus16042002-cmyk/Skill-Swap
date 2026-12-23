@@ -89,16 +89,18 @@ export const AuthProvider = ({ children }) => {
         if (cached) {
           setUserProfile(cached);
         }
-        // Auth state is known — let routes render now; the profile streams in below.
-        setLoading(false);
-
         // Administrator accounts are not students: no profile, no directory entry.
         if (isReservedAdminEmail(firebaseUser.email)) {
           setUserProfile(null);
           setProfileLoading(false);
-          verifyFirebaseAdminClaims(firebaseUser).then(setIsFirestoreAdmin);
+          // Finish this check before routes render, or refreshing /admin lands on its sign-in page.
+          setIsFirestoreAdmin(await verifyFirebaseAdminClaims(firebaseUser));
+          setLoading(false);
           return;
         }
+
+        // Auth state is known — let routes render now; the profile streams in below.
+        setLoading(false);
 
         // Student signed in — clear any leftover demo admin session from storage
         clearAdminSession();
@@ -161,10 +163,10 @@ export const AuthProvider = ({ children }) => {
   /**
    * Log in student using Firebase Auth
    */
-  const login = async (email, password) => {
+  const login = async (email, password, options) => {
     clearAdminSession();
     setAdminSession(null);
-    const cred = await loginStudent(email, password);
+    const cred = await loginStudent(email, password, options);
     if (cred?.user) {
       const cached = getStoredUserProfile(cred.user.uid);
       if (cached) {
@@ -209,7 +211,9 @@ export const AuthProvider = ({ children }) => {
    * Resend verification email for the currently signed-in student
    */
   const resendVerification = async () => {
-    return await resendVerificationEmail(currentUser);
+    // The services use Firebase's own signed-in user. `currentUser` here can be a
+    // plain copy, which can't be refreshed or sent an email.
+    return await resendVerificationEmail();
   };
 
   /**
@@ -217,7 +221,7 @@ export const AuthProvider = ({ children }) => {
    */
   const checkVerificationAndCompleteProfile = async (metadata = {}) => {
     setProfileError(null);
-    const refreshed = await refreshVerifiedUser(currentUser);
+    const refreshed = await refreshVerifiedUser();
     if (refreshed) setCurrentUser({ ...refreshed });
     if (!refreshed?.emailVerified) {
       return { verified: false, profile: null };

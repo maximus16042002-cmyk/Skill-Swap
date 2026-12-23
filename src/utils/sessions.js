@@ -3,7 +3,7 @@
  * Pure helpers for venues, status metadata, calendar exports and grouping.
  */
 
-import { toDate } from './format.js';
+import { safeUrl, toDate } from './format.js';
 
 export const CAMPUS_VENUES = [
   'Central Library — Reading Hall',
@@ -17,14 +17,6 @@ export const CAMPUS_VENUES = [
 ];
 
 export const SESSION_DURATIONS = [30, 45, 60, 90, 120];
-
-export const SESSION_STATUS_META = {
-  proposed: { label: 'Awaiting confirmation', tone: 'amber' },
-  confirmed: { label: 'Confirmed', tone: 'emerald' },
-  declined: { label: 'Declined', tone: 'rose' },
-  cancelled: { label: 'Cancelled', tone: 'slate' },
-  completed: { label: 'Completed', tone: 'brand' },
-};
 
 export const getSessionEnd = (session) => {
   const start = toDate(session?.scheduledAt);
@@ -46,11 +38,11 @@ export const hasSessionStarted = (session, now = Date.now()) => {
   return Boolean(start) && start.getTime() <= now;
 };
 
-/** Has this participant already pressed "Mark complete"? */
+/** Has this participant already pressed "Mark as done"? */
 export const hasUserCompletedSession = (session, uid) =>
   Boolean(uid && Array.isArray(session?.completedBy) && session.completedBy.includes(uid));
 
-/** Did the other participant already press "Mark complete"? */
+/** Did the other participant already press "Mark as done"? */
 export const hasPartnerCompletedSession = (session, uid) => {
   const partnerId = otherParticipantId(session, uid);
   return hasUserCompletedSession(session, partnerId);
@@ -170,5 +162,42 @@ export const buildMonthGrid = (year, month) => {
 export const defaultProposalTime = (now = new Date()) => {
   const d = new Date(now.getTime() + 2 * 3600000);
   d.setMinutes(0, 0, 0);
+  // Nobody wants to meet at midnight: outside 9 to 7, suggest the next morning.
+  if (d.getHours() > 19) d.setDate(d.getDate() + 1);
+  if (d.getHours() > 19 || d.getHours() < 9) d.setHours(10);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+/**
+ * Who teaches in this session: 'me', 'them', or null when we can't tell.
+ * The swap request says it best; otherwise my own skill lists do.
+ */
+export const whoTeaches = (session, me, requests = []) => {
+  const key = (s) => String(s || '').trim().toLowerCase();
+  const has = (list) => (list || []).some((s) => key(s) === key(session?.skill));
+  if (!session?.skill || !me) return null;
+  const request = requests.find((r) => r.id === session.swapRequestId);
+  if (request) {
+    const iSent = request.senderId === me.uid;
+    if (has(request.offeredSkills)) return iSent ? 'me' : 'them';
+    if (has(request.requestedSkills)) return iSent ? 'them' : 'me';
+  }
+  if (has(me.skillsToLearn)) return 'them';
+  return has(me.skillsToTeach) ? 'me' : null;
+};
+
+/** Only Jitsi Meet lets its calls run inside another page. */
+export const isJitsiLink = (url) => /^https:\/\/meet\.jit\.si\//.test(String(url || ''));
+
+/**
+ * Where an online session happens: the link you agreed on, or a Jitsi room
+ * named after the session and its swap request, so it's hard to guess.
+ */
+export const callLink = (session, myUid) => {
+  const own = safeUrl(session?.meetingLink);
+  if (own) return own;
+  const clean = (value) => String(value || '').replace(/[^a-zA-Z0-9]/g, '');
+  const room = `SkillSwap-MCC-${clean(session?.id)}-${(clean(session?.swapRequestId) || 'mcc').slice(-12)}`;
+  const name = encodeURIComponent(session?.participantNames?.[myUid] || 'Student');
+  return `https://meet.jit.si/${room}#config.startWithAudioMuted=false&config.prejoinPageEnabled=true&userInfo.displayName=${name}`;
 };

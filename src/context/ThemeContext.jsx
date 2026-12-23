@@ -8,38 +8,40 @@ const ThemeContext = createContext({
 
 const THEME_STORAGE_KEY = 'mcc_collegiate_theme_v2';
 
-export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState(() => {
-    try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === 'dark' || saved === 'light') {
-        return saved;
-      }
-    } catch (e) {
-      // LocalStorage access fallback
-    }
+const savedTheme = () => {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === 'dark' || saved === 'light' ? saved : null;
+  } catch {
+    return null;
+  }
+};
 
-    // Dark mode by default
-    return 'dark';
-  });
+const deviceIsDark = () => window.matchMedia('(prefers-color-scheme: dark)');
+
+/** Follows the device until the student picks a theme, then remembers the pick. */
+export const ThemeProvider = ({ children }) => {
+  const [theme, setTheme] = useState(() => savedTheme() || (deviceIsDark().matches ? 'dark' : 'light'));
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch (e) {
-      // Ignore storage errors
-    }
+    document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
+  useEffect(() => {
+    const device = deviceIsDark();
+    const follow = () => { if (!savedTheme()) setTheme(device.matches ? 'dark' : 'light'); };
+    device.addEventListener('change', follow);
+    return () => device.removeEventListener('change', follow);
+  }, []);
+
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Works for this visit; it just won't be remembered.
+    }
   };
 
   const isDark = theme === 'dark';

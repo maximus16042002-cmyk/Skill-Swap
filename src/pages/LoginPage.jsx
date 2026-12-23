@@ -1,51 +1,101 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { 
-  Mail, 
-  Lock, 
-  Repeat, 
-  ArrowRight, 
-  CheckCircle2,
-  AlertCircle,
-  Info,
-  ShieldAlert
-} from 'lucide-react';
 import Button from '../components/common/Button';
+import Checkbox from '../components/common/Checkbox';
 import Input from '../components/common/Input';
-import Card from '../components/common/Card';
-import Modal from '../components/common/Modal';
-import PublicLayout from '../layouts/PublicLayout';
-import { 
-  APP_NAME, 
-  EMAIL_PLACEHOLDER,
-  DEMO_EMAIL_DOMAIN,
-  ADMIN_CONFIG
-} from '../utils/constants';
+import Modal from '../components/ui/Modal';
+import AuthLayout, { AuthSlip } from '../components/auth/AuthLayout';
+import DemoModePanel from '../components/auth/DemoModePanel';
+import { Alert } from '../components/ui/primitives';
+import { EMAIL_PLACEHOLDER, DEMO_EMAIL_DOMAIN, ADMIN_CONFIG } from '../utils/constants';
 import { useAuth } from '../context/AuthContext';
 import { mapFirebaseAuthError } from '../services/authService';
 import { usingEmulators, isDemoAuthEnabled } from '../services/firebase';
-import DemoModePanel from '../components/auth/DemoModePanel';
 import { DEMO_PASSWORD, DEMO_ADMIN } from '../utils/demoAccounts';
 
-// Emulator mode presets match scripts/seed-emulator.mjs accounts.
-const DEMO_STUDENT_PASSWORD = usingEmulators ? 'skillswap123' : 'Student123!';
-const DEMO_ADMIN_PASSWORD = usingEmulators ? 'admin12345' : 'admin123';
+/** Asks for an email and sends a reset link to it. */
+const ForgotPassword = ({ open, onClose, startWith }) => {
+  const { resetPassword } = useAuth();
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setEmail(startWith);
+    setError('');
+    setSent(false);
+    // Only when it opens, so typing in the page behind can't reset it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!email.trim().includes('@')) {
+      setError('Enter the email you signed up with');
+      return;
+    }
+    setError('');
+    setSending(true);
+    try {
+      await resetPassword(email.trim());
+      setSent(true);
+    } catch (err) {
+      console.error('Password reset error:', err);
+      // Never say whether an account exists.
+      if (err.code === 'auth/user-not-found') setSent(true);
+      else setError(mapFirebaseAuthError(err));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Reset account password"
+      footer={sent ? <Button onClick={onClose}>Done</Button> : (
+        <>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button type="submit" form="forgot-form" loading={sending}>Send reset link</Button>
+        </>
+      )}
+    >
+      {sent ? (
+        <p role="status" className="text-lg">
+          If there’s an account for <strong className="[overflow-wrap:anywhere]">{email}</strong>, a link to set a new password is on its way. Check your spam folder too.
+        </p>
+      ) : (
+        <form id="forgot-form" onSubmit={submit} noValidate>
+          <Input
+            label="College email"
+            id="forgot-email"
+            type="email"
+            autoComplete="email"
+            placeholder={EMAIL_PLACEHOLDER}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            error={error}
+            helperText="We’ll send a link to set a new password."
+          />
+        </form>
+      )}
+    </Modal>
+  );
+};
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
-  const [firebaseError, setFirebaseError] = useState('');
+  const [remember, setRemember] = useState(true);
+  const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [quickEmail, setQuickEmail] = useState('');
-  
-  const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
-  const [forgotEmail, setForgotEmail] = useState('');
-  const [forgotLoading, setForgotLoading] = useState(false);
-  const [forgotSuccess, setForgotSuccess] = useState(false);
-  const [forgotError, setForgotError] = useState('');
+  const [forgotOpen, setForgotOpen] = useState(false);
 
-  const { login, loginAsAdmin, resetPassword } = useAuth();
+  const { login, loginAsAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -61,15 +111,15 @@ const LoginPage = () => {
    * admin@ addresses go to the admin console; everyone else to the student app.
    */
   const performLogin = async (rawEmail, rawPassword) => {
-    setFirebaseError('');
+    setError('');
     const cleanEmail = String(rawEmail || '').trim().toLowerCase();
 
     if (!cleanEmail) {
-      setFirebaseError('Please enter your college email address.');
+      setError('Enter your college email.');
       return;
     }
     if (!rawPassword) {
-      setFirebaseError('Please enter your account password.');
+      setError('Enter your password.');
       return;
     }
 
@@ -79,7 +129,7 @@ const LoginPage = () => {
         await loginAsAdmin(cleanEmail, rawPassword);
         navigate('/admin', { replace: true, state: null });
       } else {
-        const cred = await login(cleanEmail, rawPassword);
+        const cred = await login(cleanEmail, rawPassword, { remember });
         if (cred?.user && !cred.user.emailVerified) {
           navigate('/verify-email', { replace: true, state: null });
         } else {
@@ -88,16 +138,11 @@ const LoginPage = () => {
       }
     } catch (err) {
       console.error('Login error:', err);
-      setFirebaseError(cleanEmail.startsWith('admin@') ? (err.message || 'Invalid administrator password.') : mapFirebaseAuthError(err));
+      setError(cleanEmail.startsWith('admin@') ? (err.message || 'Wrong admin password.') : mapFirebaseAuthError(err));
     } finally {
       setIsLoading(false);
       setQuickEmail('');
     }
-  };
-
-  const handleLogin = (e) => {
-    e.preventDefault();
-    performLogin(email, password);
   };
 
   const quickLogin = (demoEmail, demoPassword) => {
@@ -105,6 +150,12 @@ const LoginPage = () => {
     setPassword(demoPassword);
     setQuickEmail(demoEmail);
     performLogin(demoEmail, demoPassword);
+  };
+
+  const fillIn = (demoEmail, demoPassword) => {
+    setEmail(demoEmail);
+    setPassword(demoPassword);
+    setError('');
   };
 
   // Demo mode "Switch demo account" from the app menu lands here with the target account.
@@ -121,269 +172,56 @@ const LoginPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [switchTarget, location.key]);
 
-  const handleForgotPasswordSubmit = async (e) => {
-    e.preventDefault();
-    setForgotError('');
-
-    if (!forgotEmail.trim()) {
-      setForgotError('Please enter your college email address.');
-      return;
-    }
-
-    if (!forgotEmail.includes('@')) {
-      setForgotError('Please enter a valid email address.');
-      return;
-    }
-
-    setForgotLoading(true);
-
-    try {
-        await resetPassword(forgotEmail.trim());
-      setForgotSuccess(true);
-    } catch (err) {
-      console.error('Password reset error:', err);
-      // For security, if user is not found, don't expose account presence
-      if (err.code === 'auth/user-not-found') {
-        setForgotSuccess(true);
-      } else {
-        setForgotError(mapFirebaseAuthError(err));
-      }
-    } finally {
-      setForgotLoading(false);
-    }
-  };
-
   return (
-    <PublicLayout>
-      <div className="min-h-[calc(100vh-16rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <AuthLayout
+      title="Sign in to Skill Swap"
+      tab="Sign in"
+      aside={usingEmulators ? <DemoModePanel onSignIn={quickLogin} busyEmail={quickEmail} /> : <AuthSlip filled get="You teach me." give="I teach you." />}
+    >
+      {error && <Alert tone="bad" className="mb-5">{error}</Alert>}
 
-        <div className="max-w-md w-full space-y-6 relative z-10">
-          
-          <div className="text-center">
-            <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group" aria-label="Skill Swap Home">
-              <div className="w-13 h-13 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-900/40 group-hover:scale-105 group-hover:shadow-brand-900/50 transition-all duration-300">
-                <Repeat size={24} className="text-gold-300" />
-              </div>
-            </Link>
-            
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Sign In to Skill Swap
-            </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Use your college email.
-            </p>
-          </div>
-
-          <div className="bg-white/85 dark:bg-slate-900/85 backdrop-blur-2xl border border-slate-200/80 dark:border-white/10 rounded-3xl shadow-2xl p-7 sm:p-9 relative">
-            {firebaseError && (
-              <div
-                role="alert"
-                className="mb-5 p-3.5 rounded-2xl bg-rose-50/90 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-300 text-xs flex items-start gap-2.5 shadow-2xs"
-              >
-                <AlertCircle size={17} className="shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
-                <div className="leading-relaxed">
-                  <span className="font-bold block mb-0.5">Authentication Error</span>
-                  <span>{firebaseError}</span>
-                </div>
-              </div>
-            )}
-
-            <form onSubmit={handleLogin} className="space-y-4">
-              <Input
-                label="College Email"
-                id="login-email"
-                type="email"
-                required
-                icon={Mail}
-                placeholder={EMAIL_PLACEHOLDER}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                helperText="The email you signed up with"
-              />
-
-              <Input
-                label="Password"
-                id="login-password"
-                type="password"
-                required
-                icon={Lock}
-                showPasswordToggle={true}
-                placeholder="Enter your account password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-              />
-
-              <div className="flex items-center justify-between text-xs pt-1">
-                <label className="flex items-center gap-2 cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="rounded border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-brand-600 focus:ring-brand-500"
-                  />
-                  <span>Remember me</span>
-                </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setForgotEmail(email);
-                    setForgotError('');
-                    setForgotSuccess(false);
-                    setIsForgotModalOpen(true);
-                  }}
-                  className="text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 font-semibold focus:outline-none"
-                >
-                  Forgot password?
-                </button>
-              </div>
-
-              {usingEmulators ? (
-                <DemoModePanel onSignIn={quickLogin} busyEmail={quickEmail} />
-              ) : isDemoAuthEnabled ? (
-                <>
-              {/* Demo presets, only shown when enabled in dev */}
-              <div className="p-2 sm:p-2.5 rounded-2xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-white/5 flex items-center justify-between text-xs backdrop-blur-xs">
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 pl-1">
-                  Demo Presets:
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEmail(`ananya.sharma${DEMO_EMAIL_DOMAIN}`);
-                      setPassword(DEMO_STUDENT_PASSWORD);
-                      setFirebaseError('');
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white dark:bg-slate-700 text-[11px] font-bold text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-slate-600 transition-colors border border-slate-200/60 dark:border-transparent shadow-2xs cursor-pointer"
-                  >
-                    Student
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEmail(ADMIN_CONFIG.email);
-                      setPassword(DEMO_ADMIN_PASSWORD);
-                      setFirebaseError('');
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/80 text-[11px] font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900 transition-colors border border-rose-200/60 dark:border-rose-900/40 shadow-2xs cursor-pointer"
-                  >
-                    <ShieldAlert size={11} className="text-rose-500" />
-                    Admin
-                  </button>
-                </div>
-              </div>
-
-                </>
-              ) : null}
-
-              <Button
-                type="submit"
-                size="lg"
-                loading={isLoading}
-                disabled={isLoading}
-                className="w-full justify-center shadow-md shadow-brand-500/15 mt-2"
-              >
-                Sign In
-                <ArrowRight size={17} />
-              </Button>
-            </form>
-
-            <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
-              New to Skill Swap?{' '}
-              <Link to="/register" className="font-bold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300">
-                Register as a student
-              </Link>
-            </div>
-
-            <div className="mt-3 text-center">
-              <Link
-                to="/admin/login"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-300 transition-colors"
-              >
-                <span>Admin login →</span>
-              </Link>
-            </div>
-          </div>
-
-
+      <form onSubmit={(e) => { e.preventDefault(); performLogin(email, password); }} noValidate className="space-y-5">
+        <Input
+          label="College email"
+          id="login-email"
+          type="email"
+          autoComplete="username"
+          placeholder={EMAIL_PLACEHOLDER}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Input
+          label="Password"
+          id="login-password"
+          type="password"
+          autoComplete="current-password"
+          showPasswordToggle
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-x-6">
+          <Checkbox id="login-remember" label="Keep me signed in" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          <button type="button" onClick={() => setForgotOpen(true)} className="text-link min-h-11">Forgot password?</button>
         </div>
-      </div>
 
-      <Modal
-        isOpen={isForgotModalOpen}
-        onClose={() => setIsForgotModalOpen(false)}
-        title="Reset Account Password"
-        subtitle="We will dispatch reset instructions to your college email"
-      >
-        {forgotSuccess ? (
-          <div className="text-center py-5 space-y-3">
-            <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mx-auto shadow-2xs">
-              <CheckCircle2 size={26} />
-            </div>
-            <h4 className="font-bold text-slate-900 dark:text-white text-sm">Reset Instructions Dispatched</h4>
-            <p className="text-xs text-slate-600 dark:text-slate-300 max-w-sm mx-auto leading-relaxed">
-              If an account exists for <strong className="text-slate-800 dark:text-white">{forgotEmail}</strong>, password reset instructions have been sent via Firebase Authentication. Please check your inbox.
-            </p>
-            <div className="pt-2">
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setIsForgotModalOpen(false)}
-              >
-                Done
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={handleForgotPasswordSubmit} className="space-y-4">
-            {forgotError && (
-              <div
-                role="alert"
-                className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2"
-              >
-                <AlertCircle size={15} className="shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
-                <span>{forgotError}</span>
-              </div>
-            )}
-
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Enter the email you signed up with and we'll send you a link to reset your password.
-            </p>
-
-            <Input
-              label="College Email"
-              id="forgot-email"
-              type="email"
-              required
-              icon={Mail}
-              placeholder={EMAIL_PLACEHOLDER}
-              value={forgotEmail}
-              onChange={(e) => setForgotEmail(e.target.value)}
-            />
-
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setIsForgotModalOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                variant="primary"
-                size="sm"
-                loading={forgotLoading}
-                disabled={forgotLoading}
-              >
-                Send Reset Link
-              </Button>
-            </div>
-          </form>
+        {!usingEmulators && isDemoAuthEnabled && (
+          <p className="flex flex-wrap items-center gap-x-4 text-base text-muted">
+            Fill in a demo account:
+            <button type="button" onClick={() => fillIn(`ananya.sharma${DEMO_EMAIL_DOMAIN}`, 'Student123!')} className="text-link min-h-11">Student</button>
+            <button type="button" onClick={() => fillIn(ADMIN_CONFIG.email, 'admin123')} className="text-link min-h-11">Admin</button>
+          </p>
         )}
-      </Modal>
-    </PublicLayout>
+
+        <Button type="submit" size="lg" loading={isLoading} className="w-full">Sign in</Button>
+      </form>
+
+      <p className="mt-6 text-lg">
+        New to Skill Swap? <Link to="/register" className="text-link inline-block py-2">Register as a student</Link>
+      </p>
+      <Link to="/admin/login" className="mt-1 inline-block py-2.5 text-base text-muted underline decoration-edge underline-offset-4 hover:text-ink">Admin login</Link>
+
+      <ForgotPassword open={forgotOpen} onClose={() => setForgotOpen(false)} startWith={email} />
+    </AuthLayout>
   );
 };
 

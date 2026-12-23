@@ -21,9 +21,9 @@ if (!fs.existsSync(SCREENSHOTS_DIR)) fs.mkdirSync(SCREENSHOTS_DIR, { recursive: 
 if (!fs.existsSync(TRACES_DIR)) fs.mkdirSync(TRACES_DIR, { recursive: true });
 
 // Seeded credentials
-const STUDENT_EMAIL = 'ananya.sharma@mccblr.edu.in';
+const STUDENT_EMAIL = 'ananya.sharma@mountcarmeluniversity.edu.in';
 const STUDENT_PASSWORD = 'skillswap123';
-const ADMIN_EMAIL = 'admin@mccblr.edu.in';
+const ADMIN_EMAIL = 'admin@mountcarmeluniversity.edu.in';
 const ADMIN_PASSWORD = 'admin12345';
 
 // Telemetry state
@@ -412,20 +412,20 @@ async function main() {
     await checkLayoutOverflow(page, 'Student Dashboard');
     await checkA11y(page, 'Student Dashboard');
 
-    // 1. AI Study Planner Modal
-    console.log('  Testing AI Study Planner Modal...');
-    const aiPlannerBtn = page.getByRole('button', { name: /AI Study Planner/i });
+    // 1. Study Planner Modal
+    console.log('  Testing Study Planner Modal...');
+    const aiPlannerBtn = page.getByRole('button', { name: /Study Planner/i });
     if (await aiPlannerBtn.isVisible().catch(() => false)) {
       await aiPlannerBtn.click();
       await page.waitForTimeout(600);
-      telemetry.modalsTested.push('AI Study Planner Modal');
+      telemetry.modalsTested.push('Study Planner Modal');
       await takeScreenshot(page, '13_modal_ai_study_planner_open');
-      await checkA11y(page, 'AI Study Planner Modal');
+      await checkA11y(page, 'Study Planner Modal');
 
       const topicInput = page.getByPlaceholder(/React\.js, Python|topic|skill/i).first();
       if (await topicInput.isVisible().catch(() => false)) {
         await topicInput.fill('Python');
-        const genBtn = page.getByRole('button', { name: /Generate Roadmap/i });
+        const genBtn = page.getByRole('button', { name: /Make a plan/i });
         if (await genBtn.isVisible().catch(() => false)) {
           await genBtn.click();
           await page.waitForTimeout(1200);
@@ -437,7 +437,7 @@ async function main() {
 
     // 2. Schedule Session Modal
     console.log('  Testing Schedule Session Modal...');
-    const scheduleBtn = page.getByRole('button', { name: /Schedule Session/i }).first();
+    const scheduleBtn = page.getByRole('button', { name: /Schedule a session|Plan another/i }).first();
     if (await scheduleBtn.isVisible().catch(() => false)) {
       await scheduleBtn.click({ timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(600);
@@ -590,7 +590,7 @@ async function main() {
     await page.goto('/admin/login', { waitUntil: 'domcontentloaded' });
     await page.locator('#admin-email, input[type="email"]').fill(ADMIN_EMAIL);
     await page.locator('#admin-password, input[type="password"]').fill(ADMIN_PASSWORD);
-    await page.getByRole('button', { name: /Access Admin Control Center/i }).click();
+    await page.getByRole('button', { name: /Sign in as admin/i }).click();
 
     await page.waitForURL(/\/admin$/, { timeout: 15000 });
     telemetry.pagesExplored.push({ url: '/admin', name: 'Admin Control Center' });

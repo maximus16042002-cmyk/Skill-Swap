@@ -1,112 +1,99 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Repeat, Search, Bell, Sun, Moon, LogOut, UserRound, Eye, Menu as MenuIcon, X,
-  CheckCheck, ChevronRight, Settings2, WifiOff, ShieldCheck,
-} from 'lucide-react';
-import { NAV_SECTIONS, ADMIN_NAV_ITEM, MOBILE_TABS } from './navigation';
+import { motion } from 'framer-motion';
+import { Search, Bell, LogOut, Eye, Settings2, Repeat, ShieldCheck } from 'lucide-react';
+import { MAIN_NAV, ACCOUNT_NAV, ADMIN_NAV_ITEM } from './navigation';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { useAppData } from '../context/AppDataContext';
 import { useToast } from '../context/ToastContext';
 import Avatar from '../components/ui/Avatar';
+import Logo from '../components/ui/Logo';
 import Menu, { MenuItem, MenuDivider } from '../components/ui/Menu';
-import { Kbd, ProgressBar } from '../components/ui/primitives';
+import { Kbd } from '../components/ui/primitives';
 import CommandPalette from '../components/shell/CommandPalette';
 import NotificationItem from '../components/shell/NotificationItem';
+import SessionReminder from '../components/shell/SessionReminder';
+import ThemeToggle from '../components/shell/ThemeToggle';
 import { markAllNotificationsRead, markNotificationRead } from '../services/notificationService';
-import { shortCourse } from '../utils/format';
-import { APP_NAME } from '../utils/constants';
 import { usingEmulators } from '../services/firebase';
 import { DEMO_ACCOUNTS, DEMO_ADMIN } from '../utils/demoAccounts';
-import SessionReminder from '../components/shell/SessionReminder';
+import { getInitials } from '../utils/format';
 
-const Logo = ({ compact = false }) => (
-  <Link to="/dashboard" className="group flex items-center gap-2.5">
-    <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white">
-      <Repeat size={18} className="text-amber-200" />
-    </span>
-    {!compact && (
-      <span className="leading-tight">
-        <span className="block text-base font-black tracking-tight text-slate-900 dark:text-white">{APP_NAME}</span>
-      </span>
-    )}
-  </Link>
-);
+const shown = (count) => (count > 99 ? '99+' : count);
 
-const CountBadge = ({ count, className = '' }) =>
-  count > 0 ? (
-    <span className={`min-w-[1.25rem] rounded-full bg-carmel-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-white shadow-sm ${className}`}>
-      {count > 99 ? '99+' : count}
-    </span>
-  ) : null;
-
-const SidebarNav = ({ onNavigate }) => {
+const TopNav = () => {
   const { badgeCounts } = useAppData();
-  const { isAdmin } = useAuth();
-  const sections = isAdmin
-    ? [...NAV_SECTIONS, { title: 'Admin', items: [ADMIN_NAV_ITEM] }]
-    : NAV_SECTIONS;
   return (
-    <nav className="space-y-6" aria-label="Main navigation">
-      {sections.map((section) => (
-        <div key={section.title}>
-          <p className="mb-2 px-3 text-[10px] font-black text-slate-400 dark:text-slate-500">{section.title}</p>
-          <ul className="space-y-0.5">
-            {section.items.map((item) => {
-              const Icon = item.icon;
-              const count = item.badge ? badgeCounts[item.badge] : 0;
-              return (
-                <li key={item.path}>
-                  <NavLink
-                    to={item.path}
-                    onClick={onNavigate}
-                    className={({ isActive }) =>
-                      `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-colors ${isActive
-                        ? 'text-slate-900 dark:text-white'
-                        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-white'}`
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        {isActive && (
-                          <motion.span
-                            layoutId="sidebar-active"
-                            className="absolute inset-0 rounded-xl border border-brand-200 bg-gradient-to-r from-brand-50 to-white shadow-sm dark:border-white/10 dark:from-brand-500/15 dark:to-brand-500/5"
-                            transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-                          />
-                        )}
-                        <Icon size={18} className={`relative ${isActive ? 'text-brand-600 dark:text-brand-300' : ''}`} />
-                        <span className="relative flex-1">{item.name}</span>
-                        <CountBadge count={count} className="relative" />
-                      </>
+    <nav className="hidden h-full lg:block" aria-label="Main navigation">
+      <ul className="flex h-full">
+        {MAIN_NAV.map((item) => {
+          const count = badgeCounts[item.badge] || 0;
+          return (
+            <li key={item.path} className="h-full">
+              <NavLink
+                to={item.path}
+                className={({ isActive }) => `relative flex h-full items-center gap-1.5 px-3 text-base font-semibold -outline-offset-4 transition-colors xl:px-3.5 ${isActive ? 'text-ink' : 'text-muted hover:text-ink'}`}
+              >
+                {({ isActive }) => (
+                  <>
+                    {item.name}
+                    {count > 0 && (
+                      <span className="min-w-[1.375rem] rounded-full bg-ink px-1.5 text-center text-sm font-semibold leading-[1.375rem] text-page">
+                        {shown(count)}<span className="sr-only"> waiting</span>
+                      </span>
                     )}
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+                    {isActive && (
+                      <motion.span
+                        layoutId="top-nav"
+                        className="absolute inset-x-3 bottom-0 h-[3px] bg-ink xl:inset-x-3.5"
+                        transition={{ type: 'spring', stiffness: 520, damping: 42 }}
+                      />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 };
 
-const LevelCard = () => {
-  const { levelInfo, xp } = useAppData();
+const PhoneTabs = ({ inChat }) => {
+  const { badgeCounts } = useAppData();
   return (
-    <Link to="/achievements" className="group relative block overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-3.5 transition hover:border-amber-300 dark:border-white/[0.08] dark:from-white/[0.05] dark:to-white/[0.01] dark:hover:border-amber-400/40">
-      <div className="relative flex items-center justify-between">
-        <span className="text-[10px] font-black text-amber-600 dark:text-amber-300">Level {levelInfo.level}</span>
-        <span className="text-xs font-black tabular-nums text-slate-700 dark:text-slate-200">{xp.total} XP</span>
-      </div>
-      <p className="relative mt-0.5 text-sm font-black text-slate-900 dark:text-white">{levelInfo.name}</p>
-      <ProgressBar value={levelInfo.progress} tone="gold" className="relative mt-2.5" />
-      <p className="relative mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-        {levelInfo.next ? `${levelInfo.next.min - xp.total} XP to ${levelInfo.next.name}` : 'Max level reached'}
-      </p>
-    </Link>
+    <nav className={`pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper lg:hidden ${inChat ? 'hidden md:block' : ''}`} aria-label="Main navigation">
+      <ul className="mx-auto grid max-w-xl grid-cols-5">
+        {MAIN_NAV.map((tab) => {
+          const Icon = tab.icon;
+          const count = badgeCounts[tab.badge] || 0;
+          return (
+            <li key={tab.path}>
+              <NavLink
+                to={tab.path}
+                className={({ isActive }) => `relative flex min-h-[60px] flex-col items-center justify-center gap-1 text-[13px] leading-none -outline-offset-4 ${isActive ? 'font-bold text-ink' : 'font-medium text-muted'}`}
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && <span className="absolute inset-x-3 top-0 h-[3px] bg-ink" />}
+                    <span className="relative">
+                      <Icon size={22} strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
+                      {count > 0 && (
+                        <span className="absolute -right-3.5 -top-1.5 min-w-[1.25rem] rounded-full bg-ink px-1 text-center text-[13px] font-semibold leading-5 text-page ring-2 ring-paper">
+                          {shown(count)}<span className="sr-only"> waiting in</span>
+                        </span>
+                      )}
+                    </span>
+                    {tab.name}
+                  </>
+                )}
+              </NavLink>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 };
 
@@ -114,37 +101,37 @@ const NotificationBell = () => {
   const navigate = useNavigate();
   const { notifications, badgeCounts } = useAppData();
   const recent = notifications.slice(0, 7);
+  const unread = badgeCounts.notifications;
   return (
     <Menu
-      width="w-[22rem]"
+      width="w-[min(24rem,calc(100vw-1.5rem))]"
+      role="dialog"
+      label="Notifications"
       trigger={({ open, toggle }) => (
         <button
           type="button"
           onClick={toggle}
-          className={`relative rounded-xl p-2.5 transition-colors ${open ? 'bg-slate-100 text-slate-900 dark:bg-white/10 dark:text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white'}`}
-          aria-label={`Notifications${badgeCounts.notifications ? ` (${badgeCounts.notifications} unread)` : ''}`}
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-ink/[0.07] ${open ? 'bg-ink/[0.07]' : ''}`}
+          aria-label={`Notifications${unread ? ` (${unread} unread)` : ''}`}
         >
-          <Bell size={19} className={badgeCounts.notifications ? 'animate-wiggle' : ''} />
-          {badgeCounts.notifications > 0 && (
-            <span className="absolute right-1.5 top-1.5 flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-carmel-500" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-carmel-500 ring-2 ring-white dark:ring-slate-950" />
-            </span>
-          )}
+          <Bell size={21} />
+          {unread > 0 && <span className="absolute right-2 top-2 h-3 w-3 rounded-full border-2 border-page bg-ink" />}
         </button>
       )}
     >
-      <div className="flex items-center justify-between px-2.5 pb-2 pt-1.5">
-        <p className="text-sm font-black text-slate-900 dark:text-white">Notifications</p>
-        {badgeCounts.notifications > 0 && (
-          <button type="button" onClick={(e) => { e.stopPropagation(); markAllNotificationsRead(notifications); }} className="flex items-center gap-1 text-xs font-bold text-brand-600 hover:underline dark:text-brand-400">
-            <CheckCheck size={14} /> Mark all read
+      <div className="flex min-h-11 items-center justify-between gap-3 px-2.5">
+        <p className="text-lg font-bold">Notifications</p>
+        {unread > 0 && (
+          <button type="button" onClick={(e) => { e.stopPropagation(); markAllNotificationsRead(notifications); }} className="text-link min-h-11 text-[15px]">
+            Mark all read
           </button>
         )}
       </div>
-      <div className="max-h-96 space-y-0.5 overflow-y-auto">
+      <div className="max-h-96 overflow-y-auto">
         {recent.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-slate-500">You're all caught up ✨</p>
+          <p className="px-4 py-8 text-center text-base text-muted">Nothing new.</p>
         ) : (
           recent.map((n) => (
             <NotificationItem
@@ -159,43 +146,54 @@ const NotificationBell = () => {
           ))
         )}
       </div>
-      <Link to="/notifications" className="mt-1 flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.06]">
-        View all activity <ChevronRight size={14} />
+      <Link to="/notifications" className="mt-1 flex min-h-11 items-center justify-center rounded-lg text-base font-semibold hover:bg-sunk">
+        See all
       </Link>
     </Menu>
   );
 };
 
-const UserMenu = ({ onSignOut, onSwitch }) => {
-  const { userProfile, currentUser } = useAuth();
-  const { levelInfo } = useAppData();
+const AccountMenu = ({ onSignOut, onSwitch }) => {
+  const { userProfile, currentUser, isAdmin } = useAuth();
+  const { levelInfo, badgeCounts } = useAppData();
   const navigate = useNavigate();
   const name = userProfile?.fullName || currentUser?.displayName || 'Student';
+  const hints = {
+    '/achievements': `Level ${levelInfo.level}`,
+    '/notifications': badgeCounts.notifications > 0 ? shown(badgeCounts.notifications) : undefined,
+  };
   return (
     <Menu
-      trigger={({ toggle }) => (
-        <button type="button" onClick={toggle} className="flex items-center gap-2 rounded-xl p-1 pr-2 transition-colors hover:bg-slate-100 dark:hover:bg-white/[0.06]">
-          <Avatar name={name} uid={currentUser?.uid} avatarId={userProfile?.avatar} size="sm" online />
-          <span className="hidden text-left leading-tight xl:block">
-            <span className="block max-w-[9rem] truncate text-xs font-bold text-slate-900 dark:text-white">{name}</span>
-            <span className="block text-[10px] font-semibold text-slate-500">Lv {levelInfo.level} · {shortCourse(userProfile?.course)}</span>
-          </span>
-          <span className="sr-only xl:hidden">Account menu</span>
+      width="w-72"
+      label="Account"
+      trigger={({ open, toggle }) => (
+        <button
+          type="button"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          aria-label={`${getInitials(name)}, ${name}, account menu`}
+          className="ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+        >
+          <Avatar name={name} uid={currentUser?.uid} avatarId={userProfile?.avatar} size="sm" />
         </button>
       )}
     >
-      <div className="px-3 pb-2 pt-1.5">
-        <p className="truncate text-sm font-black text-slate-900 dark:text-white">{name}</p>
-        <p className="truncate text-xs text-slate-500">{currentUser?.email}</p>
+      <div className="px-3 pb-2 pt-2">
+        <p className="truncate text-lg font-bold leading-tight">{name}</p>
+        <p className="truncate text-[15px] text-muted">{currentUser?.email}</p>
       </div>
       <MenuDivider />
       <MenuItem icon={Eye} onClick={() => navigate(`/student/${currentUser?.uid}`)}>View public profile</MenuItem>
-      <MenuItem icon={UserRound} onClick={() => navigate('/profile')}>Edit profile</MenuItem>
+      {ACCOUNT_NAV.map((item) => (
+        <MenuItem key={item.path} icon={item.icon} hint={hints[item.path]} onClick={() => navigate(item.path)}>{item.name}</MenuItem>
+      ))}
       <MenuItem icon={Settings2} onClick={() => navigate('/profile?tab=preferences')}>Preferences</MenuItem>
+      {isAdmin && <MenuItem icon={ADMIN_NAV_ITEM.icon} onClick={() => navigate(ADMIN_NAV_ITEM.path)}>{ADMIN_NAV_ITEM.name}</MenuItem>}
       {usingEmulators && (
         <>
           <MenuDivider />
-          <p className="px-3 pb-1 pt-1.5 text-[10px] font-black text-violet-500">Switch demo account</p>
+          <p className="px-3 pb-1 pt-1.5 text-sm font-semibold text-muted">Switch demo account</p>
           {DEMO_ACCOUNTS.filter((a) => a.email !== currentUser?.email).map((a) => (
             <MenuItem key={a.email} icon={Repeat} onClick={() => onSwitch(a.email)}>{a.name}</MenuItem>
           ))}
@@ -203,7 +201,7 @@ const UserMenu = ({ onSignOut, onSwitch }) => {
         </>
       )}
       <MenuDivider />
-      <MenuItem icon={LogOut} onClick={onSignOut} danger>Sign out</MenuItem>
+      <MenuItem icon={LogOut} onClick={onSignOut}>Sign out</MenuItem>
     </Menu>
   );
 };
@@ -222,31 +220,28 @@ const OfflineBanner = () => {
   }, []);
   if (online) return null;
   return (
-    <div className="flex items-center justify-center gap-2 bg-amber-500 px-4 py-1.5 text-xs font-bold text-amber-950">
-      <WifiOff size={14} /> You're offline, so this is cached data. Changes will sync when you reconnect.
-    </div>
+    <p role="status" className="bg-ink px-4 py-2 text-center text-[15px] font-medium text-page">
+      You're offline. This is what was saved last, and your changes will go through when you reconnect.
+    </p>
   );
 };
 
 const AppShell = () => {
   const { logout } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
-  const { badgeCounts } = useAppData();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (e) => {
       const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setPaletteOpen((o) => !o);
+        setSearchOpen((o) => !o);
       } else if (e.key === '/' && !typing) {
         e.preventDefault();
-        setPaletteOpen(true);
+        setSearchOpen(true);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -254,13 +249,12 @@ const AppShell = () => {
   }, []);
 
   useEffect(() => {
-    setDrawerOpen(false);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname]);
 
   const handleSignOut = useCallback(async () => {
     await logout();
-    toast.info('Signed out', { description: 'See you around campus!' });
+    toast.info('Signed out');
     navigate('/login', { replace: true, state: { fromLogout: true } });
   }, [logout, navigate, toast]);
 
@@ -270,124 +264,51 @@ const AppShell = () => {
     navigate('/login', { replace: true, state: { fromLogout: true, switchTo: email } });
   }, [logout, navigate]);
 
+  // Messages fills the window and scrolls inside itself. On a phone an open
+  // chat takes the tab bar's place.
   const isMessages = location.pathname.startsWith('/messages');
+  const inChat = isMessages && location.pathname.length > '/messages/'.length;
 
   return (
-    <div className="app-aurora min-h-screen bg-slate-100 text-slate-900 dark:bg-ink-950 dark:text-slate-100">
+    <div className={`bg-page text-ink ${isMessages ? 'flex h-dvh flex-col' : 'min-h-screen'}`}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[95] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:text-page">
+        Skip to content
+      </a>
       <OfflineBanner />
       {usingEmulators && (
-        <div className="bg-violet-600 px-4 py-1 text-center text-[11px] font-bold text-white">
-          Demo mode: saved on this computer only, not in your Firebase project · use start-live.bat for the real site
-        </div>
+        <aside aria-label="Demo mode" className="border-b border-line bg-sunk px-4 py-1.5 text-center text-sm text-muted">
+          Demo mode. Everything is saved on this computer only. Use start-live.bat for the real site.
+        </aside>
       )}
       <SessionReminder />
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200/80 bg-white/80 px-4 py-5 backdrop-blur-xl dark:border-white/[0.06] dark:bg-ink-950/70 lg:flex">
-        <div className="px-2"><Logo /></div>
-        <div className="mt-8 flex-1 overflow-y-auto no-scrollbar">
-          <SidebarNav />
-        </div>
-        {location.pathname !== '/achievements' && <div className="mt-4"><LevelCard /></div>}
-      </aside>
-
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/75 backdrop-blur-xl dark:border-white/[0.06] dark:bg-ink-950/70">
-          <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
-            <button type="button" onClick={() => setDrawerOpen(true)} className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/[0.06] lg:hidden" aria-label="Open menu">
-              <MenuIcon size={20} />
-            </button>
-            <div className="lg:hidden"><Logo compact /></div>
-
+      <header className="sticky top-0 z-30 border-b border-line bg-page">
+        <div className="wrap flex h-16 items-center">
+          <Link to="/dashboard" aria-label="Skill Swap home" className="mr-2 flex h-11 items-center xl:mr-5"><Logo /></Link>
+          <TopNav />
+          <div className="ml-auto flex items-center">
             <button
               type="button"
-              onClick={() => setPaletteOpen(true)}
-              className="ml-auto flex h-10 items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-400 transition-colors hover:border-slate-300 hover:text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:border-white/15 dark:hover:text-slate-300 sm:w-72 lg:ml-0 lg:w-96"
+              onClick={() => setSearchOpen(true)}
+              className="flex h-11 min-w-11 items-center justify-center gap-2.5 rounded-lg text-base text-ink hover:bg-ink/[0.07] xl:mr-2 xl:h-10 xl:w-56 xl:justify-start xl:border xl:border-edge xl:px-3 xl:text-muted xl:hover:border-ink xl:hover:bg-transparent"
             >
-              <Search size={16} />
-              <span className="sr-only sm:hidden">Search students, skills, pages</span>
-              <span className="hidden flex-1 text-left sm:block">Search students, skills, pages…</span>
-              <span className="hidden items-center gap-1 sm:flex"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span>
+              <Search size={21} className="xl:h-[18px] xl:w-[18px]" aria-hidden="true" />
+              <span className="sr-only flex-1 text-left xl:not-sr-only">Search</span>
+              <span className="hidden xl:block" aria-hidden="true"><Kbd>Ctrl K</Kbd></span>
             </button>
-
-            <div className="flex items-center gap-1 lg:ml-auto">
-              <button type="button" onClick={toggleTheme} className="rounded-xl p-2.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white" aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span key={isDark ? 'sun' : 'moon'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.18 }} className="block">
-                    {isDark ? <Sun size={19} /> : <Moon size={19} />}
-                  </motion.span>
-                </AnimatePresence>
-              </button>
-              <NotificationBell />
-              <UserMenu onSignOut={handleSignOut} onSwitch={handleSwitch} />
-            </div>
+            <ThemeToggle />
+            <NotificationBell />
+            <AccountMenu onSignOut={handleSignOut} onSwitch={handleSwitch} />
           </div>
-        </header>
-
-        <main className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ${isMessages ? 'pb-20 pt-4 lg:pb-6' : 'pb-28 pt-6 sm:pt-8 lg:pb-12'}`}>
-          <motion.div key={location.pathname.split('/')[1]} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}>
-            <Outlet />
-          </motion.div>
-        </main>
-      </div>
-
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-white/90 backdrop-blur-xl dark:border-white/[0.06] dark:bg-ink-950/90 lg:hidden" aria-label="Mobile navigation">
-        <div className="grid grid-cols-5">
-          {MOBILE_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const count = tab.badge ? badgeCounts[tab.badge] : 0;
-            return (
-              <NavLink key={tab.path} to={tab.path} className={({ isActive }) => `relative flex flex-col items-center gap-1 py-2.5 text-[10px] font-bold ${isActive ? 'text-brand-600 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'}`}>
-                {({ isActive }) => (
-                  <>
-                    {isActive && <motion.span layoutId="mobile-tab" className="absolute top-0 h-0.5 w-10 rounded-full bg-gradient-to-r from-brand-500 to-carmel-500" />}
-                    <span className="relative">
-                      <Icon size={20} />
-                      {count > 0 && <CountBadge count={count} className="absolute -right-3 -top-1.5" />}
-                    </span>
-                    {tab.name}
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
-          <button type="button" onClick={() => setDrawerOpen(true)} className="flex flex-col items-center gap-1 py-2.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
-            <span className="relative">
-              <MenuIcon size={20} />
-              {(badgeCounts.requests + badgeCounts.notifications) > 0 && <span className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-carmel-500" />}
-            </span>
-            More
-          </button>
         </div>
-      </nav>
+      </header>
 
-      <AnimatePresence>
-        {drawerOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setDrawerOpen(false)} />
-            <motion.aside
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', stiffness: 400, damping: 40 }}
-              className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-white px-4 py-5 shadow-2xl dark:bg-slate-950"
-            >
-              <div className="flex items-center justify-between px-2">
-                <Logo />
-                <button type="button" onClick={() => setDrawerOpen(false)} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" aria-label="Close menu"><X size={18} /></button>
-              </div>
-              <div className="mt-8 flex-1 overflow-y-auto"><SidebarNav onNavigate={() => setDrawerOpen(false)} /></div>
-              <div className="mt-4 space-y-2">
-                <LevelCard />
-                <button type="button" onClick={handleSignOut} className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-sm font-bold text-rose-600 dark:border-white/10 dark:text-rose-400">
-                  <LogOut size={16} /> Sign out
-                </button>
-              </div>
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
+      <main id="main" tabIndex={-1} className={`wrap outline-none ${isMessages ? `min-h-0 flex-1 lg:pb-0 ${inChat ? 'md:pb-[61px]' : 'pb-[61px]'}` : 'pb-28 pt-6 sm:pt-10 lg:pb-20'}`}>
+        <Outlet />
+      </main>
 
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onSignOut={handleSignOut} />
+      <PhoneTabs inChat={inChat} />
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} onSignOut={handleSignOut} />
     </div>
   );
 };

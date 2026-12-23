@@ -6,7 +6,7 @@
  * - Firebase / Google APIs are never cached here; Firestore has its own
  *   IndexedDB offline cache.
  */
-const VERSION = 'skillswap-v1';
+const VERSION = 'skillswap-v2';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {

@@ -15,6 +15,9 @@ import { createUserProfile, getUserProfile } from './firestoreService.js';
 import { checkIsFirestoreAdmin } from './announcementService.js';
 import { isValidCollegeEmail, ALLOWED_EMAIL_HINT } from '../utils/constants.js';
 import { 
+  browserLocalPersistence,
+  browserSessionPersistence,
+  setPersistence,
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
   signOut, 
@@ -379,10 +382,12 @@ export const ensureVerifiedStudentProfile = async (user = null, metadata = {}) =
  * @param {string} password 
  * @returns {Promise<object>} User credential
  */
-export const loginStudent = async (email, password) => {
+export const loginStudent = async (email, password, { remember = true } = {}) => {
   if (!auth) {
     throw new Error('Firebase Auth is not initialized. Please verify your .env credentials.');
   }
+  // On a shared computer the sign-in is forgotten when the tab closes.
+  await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
   return await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
 };
 
@@ -453,7 +458,7 @@ export const mapFirebaseAuthError = (error) => {
     case 'auth/wrong-password':
     case 'auth/user-not-found':
       if (usingEmulators) {
-        return 'That email and password aren’t in the local demo database. Pick a demo account below, or register — your real Skill Swap account only exists on the live site.';
+        return 'That email and password aren’t in the local demo database. Pick a demo account below, or register. Your real Skill Swap account only exists on the live site.';
       }
       return 'Incorrect college email or password. Please verify your credentials and try again.';
     

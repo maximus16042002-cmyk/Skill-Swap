@@ -21,10 +21,10 @@ export const LEVELS = [
 ];
 
 export const XP_RULES = [
-  { id: 'profile', label: 'Profile completion', detail: '1 XP per % complete (max 100)' },
-  { id: 'teach', label: 'Skills you teach', detail: '15 XP each (up to 10 skills)' },
-  { id: 'learn', label: 'Learning goals', detail: '5 XP each (up to 10 goals)' },
-  { id: 'reviewsReceived', label: 'Sessions reviewed by partners', detail: '60 XP each, ±15 XP per star above/below 3★' },
+  { id: 'profile', label: 'Your profile', detail: '1 XP for each percent you’ve filled in' },
+  { id: 'teach', label: 'Skills you teach', detail: '15 XP each, up to 10 skills' },
+  { id: 'learn', label: 'Skills you want to learn', detail: '5 XP each, up to 10 skills' },
+  { id: 'reviewsReceived', label: 'Reviews you get', detail: '30 XP for one star, up to 90 XP for five' },
   { id: 'reviewsGiven', label: 'Reviews you write', detail: '25 XP each' },
 ];
 
@@ -32,7 +32,7 @@ export const XP_RULES = [
  * @param {object} profile
  * @param {object[]} reviewsReceived reviews where revieweeId == profile.uid
  * @param {object[]} reviewsGiven    reviews where reviewerId == profile.uid
- * @returns {{ total: number, breakdown: { id: string, label: string, xp: number }[] }}
+ * @returns {{ total: number, breakdown: { id: string, xp: number }[] }}
  */
 export const computeXp = (profile, reviewsReceived = [], reviewsGiven = []) => {
   const completion = calculateProfileCompletion(profile);
@@ -42,11 +42,11 @@ export const computeXp = (profile, reviewsReceived = [], reviewsGiven = []) => {
   const given = reviewsGiven.length * 25;
 
   const breakdown = [
-    { id: 'profile', label: 'Profile completion', xp: completion },
-    { id: 'teach', label: 'Skills you teach', xp: teach },
-    { id: 'learn', label: 'Learning goals', xp: learn },
-    { id: 'reviewsReceived', label: 'Peer reviews received', xp: Math.max(0, received) },
-    { id: 'reviewsGiven', label: 'Reviews written', xp: given },
+    { id: 'profile', xp: completion },
+    { id: 'teach', xp: teach },
+    { id: 'learn', xp: learn },
+    { id: 'reviewsReceived', xp: Math.max(0, received) },
+    { id: 'reviewsGiven', xp: given },
   ];
   return { total: breakdown.reduce((s, b) => s + b.xp, 0), breakdown };
 };
@@ -128,26 +128,20 @@ export const rankStudents = (students = [], reviews = []) => {
  */
 export const ACHIEVEMENTS = [
   { id: 'welcome', name: 'Welcome to Campus', description: 'Create your Skill Swap profile', icon: 'Sparkles', tier: 'bronze', scope: 'public', metric: () => 1, target: 1 },
-  { id: 'profile_pro', name: 'Profile Pro', description: 'Reach 100% profile completion', icon: 'BadgeCheck', tier: 'silver', scope: 'public', metric: (c) => c.completion, target: 100 },
-  { id: 'polymath', name: 'Polymath', description: 'Offer 5 skills you can teach', icon: 'Layers', tier: 'silver', scope: 'public', metric: (c) => c.teachCount, target: 5 },
-  { id: 'curious', name: 'Curious Mind', description: 'Add 5 learning goals', icon: 'Lightbulb', tier: 'bronze', scope: 'public', metric: (c) => c.learnCount, target: 5 },
+  { id: 'profile_pro', name: 'Profile Pro', description: 'Fill in your whole profile', icon: 'BadgeCheck', tier: 'silver', scope: 'public', metric: (c) => c.completion, target: 100 },
+  { id: 'polymath', name: 'Polymath', description: 'List 5 skills you can teach', icon: 'Layers', tier: 'silver', scope: 'public', metric: (c) => c.teachCount, target: 5 },
+  { id: 'curious', name: 'Curious Mind', description: 'List 5 skills you want to learn', icon: 'Lightbulb', tier: 'bronze', scope: 'public', metric: (c) => c.learnCount, target: 5 },
   { id: 'ice_breaker', name: 'Ice Breaker', description: 'Send your first swap request', icon: 'Send', tier: 'bronze', scope: 'private', metric: (c) => c.requestsSent, target: 1 },
   { id: 'first_handshake', name: 'First Handshake', description: 'Have a swap accepted', icon: 'Handshake', tier: 'bronze', scope: 'private', metric: (c) => c.acceptedSwaps, target: 1 },
-  { id: 'connector', name: 'Campus Connector', description: 'Build 5 accepted swap partnerships', icon: 'Network', tier: 'gold', scope: 'private', metric: (c) => c.acceptedSwaps, target: 5 },
-  { id: 'conversationalist', name: 'Conversationalist', description: 'Chat with 3 different partners', icon: 'MessagesSquare', tier: 'bronze', scope: 'private', metric: (c) => c.activeChats, target: 3 },
+  { id: 'connector', name: 'Campus Connector', description: 'Have 5 swaps accepted', icon: 'Network', tier: 'gold', scope: 'private', metric: (c) => c.acceptedSwaps, target: 5 },
+  { id: 'conversationalist', name: 'Conversationalist', description: 'Chat with 3 different people', icon: 'MessagesSquare', tier: 'bronze', scope: 'private', metric: (c) => c.activeChats, target: 3 },
   { id: 'scheduler', name: 'On the Calendar', description: 'Get your first session confirmed', icon: 'CalendarCheck', tier: 'bronze', scope: 'private', metric: (c) => c.sessionsScheduled, target: 1 },
   { id: 'dedicated', name: 'Dedicated Learner', description: 'Complete 5 sessions', icon: 'Flame', tier: 'silver', scope: 'private', metric: (c) => c.sessionsCompleted, target: 5 },
   { id: 'marathoner', name: 'Marathoner', description: 'Complete 15 sessions', icon: 'Trophy', tier: 'gold', scope: 'private', metric: (c) => c.sessionsCompleted, target: 15 },
-  { id: 'mentor_debut', name: 'Mentor Debut', description: 'Receive your first peer review', icon: 'GraduationCap', tier: 'bronze', scope: 'public', metric: (c) => c.reviewsReceived, target: 1 },
-  { id: 'top_rated', name: 'Top Rated', description: 'Hold a 4.5★+ average across 3+ reviews', icon: 'Star', tier: 'gold', scope: 'public', metric: (c) => (c.ratingAverage >= 4.5 ? c.reviewsReceived : 0), target: 3 },
-  { id: 'feedback_hero', name: 'Feedback Hero', description: 'Write 3 reviews for your partners', icon: 'MessageSquareHeart', tier: 'silver', scope: 'public', metric: (c) => c.reviewsGiven, target: 3 },
+  { id: 'mentor_debut', name: 'Mentor Debut', description: 'Get your first review', icon: 'GraduationCap', tier: 'bronze', scope: 'public', metric: (c) => c.reviewsReceived, target: 1 },
+  { id: 'top_rated', name: 'Top Rated', description: 'Average at least 4.5 stars over 3 reviews', icon: 'Star', tier: 'gold', scope: 'public', metric: (c) => (c.ratingAverage >= 4.5 ? c.reviewsReceived : 0), target: 3 },
+  { id: 'feedback_hero', name: 'Feedback Hero', description: 'Write 3 reviews', icon: 'MessageSquareHeart', tier: 'silver', scope: 'public', metric: (c) => c.reviewsGiven, target: 3 },
 ];
-
-export const TIER_STYLES = {
-  bronze: { label: 'Bronze', ring: 'from-amber-700 via-orange-500 to-amber-800', text: 'text-orange-500' },
-  silver: { label: 'Silver', ring: 'from-slate-300 via-slate-100 to-slate-400', text: 'text-slate-300' },
-  gold: { label: 'Gold', ring: 'from-yellow-300 via-amber-400 to-yellow-600', text: 'text-amber-400' },
-};
 
 /**
  * Builds the context object achievement metrics read from.

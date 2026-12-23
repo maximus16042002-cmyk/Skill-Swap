@@ -3,7 +3,6 @@
  */
 
 export const APP_NAME = 'Skill Swap';
-export const HERO_TAGLINE = 'Find Skills. Share Skills. Grow Together.';
 
 export const SPRINT_INFO = {
   currentSprint: 'Sprint 12',
@@ -73,7 +72,7 @@ export const SKILL_CATEGORIES = [
   'Other',
 ];
 
-// Courses offered in the profile dropdowns
+// Courses offered in the profile drop-downs
 export const COURSES = [
   'BCA (Bachelor of Computer Applications)',
   'B.Sc Computer Science & Mathematics',
@@ -91,13 +90,6 @@ export const COURSES = [
   'MBA (Business Administration)',
   'MA (Master of Arts)',
   'Other',
-];
-
-export const NAV_LINKS = [
-  { name: 'Dashboard', path: '/dashboard' },
-  { name: 'Discover', path: '/discover' },
-  { name: 'Requests', path: '/requests' },
-  { name: 'Profile', path: '/profile' },
 ];
 
 // Sample students used in demo mode

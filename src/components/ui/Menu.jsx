@@ -5,10 +5,11 @@ import { useAnchoredPosition, anchoredStyle } from './useAnchoredPosition';
 
 /**
  * Click-to-open dropdown. `trigger` is a render prop receiving { open, toggle }.
- * The panel renders in a portal with fixed positioning, so cards and sections
- * with `overflow-hidden` can never clip it.
+ * The panel renders in a portal with fixed positioning, so a section with
+ * `overflow-hidden` can never clip it. Up and Down move through the items,
+ * Escape closes it and puts focus back on the button that opened it.
  */
-const Menu = ({ trigger, children, align = 'right', width = 'w-56', className = '' }) => {
+const Menu = ({ trigger, children, align = 'right', width = 'w-64', className = '', role = 'menu', label }) => {
   const [open, setOpen] = useState(false);
   const anchorRef = useRef(null);
   const panelRef = useRef(null);
@@ -20,7 +21,20 @@ const Menu = ({ trigger, children, align = 'right', width = 'w-56', className = 
       if (anchorRef.current?.contains(e.target) || panelRef.current?.contains(e.target)) return;
       setOpen(false);
     };
-    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        anchorRef.current?.querySelector('button')?.focus();
+        return;
+      }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const items = [...(panelRef.current?.querySelectorAll('button, a[href]') || [])];
+      if (!items.length) return;
+      e.preventDefault();
+      const at = items.indexOf(document.activeElement);
+      const next = e.key === 'ArrowDown' ? (at + 1) % items.length : (at <= 0 ? items.length - 1 : at - 1);
+      items[next].focus();
+    };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
@@ -39,14 +53,15 @@ const Menu = ({ trigger, children, align = 'right', width = 'w-56', className = 
           {open && (
             <motion.div
               ref={panelRef}
-              initial={{ opacity: 0, y: fromTop ? -6 : 6, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: fromTop ? -6 : 6, scale: 0.97 }}
-              transition={{ duration: 0.14 }}
+              initial={{ opacity: 0, y: fromTop ? -6 : 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.12 }}
               style={anchoredStyle(position)}
-              className={`z-[75] ${width} ${fromTop ? (align === 'right' ? 'origin-top-right' : 'origin-top-left') : (align === 'right' ? 'origin-bottom-right' : 'origin-bottom-left')} overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lift dark:border-white/10 dark:bg-slate-900`}
+              className={`z-[75] ${width} overflow-y-auto rounded-xl border border-line bg-paper p-1.5 text-ink shadow-lift`}
               onClick={() => setOpen(false)}
-              role="menu"
+              role={role}
+              aria-label={label}
             >
               {children}
             </motion.div>
@@ -63,14 +78,14 @@ export const MenuItem = ({ icon: Icon, children, onClick, danger = false, hint }
     type="button"
     role="menuitem"
     onClick={onClick}
-    className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors ${danger ? 'text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/[0.06]'}`}
+    className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-base font-medium -outline-offset-2 transition-colors ${danger ? 'text-bad hover:bg-bad/10' : 'text-ink hover:bg-sunk'}`}
   >
-    {Icon && <Icon size={16} className="shrink-0 opacity-70" />}
+    {Icon && <Icon size={18} className="shrink-0 text-muted" aria-hidden="true" />}
     <span className="flex-1">{children}</span>
-    {hint && <span className="text-[10px] font-bold text-slate-400">{hint}</span>}
+    {hint && <span className="text-sm text-muted">{hint}</span>}
   </button>
 );
 
-export const MenuDivider = () => <div className="my-1 h-px bg-slate-100 dark:bg-white/[0.06]" />;
+export const MenuDivider = () => <div className="my-1.5 h-px bg-line" role="separator" />;
 
 export default Menu;

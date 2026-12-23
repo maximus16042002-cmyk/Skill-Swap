@@ -2,30 +2,108 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Gabarito, by Naipe Foundry. Free under the SIL Open Font License (see OFL.txt). */
+@font-face {
+  font-family: 'Gabarito';
+  src: url('./assets/fonts/gabarito.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Gabarito';
+  src: url('./assets/fonts/gabarito-ext.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Same width and height as Gabarito, so nothing jumps when the font arrives. */
+@font-face {
+  font-family: 'Gabarito Fallback';
+  src: local('Arial');
+  font-weight: 400 599;
+  size-adjust: 98.3%;
+  ascent-override: 95.6%;
+  descent-override: 26.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Gabarito Fallback';
+  src: local('Arial Bold'), local('Arial');
+  font-weight: 600 900;
+  size-adjust: 93.4%;
+  ascent-override: 100.7%;
+  descent-override: 27.8%;
+  line-gap-override: 0%;
+}
+
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  /* Every colour in the app. Coral is what you learn, green is what you teach.
+     Nothing else on a page may use those two. */
+  :root, .light {
+    color-scheme: light;
+    --page: 238 243 236;
+    --paper: 255 255 255;
+    --sunk: 226 234 225;
+    --ink: 23 35 27;
+    --muted: 82 99 87;
+    --line: 208 220 210;
+    --edge: 122 141 128;
+    --get: 255 122 89;
+    --on-get: 38 15 8;
+    --get-text: 176 62 39;
+    --get-soft: 255 221 210;
+    --give: 20 114 74;
+    --on-give: 255 255 255;
+    --give-text: 18 104 67;
+    --give-soft: 205 232 214;
+    --bad: 173 36 28;
+  }
+  .dark {
     color-scheme: dark;
+    --page: 15 23 18;
+    --paper: 24 35 27;
+    --sunk: 35 49 40;
+    --ink: 237 244 238;
+    --muted: 166 182 170;
+    --line: 46 61 51;
+    --edge: 112 131 118;
+    --get: 255 138 108;
+    --on-get: 29 15 10;
+    --get-text: 255 161 138;
+    --get-soft: 86 47 37;
+    --give: 26 128 84;
+    --on-give: 255 255 255;
+    --give-text: 139 211 168;
+    --give-soft: 28 72 50;
+    --bad: 255 160 150;
   }
 
-  html:not(.dark) {
-    color-scheme: light;
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    @apply bg-ink-950 text-slate-100 antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-page font-sans text-ink;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  body ::selection {
+    background: rgb(var(--ink));
+    color: rgb(var(--page));
   }
 
-  html:not(.dark) body {
-    @apply bg-slate-100 text-slate-900;
-  }
+  h1, h2, h3 { text-wrap: balance; }
 
   /* Keyboard focus ring for controls; text fields style their own focus state */
-  :where(a, button, summary, [role="tab"], [role="switch"], [role="radio"], [tabindex]:not(input):not(textarea)):focus-visible {
-    @apply outline-none ring-2 ring-brand-500/70 ring-offset-2 ring-offset-white dark:ring-offset-ink-950;
+  :where(a, button, summary, select, [role="tab"], [role="switch"], [role="radio"], [tabindex]:not(input):not(textarea)):focus-visible {
+    @apply rounded-md outline outline-[3px] outline-offset-2 outline-ink;
   }
 
   /* Grid items default to min-width:auto, letting one wide child stretch the
@@ -34,21 +112,9 @@
     min-width: 0;
   }
 
-  /* Slim themed scrollbars */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
-  }
-  *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  *::-webkit-scrollbar-thumb {
-    background: rgba(100, 116, 139, 0.35);
-    border-radius: 999px;
-  }
-  *::-webkit-scrollbar-track {
-    background: transparent;
+    scrollbar-color: rgb(var(--edge) / 0.5) transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -62,173 +128,175 @@
 }
 
 @layer components {
-  /* Surfaces */
+  .wrap {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1264px;
+    padding-inline: clamp(1rem, 3.2vw, 2rem);
+  }
+
+  /* The slip: one swap, drawn as two paper arrows.
+     The coral arrow points to you, for what they teach you. The green arrow
+     points back to them, for what you teach them. The logo, the headline, a
+     match, a request and a session are all this same shape. */
+  .slip {
+    --cut: 18px;
+    --shift: 8%;
+    --slip-bg: var(--page);
+    display: grid;
+    gap: 4px;
+  }
+  .slip-half {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    padding-block: 0.6rem;
+    transition: margin 0.45s cubic-bezier(0.2, 0.9, 0.2, 1), background-color 0.25s;
+  }
+  .slip-half > * { position: relative; }
+  .slip-get {
+    margin-right: var(--shift);
+    padding-left: 1rem;
+    padding-right: calc(var(--cut) + 0.4rem);
+    border-radius: 7px 0 0 7px;
+    clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, 0 100%);
+  }
+  .slip-give {
+    margin-left: var(--shift);
+    padding-left: calc(var(--cut) + 0.4rem);
+    padding-right: 1rem;
+    border-radius: 0 7px 7px 0;
+    clip-path: polygon(100% 0, var(--cut) 0, 0 50%, var(--cut) 100%, 100% 100%);
+  }
+  .slip-get[data-fill='solid'] { background: rgb(var(--get)); color: rgb(var(--on-get)); }
+  .slip-give[data-fill='solid'] { background: rgb(var(--give)); color: rgb(var(--on-give)); }
+  .slip-get[data-fill='soft'] { background: rgb(var(--get-soft)); }
+  .slip-give[data-fill='soft'] { background: rgb(var(--give-soft)); }
+  /* A side with nothing on it yet is an outline */
+  .slip-half[data-fill='open'] { background: rgb(var(--edge) / 0.65); }
+  .slip-half[data-fill='open']::before {
+    content: '';
+    position: absolute;
+    inset: 1.5px 2px;
+    border-radius: inherit;
+    background: rgb(var(--slip-bg));
+    clip-path: inherit;
+  }
+  /* Both said yes: the halves close up */
+  .slip[data-joined='true'] { --shift: 0%; gap: 0; }
+  .slip-single { --shift: 0%; }
+
+  .on-paper .slip { --slip-bg: var(--paper); }
+
+  /* From inside .wrap out to the right-hand edge of the window */
+  .bleed-right {
+    margin-right: calc(-1 * max(clamp(1rem, 3.2vw, 2rem), 50vw - 632px + clamp(1rem, 3.2vw, 2rem)));
+  }
+
+  /* One student in a list: who, the slip, when you're both free, what to do.
+     It follows the width of the list it sits in, not the window. */
+  .match-list { container-type: inline-size; }
+  .match-row {
+    display: grid;
+    gap: 0.875rem 1.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'who' 'slip' 'days' 'act';
+  }
+  .match-act {
+    grid-area: act;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+  @container (min-width: 620px) {
+    .match-row {
+      grid-template-columns: 13rem minmax(0, 1fr) auto;
+      grid-template-rows: auto 1fr;
+      grid-template-areas: 'who slip slip' 'who days act';
+    }
+    .match-row-plain { grid-template-areas: 'who slip slip' 'who days days'; }
+    /* More to read and more to press, so each gets its own line. */
+    .match-row-tall {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas: 'who slip' 'who days' 'who act';
+    }
+  }
+  @container (min-width: 860px) {
+    .match-row {
+      grid-template-columns: 14rem minmax(0, 1fr) 9.5rem;
+      grid-template-rows: auto 1fr;
+      grid-template-areas: 'who slip act' 'who days act';
+    }
+    .match-row-plain { grid-template-areas: 'who slip slip' 'who days days'; }
+    .match-act { flex-direction: column; align-items: stretch; align-self: start; }
+  }
+
+  /* Surfaces for pages and dialogs that still sit on a sheet */
   .surface {
-    @apply bg-white border border-slate-200/80 shadow-card rounded-2xl dark:bg-slate-900/60 dark:border-white/[0.07] dark:shadow-card-dark;
-  }
-  .surface-muted {
-    @apply bg-slate-50 border border-slate-200/70 rounded-2xl dark:bg-white/[0.03] dark:border-white/[0.06];
-  }
-  .surface-interactive {
-    @apply transition-all duration-200 hover:border-slate-300 hover:shadow-lift hover:-translate-y-0.5 dark:hover:border-white/15;
+    @apply rounded-xl border border-line bg-paper;
   }
 
   /* Form controls */
   .field {
-    @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 transition-all
-      hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20
-      dark:border-white/10 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500 dark:hover:border-white/20;
+    @apply block min-h-[46px] w-full rounded-lg border border-edge bg-paper px-3.5 py-2.5 text-base text-ink placeholder:text-muted
+      hover:border-ink focus:border-ink focus:outline focus:outline-2 focus:outline-offset-0 focus:outline-ink;
   }
   .field-label {
-    @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400;
+    @apply mb-1.5 block text-[15px] font-semibold text-ink;
   }
 
-  /* Chips */
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors;
+    @apply inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-sm font-medium;
   }
 
-  /* Typography */
-  .eyebrow {
-    @apply text-sm font-medium text-slate-500 dark:text-slate-400;
+  .text-link {
+    @apply font-semibold text-ink underline decoration-edge decoration-2 underline-offset-4 hover:decoration-ink;
   }
 
-  /* Loading shimmer */
   .skeleton {
-    @apply rounded-lg bg-slate-200 dark:bg-white/[0.06];
-    background-image: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
-    background-size: 400px 100%;
-    background-repeat: no-repeat;
-    animation: shimmer 1.4s linear infinite;
-  }
-  .dark .skeleton {
-    background-image: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.06) 50%, transparent 100%);
+    @apply rounded-md bg-sunk;
+    animation: breathe 1.6s ease-in-out infinite alternate;
   }
 }
 
-/* Glass and token utilities for the landing page */
-.glass-header {
-  @apply bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/70 dark:border-white/10;
+.loading-mark path { animation: trade 0.7s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate; }
+.loading-mark path:last-of-type { animation-name: trade-back; }
+@keyframes trade { from { transform: translateX(-2px); } to { transform: translateX(4px); } }
+@keyframes trade-back { from { transform: translateX(2px); } to { transform: translateX(-4px); } }
+
+@keyframes breathe {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
 }
 
-.glass-card {
-  @apply bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-white/10 shadow-sm hover:shadow-md transition-all duration-300;
-}
-
-.hairline-border {
-  @apply border border-slate-200/80 dark:border-slate-800/80;
-}
-
-.bento-glow-indigo {
-  background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.16), transparent 70%);
-}
-
-.bento-glow-navy {
-  background: radial-gradient(circle at 50% 0%, rgba(29, 78, 216, 0.18), transparent 70%);
-}
-
-.bento-glow-crimson {
-  background: radial-gradient(circle at 50% 0%, rgba(225, 29, 72, 0.16), transparent 70%);
-}
-
-.bento-glow-gold {
-  background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16), transparent 70%);
-}
-
-.mesh-carmel {
-  background-image:
-    radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.18), transparent 45%),
-    radial-gradient(circle at 85% 15%, rgba(225, 29, 72, 0.15), transparent 45%),
-    radial-gradient(circle at 50% 80%, rgba(245, 158, 11, 0.08), transparent 50%);
-}
-
-/* Chart tokens (validated with the dataviz palette checker on both surfaces) */
-.viz-root {
-  --viz-series-1: #2a78d6;
-  --viz-series-2: #eb6834;
-  --viz-good: #0ca30c;
-  --viz-warning: #fab219;
-  --viz-critical: #d03b3b;
-  --viz-neutral: #a8a29e;
-  --viz-grid: rgba(15, 23, 42, 0.08);
-}
-html.dark .viz-root {
-  --viz-series-1: #3987e5;
-  --viz-series-2: #d95926;
-  --viz-neutral: #78776f;
-  --viz-grid: rgba(255, 255, 255, 0.07);
-}
-
-/* App canvas: soft aurora behind authenticated pages */
-.app-aurora {
-  background-image:
-    radial-gradient(60rem 30rem at 10% -10%, rgba(37, 99, 235, 0.12), transparent 60%),
-    radial-gradient(50rem 26rem at 95% 0%, rgba(225, 29, 72, 0.08), transparent 60%),
-    radial-gradient(40rem 30rem at 50% 110%, rgba(245, 158, 11, 0.05), transparent 60%);
-}
-html:not(.dark) .app-aurora {
-  background-image:
-    radial-gradient(60rem 30rem at 10% -10%, rgba(37, 99, 235, 0.08), transparent 60%),
-    radial-gradient(50rem 26rem at 95% 0%, rgba(225, 29, 72, 0.05), transparent 60%);
-}
-
-.bg-grid {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-.mask-fade-b {
-  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent);
-  mask-image: linear-gradient(to bottom, black 60%, transparent);
-}
-
-.mask-fade-x {
-  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-}
-
-/* Subtle modern animations */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+.animate-fadeIn { animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.97); }
-  to { opacity: 1; transform: scale(1); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* With a window open, printing gives you the window and not the page behind it. */
+@media print {
+  body:has([role='dialog']) > #root { display: none; }
+}
+@page certificate { size: A4 landscape; margin: 0; }
+@media print {
+  .print-sheet {
+    page: certificate;
+    width: 297mm;
+    height: 209mm;
+    border: 0;
+    border-radius: 0;
+    padding: 20mm;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
 
-@keyframes pulseSubtle {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(0.98); }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-scaleIn {
-  animation: scaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-pulse-subtle {
-  animation: pulseSubtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* Hide scrollbar for Chrome, Safari and Opera */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-/* Hide scrollbar for IE, Edge and Firefox */
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Safe-area padding for the mobile tab bar */
-.pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
-}
+/* Safe-area padding for the phone tab bar */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
