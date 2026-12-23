@@ -20,7 +20,7 @@ import {
 } from '../services/chatService';
 import { otherParticipantId, otherParticipantName } from '../utils/sessions';
 import { swapFromMySide } from '../utils/swaps';
-import { timeAgo, formatTime, dayLabel, isSameDay, toMillis, firstName, shortCourse } from '../utils/format';
+import { timeAgo, formatTime, dayLabel, inSentence, isSameDay, toMillis, firstName, shortCourse } from '../utils/format';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const QUICK_REPLIES = ['When are you free this week?', 'Library at 4:30 works for me', 'Can you share the notes?', 'Thanks so much!'];
@@ -214,7 +214,7 @@ const Thread = ({ conversation, request, nextMeeting, uid, students }) => {
   const about = active && now - active < WEEK_MS ? `Active ${timeAgo(active)}` : shortCourse(other?.course);
   const readAt = toMillis(conversation.lastReadAt?.[otherId]);
   const lastMine = [...(messages || [])].reverse().find((m) => m.senderId === uid);
-  const meeting = nextMeeting && `You meet ${dayLabel(nextMeeting.scheduledAt)}, ${formatTime(nextMeeting.scheduledAt)}`;
+  const meeting = nextMeeting && `You meet ${inSentence(dayLabel(nextMeeting.scheduledAt))}, ${formatTime(nextMeeting.scheduledAt)}`;
   const slip = (className) => hasSlip && <SwapSlip joined them={them} get={get} give={give} fill="solid" size="sm" max={2} className={className} />;
 
   return (

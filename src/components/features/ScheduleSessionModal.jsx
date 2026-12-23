@@ -5,7 +5,7 @@ import Button from '../common/Button';
 import Select from '../common/Select';
 import Avatar from '../ui/Avatar';
 import { SwapArrow } from '../swap/SwapSlip';
-import { Alert, Choice } from '../ui/primitives';
+import { Alert, Choice, Spinner } from '../ui/primitives';
 import { buttonClass } from '../common/buttonStyles';
 import { useAppData } from '../../context/AppDataContext';
 import { useToast } from '../../context/ToastContext';
@@ -33,7 +33,7 @@ const LENGTHS = SESSION_DURATIONS.map((d) => [d, formatLength(d)]);
  * in as you choose, so you can check it before you send it.
  */
 const ScheduleSessionModal = ({ open, onClose, initialRequestId = null, onScheduled }) => {
-  const { acceptedSwaps, me, students, uid } = useAppData();
+  const { acceptedSwaps, me, ready, students, uid } = useAppData();
   const toast = useToast();
 
   const [requestId, setRequestId] = useState('');
@@ -62,6 +62,11 @@ const ScheduleSessionModal = ({ open, onClose, initialRequestId = null, onSchedu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialRequestId]);
 
+  // Opened before the swaps were in? Pick the first one as soon as they are.
+  useEffect(() => {
+    if (open && !requestId && acceptedSwaps.length) setRequestId(acceptedSwaps[0].id);
+  }, [open, requestId, acceptedSwaps]);
+
   const partnerOf = (r) => (r.senderId === uid ? { id: r.receiverId, name: r.receiverName } : { id: r.senderId, name: r.senderName });
   const request = acceptedSwaps.find((r) => r.id === requestId) || null;
   const partner = request ? partnerOf(request) : null;
@@ -78,7 +83,10 @@ const ScheduleSessionModal = ({ open, onClose, initialRequestId = null, onSchedu
   useEffect(() => {
     if (open) setSkill(skills[0] || '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, requestId]);
+  }, [open, request?.id]);
+
+  // An error goes away as soon as something is changed.
+  useEffect(() => { setError(''); }, [requestId, skill, when, duration, mode, venue, customVenue, meetingLink]);
 
   const sideOf = (s) => {
     const teacher = whoTeaches({ skill: s, swapRequestId: requestId }, { ...me, uid }, acceptedSwaps);
@@ -110,6 +118,14 @@ const ScheduleSessionModal = ({ open, onClose, initialRequestId = null, onSchedu
       setSaving(false);
     }
   };
+
+  if (!ready.requests) {
+    return (
+      <Modal open={open} onClose={onClose} title="Schedule a session" size="lg">
+        <p role="status" className="flex items-center gap-3 text-lg text-muted"><Spinner /> Loading your swaps</p>
+      </Modal>
+    );
+  }
 
   if (!acceptedSwaps.length) {
     return (

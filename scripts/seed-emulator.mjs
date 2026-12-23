@@ -12,6 +12,7 @@
 
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc, writeBatch, Timestamp } from 'firebase/firestore';
+import { dateAndTime } from '../src/utils/format.js';
 
 const PROJECT_ID = 'demo-skill-swap';
 const AUTH_HOST = 'http://127.0.0.1:9099';
@@ -423,7 +424,7 @@ const main = async () => {
     });
     const notifications = [
       notification('n-diya-req', 'diya', 'swap_request', 'Diya Krishnan wants to swap skills', 'They\'d like to learn Python from you.', '/requests', 3, false),
-      notification('n-rhea-sess', 'rhea', 'session_proposed', 'Rhea Fernandes proposed a Public Speaking session', 'Tomorrow at 5:00 PM, Seminar Hall 2', '/sessions', 5, false),
+      notification('n-rhea-sess', 'rhea', 'session_proposed', 'Rhea Fernandes proposed a Public Speaking session', `${dateAndTime(atDay(1, 17, 0))}, Seminar Hall 2`, '/sessions', 5, false),
       notification('n-meera-req', 'meera', 'swap_request', 'Meera Varma wants to swap skills', 'They\'d like to learn Web Development from you.', '/requests', 24, false),
       notification('n-pooja-conf', 'pooja', 'session_confirmed', 'Pooja Hegde confirmed your UI/UX Design session', 'See you there!', '/sessions', 22, true),
       notification('n-pooja-rev', 'pooja', 'review_received', 'Pooja Hegde rated your session ★★★★★', '“Ananya explains Python like a story.”', `/student/${uid.ananya}`, 228, true),

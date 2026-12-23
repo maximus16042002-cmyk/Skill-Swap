@@ -19,12 +19,16 @@ const Modal = ({ open, onClose, title, subtitle, children, footer, size = 'md', 
   const titleId = useId();
   const panelRef = useRef(null);
   const lastFocus = useRef(null);
+  // Kept out of the effect below on purpose: pages pass a new onClose every time they
+  // update, and starting over would move the cursor out of the box you're typing in.
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; }, [onClose]);
 
   useEffect(() => {
     if (!open) return undefined;
     lastFocus.current = document.activeElement;
     const onKey = (e) => {
-      if (e.key === 'Escape' && dismissible) onClose?.();
+      if (e.key === 'Escape' && dismissible) close.current?.();
       if (e.key !== 'Tab' || !panelRef.current?.contains(document.activeElement)) return;
       const stops = [...panelRef.current.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]')];
       if (!stops.length) return;
@@ -47,7 +51,7 @@ const Modal = ({ open, onClose, title, subtitle, children, footer, size = 'md', 
       document.body.style.overflow = prevOverflow;
       lastFocus.current?.focus?.();
     };
-  }, [open, onClose, dismissible]);
+  }, [open, dismissible]);
 
   return createPortal(
     <AnimatePresence>

@@ -6,6 +6,7 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
   test.skip(!EMULATOR_ENABLED, 'Requires VITE_USE_EMULATORS=true with running Auth + Firestore emulators');
 
   test('seeded student can log in, explore Dashboard modals, discover peers, and log out', async ({ page }) => {
+    await page.clock.install();
     await page.goto('/login');
 
     // Sign in with seeded demo account (Ananya Sharma)
@@ -26,6 +27,18 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
     // Navigate to Discover and filter
     await page.goto('/discover');
     await expect(page.getByRole('heading', { name: /Find someone to swap with/i })).toBeVisible();
+
+    // Schedule a session straight from a link: someone is already picked, and what you
+    // type stays in its box when the page updates itself, as it does every minute
+    await page.goto('/sessions?new=1');
+    await expect(page.getByRole('button', { name: /^Send to /i })).toBeEnabled();
+    const note = page.getByRole('textbox', { name: /Add a note/i });
+    await note.click();
+    await page.keyboard.type('Bring your ');
+    await page.clock.fastForward('01:05');
+    await page.waitForTimeout(150);
+    await page.keyboard.type('laptop');
+    await expect(note).toHaveValue('Bring your laptop');
 
     // Navigate to Achievements and open Certificate modal
     await page.goto('/achievements');

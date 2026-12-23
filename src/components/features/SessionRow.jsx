@@ -13,9 +13,9 @@ import { updateSessionStatus } from '../../services/sessionService';
 import { canSkipTime, skipSessionToStart } from '../../services/demoService';
 import {
   buildIcs, callLink, googleCalendarUrl, hasPartnerCompletedSession, hasSessionStarted, hasUserCompletedSession,
-  isJitsiLink, otherParticipantId, otherParticipantName, whoTeaches,
+  isJitsiLink, isUnanswered, otherParticipantId, otherParticipantName, whoTeaches,
 } from '../../utils/sessions';
-import { dayLabel, firstName, formatLength, formatTime, toDate } from '../../utils/format';
+import { dayLabel, firstName, formatLength, formatTime, inSentence, toDate } from '../../utils/format';
 import { celebrate } from '../../utils/celebrate';
 
 const downloadIcs = (session, uid) => {
@@ -83,11 +83,12 @@ const SessionRow = ({ session, onReview, heading: Heading = 'h3' }) => {
     toast.success('Skipped to the start of the session', { description: 'Demo only. Both students can now mark it as done.' });
   }, 'Couldn’t skip ahead');
 
-  if (status === 'declined' || status === 'cancelled') {
+  if (status === 'declined' || status === 'cancelled' || isUnanswered(session)) {
+    const ending = { declined: 'Declined', cancelled: 'Cancelled', proposed: 'Not confirmed in time' }[status];
     return (
       <li className="border-b border-line py-4">
         <p className="text-lg font-semibold leading-snug">{skill} with {partnerName}</p>
-        <p className="text-base text-muted">{status === 'declined' ? 'Declined' : 'Cancelled'}. It was planned for {dayLabel(start)}, {formatTime(start)}.</p>
+        <p className="text-base text-muted">{ending}. It was planned for {inSentence(dayLabel(start))}, {formatTime(start)}.</p>
       </li>
     );
   }
@@ -133,7 +134,7 @@ const SessionRow = ({ session, onReview, heading: Heading = 'h3' }) => {
       <div className="match-act flex-wrap">
         {status === 'proposed' && invited && (
           <>
-            <Button disabled={busy} onClick={() => change('confirmed', `See you ${dayLabel(start)}`)} aria-label={`Confirm ${skill} with ${them}`}>Confirm</Button>
+            <Button disabled={busy} onClick={() => change('confirmed', `See you ${inSentence(dayLabel(start))}`)} aria-label={`Confirm ${skill} with ${them}`}>Confirm</Button>
             <Button variant="outline" disabled={busy} onClick={() => change('declined', `You declined. ${them} can suggest another time.`)} aria-label={`Decline ${skill} with ${them}`}>Decline</Button>
           </>
         )}

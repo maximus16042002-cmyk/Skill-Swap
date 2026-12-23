@@ -16,7 +16,7 @@ const useSmoothWheel = () => {
     let lenis;
     let gone = false;
     import('lenis').then(({ default: Lenis }) => {
-      if (!gone) lenis = new Lenis({ autoRaf: true, anchors: { offset: -72 }, lerp: 0.13, stopInertiaOnNavigate: true });
+      if (!gone) lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.13, stopInertiaOnNavigate: true });
     }).catch(() => {});
     return () => {
       gone = true;

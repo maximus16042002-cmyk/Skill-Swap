@@ -11,7 +11,7 @@ import People from '../components/home/People';
 import Waiting from '../components/home/Waiting';
 import { SlipSkeleton } from '../components/swap/SwapSlip';
 import { useAppData } from '../context/AppDataContext';
-import { dayAndTime, firstName, joinWords, pluralize } from '../utils/format';
+import { dayAndTime, firstName, inSentence, joinWords, pluralize } from '../utils/format';
 import { otherParticipantName } from '../utils/sessions';
 import { usePageTitle } from '../hooks/usePageTitle';
 
@@ -27,7 +27,7 @@ const useSummary = (isNew) => {
     return `${firstName(otherParticipantName(sessionGroups.needsResponse[0], uid))} suggested a time to meet.`;
   }
   if (unreadConversations.length) return `You have ${pluralize(unreadConversations.length, 'unread chat')}.`;
-  if (nextSession) return `You’re meeting ${firstName(otherParticipantName(nextSession, uid))} ${dayAndTime(nextSession.scheduledAt).replace(/^T/, 't')}.`;
+  if (nextSession) return `You’re meeting ${firstName(otherParticipantName(nextSession, uid))} ${inSentence(dayAndTime(nextSession.scheduledAt))}.`;
   return isNew ? 'Welcome to Skill Swap.' : 'Nothing to answer right now.';
 };
 

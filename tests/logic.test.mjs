@@ -31,7 +31,7 @@ import {
   otherParticipantId,
   whoTeaches,
 } from '../src/utils/sessions.js';
-import { timeAgo, formatDuration, getInitials, toDate, shortCourse } from '../src/utils/format.js';
+import { timeAgo, dateAndTime, formatDuration, getInitials, inSentence, toDate, shortCourse } from '../src/utils/format.js';
 import { categorizeSkill, suggestSkills, skillLevelKey, getSkillLevel } from '../src/utils/skillCatalog.js';
 import { calculateProfileCompletion, getProfileChecklist, isDemoProfile } from '../src/utils/profile.js';
 import { isConversationUnread } from '../src/utils/chat.js';
@@ -187,13 +187,16 @@ describe('sessions (Sprint 9)', () => {
   test('groups sessions into the buckets the page renders', () => {
     const g = groupSessions([
       s('a', 'proposed', 5), s('b', 'proposed', 6, 'you'), s('c', 'confirmed', 24),
-      s('d', 'confirmed', -1), s('e', 'completed', -48), s('f', 'cancelled', -2),
+      s('d', 'confirmed', -2), s('e', 'completed', -48), s('f', 'cancelled', -2),
+      s('g', 'confirmed', -1), s('h', 'proposed', -1), s('i', 'proposed', -3),
     ], 'me', now);
-    assert.deepEqual(g.needsResponse.map((x) => x.id), ['a']);
+    // Sessions here last 90 minutes: g and h began an hour ago, so they aren't over yet.
+    assert.deepEqual(g.onNow.map((x) => x.id), ['g']);
+    assert.deepEqual(g.needsResponse.map((x) => x.id), ['h', 'a']);
     assert.deepEqual(g.awaitingPartner.map((x) => x.id), ['b']);
     assert.deepEqual(g.upcoming.map((x) => x.id), ['c']);
     assert.deepEqual(g.toComplete.map((x) => x.id), ['d']);
-    assert.deepEqual(g.past.map((x) => x.id), ['f', 'e']);
+    assert.deepEqual(g.past.map((x) => x.id), ['f', 'i', 'e']);
   });
 
   test('a session can be completed only after it starts and requires both students', () => {
@@ -287,6 +290,10 @@ describe('chat, profile, catalog & formatting', () => {
     assert.equal(formatDuration(90), '1h 30m');
     assert.equal(formatDuration(45), '45 min');
     assert.equal(getInitials('Ananya Sharma'), 'AS');
+    assert.equal(getInitials(''), '');
+    assert.equal(inSentence('Tomorrow at 5:00 PM'), 'tomorrow at 5:00 PM');
+    assert.equal(inSentence('Thu, Dec 31'), 'Thu, Dec 31');
+    assert.doesNotMatch(dateAndTime(new Date()), /today/i);
     assert.equal(toDate({ seconds: 10, nanoseconds: 0 }).getTime(), 10000);
     assert.equal(shortCourse('BCA (Bachelor of Computer Applications)'), 'BCA');
   });
