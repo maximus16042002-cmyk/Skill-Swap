@@ -347,7 +347,7 @@ const ProfileChecklist = () => {
   if (completion >= 100) return null;
   const items = getProfileChecklist(me);
   return (
-    <Section title="Complete your profile" icon={UserCheck} subtitle={`${completion}% done · complete profiles get 3× more requests`}>
+    <Section title="Complete your profile" icon={UserCheck} subtitle={`${completion}% done`}>
       <ProgressBar value={completion / 100} className="mb-4" />
       <ul className="space-y-2">
         {items.map((it) => (
@@ -391,7 +391,7 @@ const NextBadge = () => {
 
 const DashboardPage = () => {
   const navigate = useNavigate();
-  const { announcements, acceptedSwaps, sessionGroups, myRating, me, notifications, badgeCounts } = useAppData();
+  const { announcements, acceptedSwaps, sessionGroups, myRating, me, notifications, badgeCounts, students } = useAppData();
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [plannerOpen, setPlannerOpen] = useState(false);
   const [circlesOpen, setCirclesOpen] = useState(false);
@@ -434,7 +434,7 @@ const DashboardPage = () => {
             <SmartPicks />
           </Section>
 
-          <Section title="Popular skills" icon={TrendingUp} subtitle="What students here teach and want to learn" bodyClassName="">
+          <Section title="Popular skills" icon={TrendingUp} subtitle={students.some((s) => s.isDemo) ? 'Includes sample profiles until more students join' : 'What students here teach and want to learn'} bodyClassName="">
             <CampusPulse />
           </Section>
         </div>

@@ -397,7 +397,7 @@ const AdminDashboardPage = () => {
               <Section
                 title="Review moderation"
                 icon={MessageSquareWarning}
-                subtitle="Remove reviews that break the campus code of conduct"
+                subtitle="Remove abusive reviews"
                 bodyClassName=""
                 action={<input value={reviewQuery} onChange={(e) => setReviewQuery(e.target.value)} placeholder="Search reviews" className="field h-9 w-48 py-1.5 text-xs sm:w-64" aria-label="Search reviews" />}
               >

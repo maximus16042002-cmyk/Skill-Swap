@@ -246,7 +246,7 @@ export const registerStudent = async (email, password, metadata = {}) => {
   }
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (isReservedAdminEmail(cleanEmail)) {
-    throw new Error('This address is reserved for college administrators. Please use your student email.');
+    throw new Error('This address is reserved for the site admin. Please use your student email.');
   }
   if (!isValidCollegeEmail(cleanEmail)) {
     throw new Error(`Please use your college email (ending in ${ALLOWED_EMAIL_HINT}).`);

@@ -197,10 +197,6 @@ const AdminLoginPage = () => {
             </div>
           </div>
 
-          <div className="text-center text-xs text-slate-500 dark:text-slate-400">
-            Audit logging is active. All administrative overrides and status changes are permanently recorded.
-          </div>
-
         </div>
       </div>
     </PublicLayout>
