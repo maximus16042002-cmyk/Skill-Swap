@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import MatchRow, { MatchRowSkeleton } from '../swap/MatchRow';
+import MatchRow from '../swap/MatchRow';
 import SwapAction from '../features/SwapAction';
 import { useAppData } from '../../context/AppDataContext';
 import { advancedFilterStudents, getSharedDays } from '../../utils/matching';
 
 /** The three best people you haven't asked yet. */
 const People = ({ onRequest }) => {
-  const { peers, me, ratings, xpByUid, ready, requests, uid } = useAppData();
+  const { peers, me, ratings, xpByUid, requests, uid } = useAppData();
   const picks = useMemo(() => {
     if (!me) return [];
     const connected = new Set(
@@ -20,9 +20,6 @@ const People = ({ onRequest }) => {
       .slice(0, 3);
   }, [peers, me, ratings, xpByUid, requests, uid]);
 
-  if (!ready.students) {
-    return <div className="match-list border-t border-line" aria-busy="true"><MatchRowSkeleton /><MatchRowSkeleton /></div>;
-  }
   if (!picks.length) {
     return (
       <p className="border-y border-line py-6 text-lg text-muted">

@@ -204,7 +204,7 @@ export const Tabs = ({ tabs, value, onChange, layoutId = 'tabs', className = '',
       onKeyDown={onKeyDown}
       className={`no-scrollbar flex max-w-full overflow-x-auto shadow-[inset_0_-1px_0_rgb(var(--line))] ${className}`}
     >
-      {tabs.map((tab) => {
+      {tabs.map((tab, i) => {
         const active = tab.id === value;
         return (
           <button
@@ -213,7 +213,7 @@ export const Tabs = ({ tabs, value, onChange, layoutId = 'tabs', className = '',
             role="tab"
             aria-selected={active}
             aria-label={tab.short ? `${tab.label} ${tab.count ?? ''}`.trim() : undefined}
-            tabIndex={active ? 0 : -1}
+            tabIndex={active || (!value && i === 0) ? 0 : -1}
             onClick={() => onChange(tab.id)}
             className={`relative flex min-h-[46px] shrink-0 items-center gap-2 whitespace-nowrap px-3 font-semibold transition-colors first:pl-0 -outline-offset-2 sm:px-4 ${size === 'sm' ? 'text-[15px]' : 'text-base'} ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
           >

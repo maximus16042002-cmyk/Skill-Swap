@@ -87,6 +87,7 @@ const DiscoverPage = () => {
   }, [peers, me]);
 
   // Two-way swaps are the point of the app, so they come first, unless there are none yet.
+  // That isn't known until everyone has loaded, so no tab is marked before then.
   const defaultTab = counts.twoWay > 0 ? 'two-way' : 'all';
 
   const q = params.get('q') || '';
@@ -185,9 +186,9 @@ const DiscoverPage = () => {
   };
 
   const tabs = [
-    { id: 'two-way', label: 'Two-way swaps', short: 'Two-way', count: counts.twoWay },
-    { id: 'can-teach', label: 'Can teach you', short: 'Can teach', count: counts.canTeach },
-    { id: 'all', label: 'Everyone', short: 'Everyone', count: counts.all },
+    { id: 'two-way', label: 'Two-way swaps', short: 'Two-way', count: ready.students ? counts.twoWay : undefined },
+    { id: 'can-teach', label: 'Can teach you', short: 'Can teach', count: ready.students ? counts.canTeach : undefined },
+    { id: 'all', label: 'Everyone', short: 'Everyone', count: ready.students ? counts.all : undefined },
   ];
   const resultText = () => {
     const n = results.length;
@@ -261,12 +262,12 @@ const DiscoverPage = () => {
         </Button>
       </div>
 
-      <Tabs label="Who to show" layoutId="discover-tabs" className="mt-5" tabs={tabs} value={matchType} onChange={(id) => setParam('match', id, defaultTab)} />
+      <Tabs label="Who to show" layoutId="discover-tabs" className="mt-5" tabs={tabs} value={ready.students ? matchType : params.get('match')} onChange={(id) => setParam('match', id, defaultTab)} />
 
       <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-14">
         <section aria-label="Students">
           <div className="flex flex-wrap items-center justify-between gap-x-4 border-b border-line py-2.5">
-            <p className="text-base font-semibold" aria-live="polite">
+            <p className="basis-full text-base font-semibold sm:basis-auto" aria-live="polite">
               {!ready.students ? 'Finding students' : loadError ? 'Couldn’t load students' : resultText()}
               {q && ready.students && !loadError && <span className="font-normal text-muted"> for “{q}”</span>}
             </p>

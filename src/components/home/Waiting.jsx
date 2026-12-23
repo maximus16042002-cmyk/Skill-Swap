@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Avatar from '../ui/Avatar';
 import Button from '../common/Button';
 import { buttonClass } from '../common/buttonStyles';
-import SwapSlip, { SlipSkeleton } from '../swap/SwapSlip';
+import SwapSlip from '../swap/SwapSlip';
 import { useAppData } from '../../context/AppDataContext';
 import { useToast } from '../../context/ToastContext';
 import { updateSwapRequestStatus } from '../../services/firestoreService';
@@ -82,7 +82,7 @@ const Shell = ({ className, children }) => (
 /** Everything that needs an answer from you, most personal first. Nothing waiting, nothing shown. */
 const Waiting = ({ onReview, className }) => {
   const toast = useToast();
-  const { pendingIncoming, sessionGroups, sessionsToReview, unreadConversations, students, uid, ready } = useAppData();
+  const { pendingIncoming, sessionGroups, sessionsToReview, unreadConversations, students, uid } = useAppData();
   const avatarOf = (id) => students.find((s) => s.uid === id)?.avatar;
   const [busyId, setBusyId] = useState(null);
   const [accepted, setAccepted] = useState([]);
@@ -147,17 +147,6 @@ const Waiting = ({ onReview, className }) => {
       />
     );
   });
-
-  if (!ready.requests || !ready.sessions) {
-    return (
-      <Shell className={className}>
-        <div className="space-y-4 border-t border-line py-6" aria-busy="true">
-          <span className="skeleton block h-6 w-56" />
-          <SlipSkeleton />
-        </div>
-      </Shell>
-    );
-  }
 
   // An accepted request keeps its place in the list until you leave the page.
   const isAccepted = (r) => accepted.some((a) => a.id === r.id);
