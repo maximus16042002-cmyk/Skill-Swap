@@ -103,6 +103,11 @@ const Waiting = ({ onReview, className }) => {
   };
 
   const small = [
+    ...sessionGroups.onNow.map((s) => ({
+      s,
+      title: (p) => `${s.skill} with ${p} is on now`,
+      action: <Link to="/sessions" className={outline}>View</Link>,
+    })),
     ...sessionGroups.needsResponse.map((s) => ({
       s,
       title: (p) => `${p} suggested a time for ${s.skill}`,

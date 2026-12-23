@@ -24,10 +24,10 @@ const Group = ({ id, title, note, sessions, onReview }) => {
 };
 
 /** "2 sessions coming up. 3 done so far, 4 hours in all." */
-const soFar = (upcoming, completed) => {
+const soFar = ({ onNow, upcoming }, completed) => {
   const minutes = completed.reduce((sum, s) => sum + (Number(s.durationMinutes) || 0), 0);
   return [
-    upcoming ? `${pluralize(upcoming, 'session')} coming up.` : 'Nothing coming up.',
+    upcoming.length ? `${pluralize(upcoming.length, 'session')} coming up.` : !onNow.length && 'Nothing coming up.',
     completed.length > 0 && `${completed.length} done so far, ${formatLength(minutes)} in all.`,
   ].filter(Boolean).join(' ');
 };
@@ -59,7 +59,7 @@ const SessionsPage = () => {
     <div>
       <PageHeader
         title="Sessions"
-        description={ready.sessions && sessions.length ? soFar(sessionGroups.upcoming.length, completed) : 'The times you’ve agreed to meet.'}
+        description={ready.sessions && sessions.length ? soFar(sessionGroups, completed) : 'The times you’ve agreed to meet.'}
         actions={<Button size="lg" onClick={() => setScheduleOpen(true)}>Schedule a session</Button>}
       />
 
@@ -76,6 +76,7 @@ const SessionsPage = () => {
             <SessionCalendar sessions={sessions} onReview={setReviewSession} />
           ) : (
             <div className="space-y-14">
+              <Group id="on-now" title="On now" note="When you’ve finished, both of you mark it as done." sessions={sessionGroups.onNow} onReview={setReviewSession} />
               <Group id="needs-answer" title="Needs your answer" sessions={sessionGroups.needsResponse} onReview={setReviewSession} />
               <Group id="did-you-meet" title="Did you meet?" note="You both mark a session as done. After that you can review each other." sessions={sessionGroups.toComplete} onReview={setReviewSession} />
               <Group id="how-was-it" title="How was it?" note="A review helps them find more swaps, and earns you 25 XP." sessions={sessionsToReview} onReview={setReviewSession} />
@@ -92,6 +93,7 @@ const SessionsPage = () => {
                         <option value="completed">Done ({count('completed')})</option>
                         <option value="cancelled">Cancelled ({count('cancelled')})</option>
                         <option value="declined">Declined ({count('declined')})</option>
+                        <option value="proposed">Not confirmed ({count('proposed')})</option>
                       </select>
                     </label>
                   </div>

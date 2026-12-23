@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import SessionRow from './SessionRow';
 import Button from '../common/Button';
 import { useAppData } from '../../context/AppDataContext';
-import { buildMonthGrid, whoTeaches } from '../../utils/sessions';
+import { buildMonthGrid, isUnanswered, whoTeaches } from '../../utils/sessions';
 import { dayLabel, isSameDay, pluralize, toMillis } from '../../utils/format';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -24,7 +24,7 @@ const SessionCalendar = ({ sessions, onReview }) => {
   const grid = useMemo(() => buildMonthGrid(cursor.getFullYear(), cursor.getMonth()), [cursor]);
   const weeks = [0, 1, 2, 3, 4, 5].map((n) => grid.slice(n * 7, n * 7 + 7)).filter((week) => week.some((d) => d.getMonth() === cursor.getMonth()));
   const onDay = (day) => sessions
-    .filter((s) => !['declined', 'cancelled'].includes(s.status) && isSameDay(s.scheduledAt, day))
+    .filter((s) => !['declined', 'cancelled'].includes(s.status) && !isUnanswered(s) && isSameDay(s.scheduledAt, day))
     .sort((a, b) => toMillis(a.scheduledAt) - toMillis(b.scheduledAt));
   const shift = (by) => setCursor((c) => new Date(c.getFullYear(), c.getMonth() + by, 1));
   const today = () => {

@@ -55,6 +55,8 @@ export const isSameDay = (a, b) => {
   return da.getFullYear() === db.getFullYear() && da.getMonth() === db.getMonth() && da.getDate() === db.getDate();
 };
 
+const shortDate = (d) => d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+
 /** "Today", "Yesterday", "Tomorrow" or "Mon, 14 Oct" */
 export const dayLabel = (value, now = new Date()) => {
   const d = toDate(value);
@@ -67,7 +69,7 @@ export const dayLabel = (value, now = new Date()) => {
   if (isSameDay(d, today)) return 'Today';
   if (isSameDay(d, yesterday)) return 'Yesterday';
   if (isSameDay(d, tomorrow)) return 'Tomorrow';
-  return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  return shortDate(d);
 };
 
 export const formatTime = (value) => {
@@ -85,15 +87,14 @@ export const formatDuration = (minutes) => {
 };
 
 /** "Ananya Sharma" -> "AS" */
-export const getInitials = (name = '', fallback = 'MC') => {
-  const initials = String(name)
+export const getInitials = (name = '') => {
+  return String(name)
     .split(/\s+/)
     .filter(Boolean)
     .map((part) => part[0])
     .join('')
     .slice(0, 2)
     .toUpperCase();
-  return initials || fallback;
 };
 
 export const firstName = (name = '') => String(name).trim().split(/\s+/)[0] || 'there';
@@ -146,6 +147,12 @@ export const formatLength = (minutes) => {
   const rest = m % 60;
   return [hours && pluralize(hours, 'hour'), (rest || !hours) && pluralize(rest, 'minute')].filter(Boolean).join(' ');
 };
+
+/** Mid-sentence it's "tomorrow", but still "Thu, Dec 31". */
+export const inSentence = (when) => String(when).replace(/^(Today|Tomorrow|Yesterday)\b/, (word) => word.toLowerCase());
+
+/** "Thu, Dec 24 at 4:30 pm", for text that's saved and read on another day. */
+export const dateAndTime = (value) => `${shortDate(toDate(value))} at ${formatTime(value)}`;
 
 /** "Tomorrow at 4:30 pm" */
 export const dayAndTime = (value) => (toDate(value) ? `${dayLabel(value)} at ${formatTime(value)}` : '');

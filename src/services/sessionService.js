@@ -24,7 +24,7 @@ import {
 } from 'firebase/firestore';
 import { mapFirestoreError } from './firestoreService.js';
 import { notify } from './notificationService.js';
-import { dayAndTime, toDate } from '../utils/format.js';
+import { dateAndTime, toDate } from '../utils/format.js';
 import { otherParticipantId } from '../utils/sessions.js';
 
 /**
@@ -111,7 +111,7 @@ export const proposeSession = async ({ request, me, skill, scheduledAt, duration
       actorName: me.fullName,
       type: 'session_proposed',
       title: `${me.fullName} proposed a ${cleanSkill} session`,
-      body: `${dayAndTime(when)}, ${payload.venue}`,
+      body: `${dateAndTime(when)}, ${payload.venue.replace(' — ', ', ')}`,
       link: '/sessions',
     });
     return { id: ref.id, ...payload, partnerName };

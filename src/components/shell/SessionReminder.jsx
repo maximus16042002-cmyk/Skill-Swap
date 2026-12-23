@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
-import { getSessionEnd, otherParticipantName } from '../../utils/sessions';
+import { getSessionEnd, hasUserCompletedSession, otherParticipantName } from '../../utils/sessions';
 import { toDate, formatTime, firstName, safeUrl } from '../../utils/format';
 
 const SOON_MS = 60 * 60000;
@@ -23,11 +23,11 @@ const SessionReminder = () => {
 
   const session = useMemo(() => (
     sessions
-      .filter((s) => s.status === 'confirmed' && !dismissed.has(s.id))
+      .filter((s) => s.status === 'confirmed' && !dismissed.has(s.id) && !hasUserCompletedSession(s, uid))
       .map((s) => ({ s, start: toDate(s.scheduledAt)?.getTime() || 0, end: getSessionEnd(s)?.getTime() || 0 }))
       .filter(({ start, end }) => start - now <= SOON_MS && now < end)
       .sort((a, b) => a.start - b.start)[0] || null
-  ), [sessions, dismissed, now]);
+  ), [sessions, dismissed, now, uid]);
 
   if (!session) return null;
   const { s, start, end } = session;
@@ -44,7 +44,7 @@ const SessionReminder = () => {
         <p className="min-w-0 flex-1">
           <strong className="font-semibold">{s.skill}</strong> with {partner}{' '}
           {live ? `is on now, until ${formatTime(end)}` : `starts in ${minutes} min, at ${formatTime(start)}`}
-          {s.venue && <span className="hidden sm:inline">. {s.mode === 'online' ? 'Online' : s.venue}</span>}
+          {s.venue && <span className="hidden sm:inline">. {s.mode === 'online' ? 'Online' : String(s.venue).replace(' — ', ', ')}</span>}
         </p>
         {link ? (
           <a href={link} target="_blank" rel="noopener noreferrer" className={go}>Join</a>

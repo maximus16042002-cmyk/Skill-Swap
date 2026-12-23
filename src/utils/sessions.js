@@ -38,6 +38,14 @@ export const hasSessionStarted = (session, now = Date.now()) => {
   return Boolean(start) && start.getTime() <= now;
 };
 
+/** Is it happening right now? */
+export const isSessionOn = (session, now = Date.now()) =>
+  hasSessionStarted(session, now) && now < getSessionEnd(session).getTime();
+
+/** A suggested time that came and went without a yes. */
+export const isUnanswered = (session, now = Date.now()) =>
+  session?.status === 'proposed' && getSessionEnd(session)?.getTime() <= now;
+
 /** Has this participant already pressed "Mark as done"? */
 export const hasUserCompletedSession = (session, uid) =>
   Boolean(uid && Array.isArray(session?.completedBy) && session.completedBy.includes(uid));
@@ -53,6 +61,7 @@ export const hasPartnerCompletedSession = (session, uid) => {
  */
 export const groupSessions = (sessions = [], myUid, now = Date.now()) => {
   const needsResponse = [];
+  const onNow = [];
   const upcoming = [];
   const awaitingPartner = [];
   const toComplete = [];
@@ -60,12 +69,13 @@ export const groupSessions = (sessions = [], myUid, now = Date.now()) => {
 
   sessions.forEach((s) => {
     const start = toDate(s.scheduledAt)?.getTime() || 0;
-    if (s.status === 'proposed') {
+    if (s.status === 'proposed' && !isUnanswered(s, now)) {
       if (s.proposedTo === myUid) needsResponse.push(s);
       else awaitingPartner.push(s);
     } else if (s.status === 'confirmed') {
       if (start <= now) {
         if (hasUserCompletedSession(s, myUid)) awaitingPartner.push(s);
+        else if (isSessionOn(s, now) && !s.completedBy?.length) onNow.push(s);
         else toComplete.push(s);
       } else {
         upcoming.push(s);
@@ -78,12 +88,13 @@ export const groupSessions = (sessions = [], myUid, now = Date.now()) => {
   const asc = (a, b) => (toDate(a.scheduledAt)?.getTime() || 0) - (toDate(b.scheduledAt)?.getTime() || 0);
   const desc = (a, b) => asc(b, a);
   needsResponse.sort(asc);
+  onNow.sort(asc);
   upcoming.sort(asc);
   awaitingPartner.sort(asc);
   toComplete.sort(asc);
   past.sort(desc);
 
-  return { needsResponse, upcoming, awaitingPartner, toComplete, past };
+  return { needsResponse, onNow, upcoming, awaitingPartner, toComplete, past };
 };
 
 const pad = (n) => String(n).padStart(2, '0');
