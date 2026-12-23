@@ -11,10 +11,10 @@ const MARGIN = 8;
  * @param {React.RefObject<HTMLElement>} anchorRef element the panel attaches to
  * @param {React.RefObject<HTMLElement>} panelRef  the floating panel
  * @param {boolean} open
- * @param {{ align?: 'left'|'right', offset?: number, matchWidth?: boolean }} [options]
+ * @param {{ align?: 'left'|'right', offset?: number, matchWidth?: boolean, limit?: number }} [options] `limit` is the tallest the panel is ever shown
  * @returns {{ top: number, left: number, width?: number, maxHeight: number, placement: 'top'|'bottom' } | null}
  */
-export const useAnchoredPosition = (anchorRef, panelRef, open, { align = 'left', offset = 8, matchWidth = false } = {}) => {
+export const useAnchoredPosition = (anchorRef, panelRef, open, { align = 'left', offset = 8, matchWidth = false, limit = Infinity } = {}) => {
   const [position, setPosition] = useState(null);
 
   const update = useCallback(() => {
@@ -26,7 +26,7 @@ export const useAnchoredPosition = (anchorRef, panelRef, open, { align = 'left',
     const viewportW = window.innerWidth;
     const viewportH = window.innerHeight;
     const width = matchWidth ? rect.width : panel.offsetWidth;
-    const height = panel.scrollHeight;
+    const height = Math.min(panel.scrollHeight, limit);
 
     const spaceBelow = viewportH - rect.bottom - offset - MARGIN;
     const spaceAbove = rect.top - offset - MARGIN;
@@ -39,7 +39,7 @@ export const useAnchoredPosition = (anchorRef, panelRef, open, { align = 'left',
     const left = Math.max(MARGIN, Math.min(preferredLeft, viewportW - width - MARGIN));
 
     setPosition({ top, left, width: matchWidth ? rect.width : undefined, maxHeight, placement });
-  }, [anchorRef, panelRef, align, offset, matchWidth]);
+  }, [anchorRef, panelRef, align, offset, matchWidth, limit]);
 
   useLayoutEffect(() => {
     if (!open) return undefined;

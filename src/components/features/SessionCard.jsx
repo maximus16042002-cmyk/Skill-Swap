@@ -78,7 +78,7 @@ const SessionCard = ({ session, onReview, compact = false, index = 0 }) => {
       const updated = await updateSessionStatus(session.id, status, { uid, fullName: me?.fullName });
       if (status === 'completed') {
         if (updated?.status === 'completed') {
-          celebrate('big');
+          celebrate();
           toast.celebrate('Session complete! 🎉', {
             description: 'Both of you confirmed! Leave a review to earn XP and help your partner.',
             action: onReview ? { label: 'Write review', onClick: () => onReview({ ...session, ...updated, status: 'completed' }) } : undefined,

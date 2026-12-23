@@ -25,7 +25,7 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
 
     // Navigate to Discover and filter
     await page.goto('/discover');
-    await expect(page.getByRole('heading', { name: /Discover/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Find someone to swap with/i })).toBeVisible();
 
     // Navigate to Achievements and open Certificate modal
     await page.goto('/achievements');

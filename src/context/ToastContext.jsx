@@ -11,13 +11,6 @@ const ICONS = {
   celebrate: PartyPopper,
 };
 
-const TONES = {
-  success: 'text-emerald-500',
-  error: 'text-rose-500',
-  info: 'text-brand-500',
-  celebrate: 'text-amber-400',
-};
-
 /**
  * Lightweight toast system: toast.success('Saved'), toast.error(err.message),
  * toast.info(title, { description, action: { label, onClick } }).
@@ -53,31 +46,31 @@ export const ToastProvider = ({ children }) => {
     <ToastContext.Provider value={api}>
       {children}
       {createPortal(
-        <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[90] flex flex-col items-center gap-2 px-4 sm:bottom-6 sm:right-6 sm:left-auto sm:items-end" aria-live="polite">
+        <div className="pointer-events-none fixed inset-x-0 bottom-20 z-[90] flex flex-col items-center gap-2 px-4 lg:bottom-6 lg:left-auto lg:right-2 lg:items-end" aria-live="polite">
           {toasts.map((t) => {
             const Icon = ICONS[t.type] || Info;
             return (
               <div
                 key={t.id}
-                className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3.5 pr-2.5 shadow-lift backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/95 transition-all duration-300 ease-out animate-in fade-in slide-in-from-bottom-2"
+                className="animate-fadeIn pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl bg-ink py-3 pl-4 pr-2 text-page shadow-lift"
                 role={t.type === 'error' ? 'alert' : 'status'}
               >
-                {t.avatar || <Icon size={20} className={`mt-0.5 shrink-0 ${TONES[t.type]}`} />}
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">{t.title}</p>
-                  {t.description && <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t.description}</p>}
+                {t.avatar || <Icon size={20} className="mt-0.5 shrink-0" aria-hidden="true" />}
+                <div className="min-w-0 flex-1 py-px">
+                  <p className="text-base font-semibold leading-snug">{t.title}</p>
+                  {t.description && <p className="mt-0.5 text-[15px] leading-snug opacity-80">{t.description}</p>}
                   {t.action && (
                     <button
                       type="button"
                       onClick={() => { t.action.onClick(); dismiss(t.id); }}
-                      className="mt-2 text-xs font-bold text-brand-600 hover:underline dark:text-brand-400"
+                      className="mt-1 min-h-9 text-[15px] font-semibold underline underline-offset-4"
                     >
-                      {t.action.label} →
+                      {t.action.label}
                     </button>
                   )}
                 </div>
-                <button type="button" onClick={() => dismiss(t.id)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10" aria-label="Dismiss notification">
-                  <X size={14} />
+                <button type="button" onClick={() => dismiss(t.id)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg opacity-70 hover:opacity-100" aria-label="Dismiss notification">
+                  <X size={18} />
                 </button>
               </div>
             );

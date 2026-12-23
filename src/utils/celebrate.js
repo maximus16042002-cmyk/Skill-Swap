@@ -1,21 +1,28 @@
 /**
- * Confetti bursts for milestone moments (accepted swaps, completed sessions,
- * new badges). Lazy-loaded so it never weighs on the initial bundle.
+ * A handful of paper arrows, the same shape and colours as a swap, for the few
+ * moments worth marking (a finished session, a review). Loaded only when used,
+ * and skipped for anyone who asked for less motion.
  */
-const COLORS = ['#3b82f6', '#8b5cf6', '#f43f5e', '#f59e0b', '#fde68a'];
+const COLORS = ['#ff7a59', '#14724a'];
+const ARROW = 'M0 0H9L14 5L9 10H0Z';
 
-export const celebrate = async (intensity = 'normal') => {
+export const celebrate = async () => {
   if (typeof window === 'undefined') return;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   try {
     const { default: confetti } = await import('canvas-confetti');
-    const count = intensity === 'big' ? 220 : 120;
-    confetti({ particleCount: count, spread: 80, origin: { y: 0.7 }, colors: COLORS, zIndex: 100, scalar: 0.9 });
-    if (intensity === 'big') {
-      setTimeout(() => confetti({ particleCount: 80, angle: 60, spread: 60, origin: { x: 0, y: 0.75 }, colors: COLORS, zIndex: 100 }), 180);
-      setTimeout(() => confetti({ particleCount: 80, angle: 120, spread: 60, origin: { x: 1, y: 0.75 }, colors: COLORS, zIndex: 100 }), 320);
-    }
-  } catch (err) {
+    confetti({
+      particleCount: 36,
+      spread: 70,
+      startVelocity: 32,
+      ticks: 120,
+      origin: { y: 0.7 },
+      colors: COLORS,
+      shapes: [confetti.shapeFromPath({ path: ARROW })],
+      scalar: 1.3,
+      zIndex: 100,
+    });
+  } catch {
     // Decorative only
   }
 };

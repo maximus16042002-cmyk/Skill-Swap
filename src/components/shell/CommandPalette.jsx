@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, CornerDownLeft, Moon, Sun, LogOut, CalendarPlus, UserPen, ArrowLeftRight, ArrowRight } from 'lucide-react';
+import { Search, Moon, Sun, LogOut, CalendarPlus, UserPen, ArrowLeftRight } from 'lucide-react';
 import { ALL_NAV_ITEMS, ADMIN_NAV_ITEM } from '../../layouts/navigation';
 import { useAppData } from '../../context/AppDataContext';
 import { useAuth } from '../../context/AuthContext';
@@ -105,32 +105,32 @@ const CommandPalette = ({ open, onClose, onSignOut }) => {
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[12vh]" onKeyDown={onKeyDown}>
-          <motion.div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div className="absolute inset-0 bg-ink-950/60" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Command palette"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-            className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-slate-900"
+            aria-label="Search"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.16 }}
+            className="relative w-full max-w-xl overflow-hidden rounded-xl border border-line bg-paper text-ink shadow-lift"
           >
-            <div className="flex items-center gap-3 border-b border-slate-100 px-4 dark:border-white/[0.06]">
-              <Search size={18} className="text-slate-400" />
+            <div className="flex items-center gap-3 border-b border-line px-4">
+              <Search size={20} className="text-muted" aria-hidden="true" />
               <input
                 ref={inputRef}
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search students, skills, pages or actions…"
-                className="h-14 flex-1 bg-transparent text-sm text-slate-900 placeholder-slate-400 outline-none dark:text-white"
+                placeholder="Search students, skills or pages"
+                className="h-14 min-w-0 flex-1 bg-transparent text-lg text-ink outline-none placeholder:text-muted"
                 aria-label="Search"
               />
               <Kbd>Esc</Kbd>
             </div>
             <div ref={listRef} className="max-h-[50vh] overflow-y-auto p-2">
               {results.length === 0 && (
-                <p className="px-4 py-10 text-center text-sm text-slate-500">No results for “{q}”. Try a skill like “Python” or “Figma”.</p>
+                <p className="px-4 py-10 text-center text-base text-muted">Nothing found for “{q}”. Try a skill, like Python or Figma.</p>
               )}
               {results.map((item, i) => {
                 const header = item.type !== lastType ? item.type : null;
@@ -138,35 +138,31 @@ const CommandPalette = ({ open, onClose, onSignOut }) => {
                 const Icon = item.icon;
                 return (
                   <React.Fragment key={item.id}>
-                    {header && <p className="px-3 pb-1 pt-3 text-[10px] font-black text-slate-400">{header}</p>}
+                    {header && <p className="px-3 pb-1 pt-3 text-sm font-semibold text-muted">{header}</p>}
                     <button
                       type="button"
                       data-index={i}
                       onMouseMove={() => setActive(i)}
                       onClick={() => run(item)}
-                      className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors ${i === active ? 'bg-brand-50 dark:bg-brand-500/15' : ''}`}
+                      className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left ${i === active ? 'bg-sunk' : ''}`}
                     >
                       {item.student ? (
                         <Avatar name={item.student.fullName} uid={item.student.uid} avatarId={item.student.avatar} size="sm" />
                       ) : (
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
-                          {Icon && <Icon size={16} />}
-                        </span>
+                        Icon && <Icon size={20} className="mx-2 shrink-0 text-muted" aria-hidden="true" />
                       )}
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-bold text-slate-800 dark:text-slate-100">{item.label}</span>
-                        {item.hint && <span className="block truncate text-xs text-slate-500">{item.hint}</span>}
+                        <span className="block truncate text-base font-medium">{item.label}</span>
+                        {item.hint && <span className="block truncate text-[15px] text-muted">{item.hint}</span>}
                       </span>
-                      {i === active ? <CornerDownLeft size={14} className="text-brand-500" /> : <ArrowRight size={14} className="text-slate-300 dark:text-slate-600" />}
                     </button>
                   </React.Fragment>
                 );
               })}
             </div>
-            <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 text-[11px] text-slate-400 dark:border-white/[0.06]">
-              <span className="flex items-center gap-1.5"><Kbd>↑</Kbd><Kbd>↓</Kbd> navigate <Kbd>↵</Kbd> open</span>
-              <span>Skill Swap</span>
-            </div>
+            <p className="hidden items-center gap-1.5 border-t border-line px-4 py-3 text-sm text-muted sm:flex">
+              <Kbd>↑</Kbd><Kbd>↓</Kbd> to move, <Kbd>Enter</Kbd> to open
+            </p>
           </motion.div>
         </div>
       )}

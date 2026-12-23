@@ -408,14 +408,35 @@ export const subscribeToStudents = (currentUid, onData, onError) => {
     onData(withDemoPadding([], currentUid));
     return () => {};
   }
-  return onSnapshot(
+  // The first snapshot can be the browser's own cache, which may hold only a few
+  // people. Let the server confirm it before filling up with samples, but don't
+  // wait long: offline, the cache is all there is.
+  let wait = null;
+  let shown = false;
+  const unsubscribe = onSnapshot(
     collection(db, 'users'),
-    (snap) => onData(withDemoPadding(snap.docs.map(mapStudentDoc), currentUid)),
+    { includeMetadataChanges: true },
+    (snap) => {
+      if (shown && !snap.docChanges().length) return;
+      clearTimeout(wait);
+      const profiles = snap.docs.map(mapStudentDoc);
+      const publish = () => {
+        shown = true;
+        onData(withDemoPadding(profiles, currentUid));
+      };
+      if (!shown && snap.metadata.fromCache && profiles.length <= DEMO_PADDING_THRESHOLD) wait = setTimeout(publish, 2500);
+      else publish();
+    },
     (err) => {
+      clearTimeout(wait);
       onError?.(err);
       onData(withDemoPadding([], currentUid));
     }
   );
+  return () => {
+    clearTimeout(wait);
+    unsubscribe();
+  };
 };
 
 /** Sample profiles stop being shown once this many real students have joined. */

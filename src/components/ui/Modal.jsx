@@ -11,11 +11,11 @@ const WIDTHS = {
 };
 
 /**
- * Accessible animated dialog. Renders as a bottom sheet on phones and a
- * centred card on larger screens. Escape and backdrop click close it, focus
- * moves into the dialog and returns to the trigger on close.
+ * Accessible dialog. A bottom sheet on phones, a centred panel on larger
+ * screens. Escape and backdrop click close it, focus moves into the dialog,
+ * Tab stays inside it, and focus returns to the trigger on close.
  */
-const Modal = ({ open, onClose, title, subtitle, icon: Icon, children, footer, size = 'md', dismissible = true }) => {
+const Modal = ({ open, onClose, title, subtitle, children, footer, size = 'md', dismissible = true }) => {
   const titleId = useId();
   const panelRef = useRef(null);
   const lastFocus = useRef(null);
@@ -25,6 +25,14 @@ const Modal = ({ open, onClose, title, subtitle, icon: Icon, children, footer, s
     lastFocus.current = document.activeElement;
     const onKey = (e) => {
       if (e.key === 'Escape' && dismissible) onClose?.();
+      if (e.key !== 'Tab' || !panelRef.current?.contains(document.activeElement)) return;
+      const stops = [...panelRef.current.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]')];
+      if (!stops.length) return;
+      const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+      if (document.activeElement === edge || document.activeElement === panelRef.current) {
+        e.preventDefault();
+        (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+      }
     };
     document.addEventListener('keydown', onKey);
     const prevOverflow = document.body.style.overflow;
@@ -46,7 +54,7 @@ const Modal = ({ open, onClose, title, subtitle, icon: Icon, children, footer, s
       {open && (
         <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4" role="presentation">
           <motion.div
-            className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-ink-950/60"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -58,40 +66,34 @@ const Modal = ({ open, onClose, title, subtitle, icon: Icon, children, footer, s
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
             tabIndex={-1}
-            className={`relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl border border-slate-200/80 bg-white shadow-2xl outline-none dark:border-white/10 dark:bg-slate-900 sm:rounded-3xl ${WIDTHS[size] || WIDTHS.md}`}
-            initial={{ opacity: 0, y: 40, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 30, scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            className={`on-paper relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-paper text-ink shadow-lift outline-none sm:rounded-2xl ${WIDTHS[size] || WIDTHS.md}`}
+            initial={{ opacity: 0, y: 32 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.24, ease: [0.2, 0.9, 0.2, 1] }}
           >
-            <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-300 dark:bg-white/15 sm:hidden" />
             {(title || dismissible) && (
-              <div className="flex items-start gap-3 border-b border-slate-100 px-5 pb-4 pt-4 dark:border-white/[0.06] sm:px-6 sm:pt-5">
-                {Icon && (
-                  <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-carmel-600 text-white shadow-glow-brand">
-                    <Icon size={18} />
-                  </span>
-                )}
+              <div className="flex items-start gap-3 border-b border-line px-5 pb-4 pt-5 sm:px-6">
                 <div className="min-w-0 flex-1">
-                  {title && <h2 id={titleId} className="text-lg font-black tracking-tight text-slate-900 dark:text-white">{title}</h2>}
-                  {subtitle && <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>}
+                  {title && <h2 id={titleId} className="text-2xl font-bold leading-tight">{title}</h2>}
+                  {subtitle && <p className="mt-1.5 text-base text-muted">{subtitle}</p>}
                 </div>
                 {dismissible && (
                   <button
                     type="button"
                     data-close
                     onClick={onClose}
-                    className="rounded-xl p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
+                    className="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-sunk hover:text-ink"
                     aria-label="Close dialog"
                   >
-                    <X size={18} />
+                    <X size={20} />
                   </button>
                 )}
               </div>
             )}
             <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
             {footer && (
-              <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-4 dark:border-white/[0.06] dark:bg-white/[0.02] sm:flex-row sm:justify-end sm:px-6">
+              <div className="flex gap-2 border-t border-line px-5 py-4 [&>*:last-child]:flex-1 sm:justify-end sm:px-6 sm:[&>*:last-child]:flex-none">
                 {footer}
               </div>
             )}

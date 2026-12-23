@@ -1,29 +1,10 @@
 import React from 'react';
 import { Navigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Loader2, Repeat } from 'lucide-react';
-import { APP_NAME } from '../../utils/constants';
+import { LoadingMark } from '../ui/Logo';
 import { isReservedAdminEmail } from '../../services/authService';
 
-/**
- * Loading screen rendered while Firebase determines initial session state
- */
-const AuthLoadingScreen = () => {
-  return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4 transition-colors">
-      <div className="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-900/30 ring-1 ring-gold-500/30 mb-4 animate-pulse">
-        <Repeat size={24} />
-      </div>
-      <div className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1">
-        <Loader2 size={16} className="animate-spin text-brand-600 dark:text-brand-400" />
-        <span>Checking your session...</span>
-      </div>
-      <p className="text-xs text-slate-400 dark:text-slate-500">
-        Connecting to {APP_NAME} secure authentication
-      </p>
-    </div>
-  );
-};
+const AuthLoadingScreen = () => <LoadingMark className="min-h-screen" />;
 
 /**
  * ProtectedRoute: Enforces authentication for protected student routes

@@ -142,3 +142,21 @@ export const safeUrl = (url) => {
     return null;
   }
 };
+
+/** "Figma", "Figma and Python", "Figma, Python and SQL", "Figma, Python and 3 more" */
+export const joinWords = (words = [], max = Infinity) => {
+  const rest = words.length - max;
+  const shown = rest > 0 ? [...words.slice(0, max), `${rest} more`] : words;
+  return shown.length < 2 ? shown.join('') : `${shown.slice(0, -1).join(', ')} and ${shown[shown.length - 1]}`;
+};
+
+/** "45 minutes", "1 hour", "1 hour 30 minutes" */
+export const formatLength = (minutes) => {
+  const m = Number(minutes) || 0;
+  const hours = Math.floor(m / 60);
+  const rest = m % 60;
+  return [hours && pluralize(hours, 'hour'), (rest || !hours) && pluralize(rest, 'minute')].filter(Boolean).join(' ');
+};
+
+/** "Tomorrow at 4:30 pm" */
+export const dayAndTime = (value) => (toDate(value) ? `${dayLabel(value)} at ${formatTime(value)}` : '');

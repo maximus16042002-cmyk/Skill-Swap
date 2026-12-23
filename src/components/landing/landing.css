@@ -1,0 +1,111 @@
+/* The landing headline is the swap slip at full size: one arrow comes in from
+   the left edge of the page, the other goes back out to the right. */
+.hero-slip {
+  --size: clamp(2.6rem, 13.4vw, 5.6rem);
+  --cut: 0.62em;
+  --edge-gap: max(clamp(1rem, 3.2vw, 2rem), calc(50vw - 632px + clamp(1rem, 3.2vw, 2rem)));
+  display: grid;
+  gap: clamp(5px, 0.6vw, 9px);
+  font-size: var(--size);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+.hero-get,
+.hero-give {
+  display: block;
+  padding-block: 0.3em 0.36em;
+}
+.hero-get {
+  margin-right: 4vw;
+  padding-left: var(--edge-gap);
+  padding-right: calc(var(--cut) + 0.1em);
+  background: rgb(var(--get));
+  color: rgb(var(--on-get));
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, 0 100%);
+}
+.hero-give {
+  margin-left: 4vw;
+  padding-left: calc(var(--cut) + 0.1em);
+  padding-right: var(--edge-gap);
+  background: rgb(var(--give));
+  color: rgb(var(--on-give));
+  text-align: right;
+  clip-path: polygon(100% 0, var(--cut) 0, 0 50%, var(--cut) 100%, 100% 100%);
+}
+.hero-slip .line { display: block; }
+@media (min-width: 760px) {
+  .hero-slip {
+    --size: clamp(4rem, 7.55vw, 7.4rem);
+    --cut: 0.72em;
+  }
+  .hero-slip .line { display: inline; }
+  .hero-get { margin-right: max(5vw, calc(50vw - 590px)); }
+  .hero-give { margin-left: max(5vw, calc(50vw - 590px)); }
+}
+
+/* The week, told in the same arrows */
+.step {
+  --cut: 26px;
+  position: relative;
+  width: 100%;
+  padding-block: 1.05rem 1.15rem;
+}
+.step > * { position: relative; }
+.step-out {
+  padding-left: calc(var(--cut) + 1rem);
+  padding-right: 1.25rem;
+  clip-path: polygon(100% 0, var(--cut) 0, 0 50%, var(--cut) 100%, 100% 100%);
+}
+.step-in {
+  padding-left: 1.25rem;
+  padding-right: calc(var(--cut) + 1rem);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, 0 100%);
+}
+.step-both {
+  padding-inline: calc(var(--cut) + 1rem);
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%);
+}
+.step-open { background: rgb(var(--edge) / 0.65); }
+.step-open::before {
+  content: '';
+  position: absolute;
+  inset: 1.5px 2px;
+  background: rgb(var(--page));
+  clip-path: inherit;
+}
+
+/* Two rows of skills that pass each other while the page scrolls */
+.lane {
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: clamp(2.5rem, 6.4vw, 5rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+.lane-track { display: inline-flex; will-change: transform; }
+.lane-copy { flex: none; }
+.lane-copy > span { padding-inline: 0.28em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-get { animation: arrive-get 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hero-give { animation: arrive-give 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+
+  /* The two arrows keep going their own way as you scroll past them */
+  @supports (animation-timeline: scroll()) {
+    .hero-pass-get { animation: pass-get linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+    .hero-pass-give { animation: pass-give linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+  }
+  @supports (animation-timeline: view()) {
+    .step-in, .step-out { animation: linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+    .step-in { animation-name: step-in; }
+    .step-out { animation-name: step-out; }
+  }
+}
+@keyframes arrive-get { from { transform: translateX(-5vw); } }
+@keyframes arrive-give { from { transform: translateX(5vw); } }
+@keyframes pass-get { to { transform: translateX(4vw); } }
+@keyframes pass-give { to { transform: translateX(-4vw); } }
+@keyframes step-in { from { transform: translateX(-7%); } }
+@keyframes step-out { from { transform: translateX(7%); } }

@@ -3,7 +3,6 @@
  */
 
 export const APP_NAME = 'Skill Swap';
-export const HERO_TAGLINE = 'Find Skills. Share Skills. Grow Together.';
 
 export const SPRINT_INFO = {
   currentSprint: 'Sprint 12',
@@ -91,13 +90,6 @@ export const COURSES = [
   'MBA (Business Administration)',
   'MA (Master of Arts)',
   'Other',
-];
-
-export const NAV_LINKS = [
-  { name: 'Dashboard', path: '/dashboard' },
-  { name: 'Discover', path: '/discover' },
-  { name: 'Requests', path: '/requests' },
-  { name: 'Profile', path: '/profile' },
 ];
 
 // Sample students used in demo mode

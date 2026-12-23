@@ -1,3 +1,6 @@
+/** Reads a colour set in src/index.css, so one class works in light and dark. */
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -8,98 +11,76 @@ export default {
   theme: {
     extend: {
       colors: {
+        // What each colour means:
+        //   get  (coral)  something you learn, taught by them
+        //   give (green)  something you teach them
+        // Everything else is ink on paper.
+        page: token('page'),
+        paper: token('paper'),
+        sunk: token('sunk'),
+        muted: token('muted'),
+        line: token('line'),
+        edge: token('edge'),
+        get: { DEFAULT: token('get'), on: token('on-get'), text: token('get-text'), soft: token('get-soft') },
+        give: { DEFAULT: token('give'), on: token('on-give'), text: token('give-text'), soft: token('give-soft') },
+        ink: { DEFAULT: token('ink'), 900: '#18231c', 950: '#0f1712' },
+
+        // Older pages still use these names. The values follow the new palette
+        // so nothing on those pages falls back to the old blue and purple.
+        slate: {
+          50: '#f5f8f4', 100: '#ebf1ea', 200: '#d6e0d7', 300: '#b7c5b9', 400: '#90a294',
+          500: '#5f7165', 600: '#46564b', 700: '#324036', 800: '#233028', 900: '#18231c', 950: '#0f1712',
+        },
         brand: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
-          950: '#0f172a',
+          50: '#eef4ee', 100: '#dde9df', 200: '#c2d5c6', 300: '#a9c6b0', 400: '#8fb59a',
+          500: '#4c7159', 600: '#2c4a38', 700: '#213a2b', 800: '#1a2e22', 900: '#15261c', 950: '#0f1b14',
+        },
+        violet: {
+          50: '#eef4ee', 100: '#dde9df', 200: '#c2d5c6', 300: '#a9c6b0', 400: '#8fb59a',
+          500: '#4c7159', 600: '#2c4a38', 700: '#213a2b', 800: '#1a2e22', 900: '#15261c', 950: '#0f1b14',
         },
         carmel: {
-          50: '#fff1f2',
-          100: '#ffe4e6',
-          200: '#fecdd3',
-          300: '#fda4af',
-          400: '#fb7185',
-          500: '#f43f5e',
-          600: '#e11d48',
-          700: '#be123c',
-          800: '#9f1239',
-          900: '#881337',
-          950: '#4c0519',
+          50: '#fff1ec', 100: '#ffe2d8', 200: '#ffcab9', 300: '#ffab92', 400: '#ff8a6c',
+          500: '#f2664a', 600: '#c2472d', 700: '#a03822', 800: '#7f2e1e', 900: '#66281c', 950: '#38130c',
+        },
+        emerald: {
+          50: '#ebf5ee', 100: '#d4ebdb', 200: '#b0dabd', 300: '#8bd3a8', 400: '#57b581',
+          500: '#2c9562', 600: '#1a7a4c', 700: '#146a44', 800: '#125134', 900: '#10432c', 950: '#07261a',
         },
         gold: {
-          50: '#fffbeb',
-          100: '#fef3c7',
-          200: '#fde68a',
-          300: '#fcd34d',
-          400: '#fbbf24',
-          500: '#f59e0b',
-          600: '#d97706',
-          700: '#b45309',
-          800: '#92400e',
-          900: '#78350f',
-          950: '#451a03',
-        },
-        ink: {
-          900: '#0b1120',
-          950: '#060a14',
+          50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d', 400: '#fbbf24', 500: '#f59e0b',
+          600: '#d97706', 700: '#b45309', 800: '#92400e', 900: '#78350f', 950: '#451a03',
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        sans: ['Gabarito', '"Gabarito Fallback"', 'system-ui', 'sans-serif'],
+        display: ['Gabarito', '"Gabarito Fallback"', 'system-ui', 'sans-serif'],
       },
+      // Gabarito is a heavy face. Its 900 is only right for posters.
+      fontWeight: { black: '700' },
+      borderRadius: { xl: '10px', '2xl': '12px', '3xl': '16px' },
       boxShadow: {
-        'glow-brand': '0 0 0 1px rgba(59,130,246,0.25), 0 8px 32px -8px rgba(37,99,235,0.45)',
-        'glow-carmel': '0 0 0 1px rgba(244,63,94,0.25), 0 8px 32px -8px rgba(225,29,72,0.45)',
-        'glow-gold': '0 0 0 1px rgba(245,158,11,0.3), 0 8px 32px -8px rgba(245,158,11,0.45)',
-        card: '0 1px 2px rgba(15,23,42,0.04), 0 4px 16px -4px rgba(15,23,42,0.08)',
-        'card-dark': '0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 24px -12px rgba(0,0,0,0.6)',
-        lift: '0 18px 48px -16px rgba(15,23,42,0.35)',
+        card: 'none',
+        'card-dark': 'none',
+        'glow-brand': 'none',
+        'glow-carmel': 'none',
+        'glow-gold': 'none',
+        lift: '0 12px 32px -12px rgb(15 23 18 / 0.35)',
       },
+      maxWidth: { wrap: '1200px' },
       keyframes: {
         shimmer: {
           '0%': { backgroundPosition: '-400px 0' },
           '100%': { backgroundPosition: '400px 0' },
         },
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-6px)' },
-        },
-        'gradient-x': {
-          '0%, 100%': { backgroundPosition: '0% 50%' },
-          '50%': { backgroundPosition: '100% 50%' },
-        },
-        marquee: {
-          '0%': { transform: 'translateX(0)' },
-          '100%': { transform: 'translateX(-50%)' },
-        },
         'pulse-ring': {
           '0%': { transform: 'scale(0.9)', opacity: '0.7' },
           '100%': { transform: 'scale(1.6)', opacity: '0' },
         },
-        wiggle: {
-          '0%, 100%': { transform: 'rotate(0deg)' },
-          '20%': { transform: 'rotate(-12deg)' },
-          '40%': { transform: 'rotate(10deg)' },
-          '60%': { transform: 'rotate(-6deg)' },
-          '80%': { transform: 'rotate(4deg)' },
-        },
       },
       animation: {
         shimmer: 'shimmer 1.4s linear infinite',
-        float: 'float 5s ease-in-out infinite',
-        'gradient-x': 'gradient-x 6s ease infinite',
-        marquee: 'marquee 40s linear infinite',
         'pulse-ring': 'pulse-ring 1.6s cubic-bezier(0.2,0.6,0.4,1) infinite',
-        wiggle: 'wiggle 0.7s ease-in-out',
       },
     },
   },

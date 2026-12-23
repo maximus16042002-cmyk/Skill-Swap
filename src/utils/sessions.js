@@ -172,3 +172,21 @@ export const defaultProposalTime = (now = new Date()) => {
   d.setMinutes(0, 0, 0);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
+
+/**
+ * Who teaches in this session: 'me', 'them', or null when we can't tell.
+ * The swap request says it best; otherwise my own skill lists do.
+ */
+export const whoTeaches = (session, me, requests = []) => {
+  const key = (s) => String(s || '').trim().toLowerCase();
+  const has = (list) => (list || []).some((s) => key(s) === key(session?.skill));
+  if (!session?.skill || !me) return null;
+  const request = requests.find((r) => r.id === session.swapRequestId);
+  if (request) {
+    const iSent = request.senderId === me.uid;
+    if (has(request.offeredSkills)) return iSent ? 'me' : 'them';
+    if (has(request.requestedSkills)) return iSent ? 'them' : 'me';
+  }
+  if (has(me.skillsToLearn)) return 'them';
+  return has(me.skillsToTeach) ? 'me' : null;
+};

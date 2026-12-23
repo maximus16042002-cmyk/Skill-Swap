@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { AlarmClock, Radio, MapPin, Video, X, ArrowRight } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
 import { getSessionEnd, otherParticipantName } from '../../utils/sessions';
 import { toDate, formatTime, firstName, safeUrl } from '../../utils/format';
@@ -36,44 +35,27 @@ const SessionReminder = () => {
   const minutes = Math.max(1, Math.round((start - now) / 60000));
   const partner = firstName(otherParticipantName(s, uid));
 
+  const link = s.mode === 'online' ? safeUrl(s.meetingLink) : null;
+  const go = 'inline-flex min-h-11 shrink-0 items-center rounded-lg bg-page px-3 text-[15px] font-semibold text-ink hover:bg-page/90';
+
   return (
-    <AnimatePresence>
-      <motion.div
-        key={s.id}
-        initial={{ height: 0, opacity: 0 }}
-        animate={{ height: 'auto', opacity: 1 }}
-        exit={{ height: 0, opacity: 0 }}
-        className={`overflow-hidden text-white ${live ? 'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600' : 'bg-gradient-to-r from-brand-700 via-violet-700 to-carmel-700'}`}
-        role="status"
-      >
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2 text-xs sm:text-sm lg:pl-72">
-          <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15">
-            {live ? <Radio size={15} /> : <AlarmClock size={15} />}
-            {live && <span className="absolute inset-0 animate-pulse-ring rounded-lg bg-white/30" />}
-          </span>
-          <p className="min-w-0 flex-1 truncate">
-            <strong className="font-black">{s.skill}</strong> with {partner}{' '}
-            {live ? <>is happening now · ends {formatTime(end)}</> : <>starts in <strong>{minutes} min</strong> ({formatTime(start)})</>}
-            <span className="hidden sm:inline">
-              {' · '}
-              {s.mode === 'online' ? <Video size={13} className="mb-0.5 inline" /> : <MapPin size={13} className="mb-0.5 inline" />} {s.venue}
-            </span>
-          </p>
-          {s.mode === 'online' && safeUrl(s.meetingLink) ? (
-            <a href={safeUrl(s.meetingLink)} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-black text-slate-900 hover:bg-amber-50">
-              Join <ArrowRight size={13} />
-            </a>
-          ) : (
-            <Link to="/sessions" className="flex shrink-0 items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-black text-slate-900 hover:bg-amber-50">
-              View <ArrowRight size={13} />
-            </Link>
-          )}
-          <button type="button" onClick={() => setDismissed((d) => new Set(d).add(s.id))} className="shrink-0 rounded-lg p-1 hover:bg-white/15" aria-label="Dismiss reminder">
-            <X size={15} />
-          </button>
-        </div>
-      </motion.div>
-    </AnimatePresence>
+    <div className="bg-ink text-page" role="status">
+      <div className="wrap flex items-center gap-3 py-0.5 text-[15px] leading-snug">
+        <p className="min-w-0 flex-1">
+          <strong className="font-semibold">{s.skill}</strong> with {partner}{' '}
+          {live ? `is on now, until ${formatTime(end)}` : `starts in ${minutes} min, at ${formatTime(start)}`}
+          {s.venue && <span className="hidden sm:inline">. {s.mode === 'online' ? 'Online' : s.venue}</span>}
+        </p>
+        {link ? (
+          <a href={link} target="_blank" rel="noopener noreferrer" className={go}>Join</a>
+        ) : (
+          <Link to="/sessions" className={go}>View</Link>
+        )}
+        <button type="button" onClick={() => setDismissed((d) => new Set(d).add(s.id))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg opacity-75 hover:opacity-100" aria-label="Dismiss reminder">
+          <X size={18} />
+        </button>
+      </div>
+    </div>
   );
 };
 

@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Plus } from 'lucide-react';
+import { buttonClass } from '../common/buttonStyles';
 import { useAnchoredPosition, anchoredStyle } from './useAnchoredPosition';
 import { suggestSkills } from '../../utils/skillCatalog';
 
@@ -23,7 +24,7 @@ const SkillInput = ({ onAdd, existing = [], extraSuggestions = [], placeholder =
 
   const showList = open && options.length > 0;
   // Portal + fixed positioning so the list is never clipped by the card around it.
-  const position = useAnchoredPosition(inputRef, listRef, showList, { offset: 6, matchWidth: true });
+  const position = useAnchoredPosition(inputRef, listRef, showList, { offset: 6, matchWidth: true, limit: 240 });
 
   const submit = async (skill) => {
     const clean = String(skill || '').trim();
@@ -66,7 +67,7 @@ const SkillInput = ({ onAdd, existing = [], extraSuggestions = [], placeholder =
           value={value}
           disabled={disabled || busy}
           onChange={(e) => { setValue(e.target.value); setOpen(true); setHighlight(0); }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => setOpen(Boolean(value))}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
@@ -80,23 +81,23 @@ const SkillInput = ({ onAdd, existing = [], extraSuggestions = [], placeholder =
           type="button"
           onClick={() => submit(value)}
           disabled={!value.trim() || busy || disabled}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 text-sm font-bold text-white transition hover:bg-brand-500 disabled:opacity-40"
+          className={buttonClass({ variant: 'outline' })}
         >
-          <Plus size={16} /> Add
+          Add
         </button>
       </div>
       {showList && createPortal(
-        <ul ref={listRef} style={{ ...anchoredStyle(position), maxHeight: Math.min(240, position?.maxHeight ?? 240) }} className="z-[75] overflow-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lift dark:border-white/10 dark:bg-slate-900" role="listbox">
+        <ul ref={listRef} style={{ ...anchoredStyle(position), maxHeight: Math.min(240, position?.maxHeight ?? 240) }} className="z-[75] overflow-auto rounded-xl border border-line bg-paper p-1.5 text-ink shadow-lift" role="listbox">
           {options.map((opt, i) => (
             <li key={opt} role="option" aria-selected={i === highlight}>
               <button
                 type="button"
                 onMouseDown={(e) => { e.preventDefault(); submit(opt); }}
                 onMouseEnter={() => setHighlight(i)}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm ${i === highlight ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200' : 'text-slate-700 dark:text-slate-300'}`}
+                className={`flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-base ${i === highlight ? 'bg-sunk' : ''}`}
               >
                 {opt}
-                <Plus size={14} className="opacity-50" />
+                <Plus size={16} className="text-muted" aria-hidden="true" />
               </button>
             </li>
           ))}

@@ -27,11 +27,11 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     const response = await page.goto('/');
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(/Skill Swap/i);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Find Skills/i);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/You teach me Figma/i);
 
     // Primary hero CTAs exist and link properly
-    await expect(page.getByRole('link', { name: /Get Started/i }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: /Explore Skills/i }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /Join with your college email/i }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /Try it first/i }).first()).toBeVisible();
 
     // Check every rendered image loaded cleanly
     const brokenImages = await page.evaluate(() => {

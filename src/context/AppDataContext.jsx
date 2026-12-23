@@ -17,7 +17,6 @@ import { subscribeToAnnouncements } from '../services/announcementService';
 import { aggregateRatings, indexReviews, computeXp, getLevelInfo, buildAchievementContext, evaluateAchievements } from '../utils/gamification';
 import { groupSessions } from '../utils/sessions';
 import { toMillis } from '../utils/format';
-import { celebrate } from '../utils/celebrate';
 import { readPreference } from '../utils/preferences';
 
 const AppDataContext = createContext(null);
@@ -205,7 +204,6 @@ export const AppDataProvider = ({ children }) => {
     if (previous) {
       const fresh = derived.achievements.filter((a) => a.unlocked && !previous.includes(a.id));
       if (fresh.length) {
-        celebrate('big');
         fresh.slice(0, 2).forEach((a) => toast.celebrate(`Badge unlocked: ${a.name}`, {
           description: a.description,
           action: { label: 'View achievements', onClick: () => navigate('/achievements') },
