@@ -72,7 +72,7 @@ const RequestRow = ({ request, uid, avatar, busy, justSaidYes, onAnswer, onWithd
         <Avatar name={name} uid={id} avatarId={avatar} size="md" />
         <div className="min-w-0">
           <h2 className="text-xl font-bold leading-tight [overflow-wrap:anywhere]"><Link to={`/student/${id}`} className={NAME_LINK}>{name}</Link></h2>
-          <p className="mt-0.5 text-base leading-snug text-muted">
+          <p className="mt-0.5 text-base leading-snug text-muted [overflow-wrap:anywhere]">
             {shortCourse(course)}
             <span className="block">{whatHappened(request, incoming, them)}</span>
           </p>

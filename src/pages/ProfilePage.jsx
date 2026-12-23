@@ -134,10 +134,11 @@ const ProfilePage = () => {
   const save = async () => {
     const links = Object.fromEntries(Object.entries(form.links).map(([k, v]) => [k, v.trim().slice(0, 200)]));
     const badLink = Object.keys(links).find((k) => links[k] && !/^https?:\/\//i.test(links[k]));
-    if (form.fullName.trim().length < 2 || badLink) {
-      setErrors(badLink ? { [badLink]: 'Start this with https://' } : { fullName: 'Enter your full name' });
+    const noName = form.fullName.trim().length < 2;
+    if (noName || badLink) {
+      setErrors({ ...(noName && { fullName: 'Enter your full name' }), ...(badLink && { [badLink]: 'Start this with https://' }) });
       openTab('profile');
-      setTimeout(() => document.getElementById(badLink ? `link-${badLink}` : 'full-name')?.focus(), 50);
+      setTimeout(() => document.getElementById(noName ? 'full-name' : `link-${badLink}`)?.focus(), 50);
       return;
     }
     const payload = {

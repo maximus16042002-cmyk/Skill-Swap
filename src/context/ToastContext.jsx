@@ -56,7 +56,7 @@ export const ToastProvider = ({ children }) => {
                 role={t.type === 'error' ? 'alert' : 'status'}
               >
                 {t.avatar || <Icon size={20} className="mt-0.5 shrink-0" aria-hidden="true" />}
-                <div className="min-w-0 flex-1 py-px">
+                <div className="min-w-0 flex-1 py-px [overflow-wrap:anywhere]">
                   <p className="text-base font-semibold leading-snug">{t.title}</p>
                   {t.description && <p className="mt-0.5 text-[15px] leading-snug opacity-80">{t.description}</p>}
                   {t.action && (

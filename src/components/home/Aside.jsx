@@ -125,7 +125,7 @@ export const Notice = () => {
   const { announcements: [news] } = useAppData();
   if (!news) return null;
   return (
-    <aside aria-label="Notice" className="rounded-lg bg-sunk px-5 py-4 text-base">
+    <aside aria-label="Notice" className="rounded-lg bg-sunk px-5 py-4 text-base [overflow-wrap:anywhere]">
       {news.tone !== 'info' && ANNOUNCEMENT_KINDS[news.tone] && <Pill tone="strong" className="mb-2">{ANNOUNCEMENT_KINDS[news.tone]}</Pill>}
       <p className="text-lg font-bold leading-snug">{news.title}</p>
       {news.body && <p className="mt-1">{news.body}</p>}
