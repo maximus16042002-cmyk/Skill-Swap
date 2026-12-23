@@ -270,7 +270,7 @@ export const Tabs = ({ tabs, value, onChange, layoutId = 'tabs', className = '',
 // Page header
 // -----------------------------------------------------------------
 export const PageHeader = ({ title, description, actions }) => (
-  <div className="mb-6 flex flex-col gap-5 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+  <div className="mb-6 flex flex-col gap-5 sm:mb-8 md:flex-row md:items-end md:justify-between">
     <div className="min-w-0">
       <h1 className="text-[2.25rem] font-bold leading-[1.05] text-ink sm:text-[3rem]">{title}</h1>
       {description && <p className="mt-2.5 max-w-2xl text-lg text-muted">{description}</p>}

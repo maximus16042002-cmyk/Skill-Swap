@@ -24,7 +24,7 @@ import {
 } from 'firebase/firestore';
 import { mapFirestoreError } from './firestoreService.js';
 import { notify } from './notificationService.js';
-import { formatDateTime, toDate } from '../utils/format.js';
+import { dayAndTime, toDate } from '../utils/format.js';
 import { otherParticipantId } from '../utils/sessions.js';
 
 /**
@@ -111,7 +111,7 @@ export const proposeSession = async ({ request, me, skill, scheduledAt, duration
       actorName: me.fullName,
       type: 'session_proposed',
       title: `${me.fullName} proposed a ${cleanSkill} session`,
-      body: `${formatDateTime(when)} · ${payload.venue}`,
+      body: `${dayAndTime(when)}, ${payload.venue}`,
       link: '/sessions',
     });
     return { id: ref.id, ...payload, partnerName };
@@ -124,8 +124,8 @@ const STATUS_COPY = {
   confirmed: { type: 'session_confirmed', title: (n, s) => `${n} confirmed your ${s} session`, body: 'See you there!' },
   declined: { type: 'session_declined', title: (n, s) => `${n} can't make the ${s} session`, body: 'Try proposing a different time.' },
   cancelled: { type: 'session_cancelled', title: (n, s) => `${n} cancelled the ${s} session`, body: 'You can propose a new time from Sessions.' },
-  completed: { type: 'session_completed', title: (n, s) => `${n} confirmed your ${s} session complete`, body: 'You both said it\'s done. Write a review to earn XP.' },
-  completed_pending: { type: 'session_completed', title: (n, s) => `${n} marked your ${s} session complete`, body: 'If you met, press "Mark as done" on Sessions too.' },
+  completed: { type: 'session_completed', title: (n, s) => `${n} also marked your ${s} session as done`, body: 'You both said it\'s done. Write a review to earn XP.' },
+  completed_pending: { type: 'session_completed', title: (n, s) => `${n} marked your ${s} session as done`, body: 'If you met, press "Mark as done" on Sessions too.' },
 };
 
 /**
@@ -150,7 +150,7 @@ export const updateSessionStatus = async (sessionId, nextStatus, me) => {
 
   if (!allowed) throw new Error(`A ${from} session can't be marked ${nextStatus} by you.`);
   if (nextStatus === 'completed' && (toDate(session.scheduledAt)?.getTime() || 0) > Date.now()) {
-    throw new Error('You can mark a session complete once it has started.');
+    throw new Error('You can mark a session as done once it has started.');
   }
 
   let effectiveStatus = nextStatus;

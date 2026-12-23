@@ -76,12 +76,6 @@ export const formatTime = (value) => {
   return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 };
 
-export const formatDateTime = (value) => {
-  const d = toDate(value);
-  if (!d) return '';
-  return `${dayLabel(d)} · ${formatTime(d)}`;
-};
-
 export const formatDuration = (minutes) => {
   const m = Number(minutes) || 0;
   if (m < 60) return `${m} min`;
@@ -108,6 +102,9 @@ export const firstName = (name = '') => String(name).trim().split(/\s+/)[0] || '
 export const shortCourse = (course = '') => String(course).split('(')[0].trim() || course;
 
 export const pluralize = (count, singular, plural = `${singular}s`) => `${count} ${count === 1 ? singular : plural}`;
+
+/** 1st, 2nd, 3rd, 11th */
+export const ordinal = (n) => `${n}${{ one: 'st', two: 'nd', few: 'rd' }[new Intl.PluralRules('en', { type: 'ordinal' }).select(n)] || 'th'}`;
 
 export const greeting = (date = new Date()) => {
   const h = date.getHours();

@@ -10,7 +10,9 @@ import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import Select from '../components/common/Select';
 import { buttonClass } from '../components/common/buttonStyles';
+import Email from '../components/ui/Email';
 import SkillInput from '../components/ui/SkillInput';
+import DesktopAlerts from '../components/features/DesktopAlerts';
 import SwapSlip from '../components/swap/SwapSlip';
 import { Choice, PageHeader, ProgressBar, Switch, Tabs } from '../components/ui/primitives';
 import {
@@ -338,11 +340,11 @@ const ProfilePage = () => {
               <Part id="look" title="How it looks">
                 <Switch id="pref-dark" checked={isDark} onChange={toggleTheme} label="Dark mode" description="Easier on the eyes at night." />
               </Part>
-              <Part id="alerts" title="Notifications" note="You always see them inside Skill Swap. You can also get them on your desktop.">
-                <Link to="/notifications" className={buttonClass({ variant: 'outline' })}>Notification settings</Link>
+              <Part id="alerts" title="Notifications" note="New ones always wait for you under the bell.">
+                <DesktopAlerts id="pref-alerts" />
               </Part>
               <Part id="account" title="Your account">
-                <p className="[overflow-wrap:anywhere] sm:text-lg">{currentUser?.email}</p>
+                <p className="text-lg leading-snug"><Email>{currentUser?.email}</Email></p>
                 <p className="text-base text-muted">You sign in with this college email. It can’t be changed.</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Button variant="outline" onClick={sendReset}>Email me a password reset link</Button>
