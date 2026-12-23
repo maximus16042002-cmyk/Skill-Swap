@@ -7,7 +7,8 @@ import Select from '../components/common/Select';
 import AuthLayout, { AuthSlip } from '../components/auth/AuthLayout';
 import { Alert } from '../components/ui/primitives';
 import { buttonClass } from '../components/common/buttonStyles';
-import { COURSES, YEARS, ALLOWED_EMAIL_HINT, EMAIL_PLACEHOLDER, isValidCollegeEmail } from '../utils/constants';
+import { ACADEMIC_YEARS } from '../utils/profile';
+import { COURSES, ALLOWED_EMAIL_HINT, EMAIL_PLACEHOLDER, isValidCollegeEmail } from '../utils/constants';
 import { useAuth } from '../context/AuthContext';
 import { mapFirebaseAuthError } from '../services/authService';
 
@@ -54,7 +55,7 @@ const RegisterPage = () => {
     fullName: '',
     email: '',
     course: COURSES[0],
-    yearSemester: YEARS[2],
+    yearSemester: ACADEMIC_YEARS[2],
     password: '',
     confirmPassword: '',
     agreeTerms: false,
@@ -147,7 +148,7 @@ const RegisterPage = () => {
         />
         <div className="grid gap-5 sm:grid-cols-[1.9fr_1fr]">
           <Select label="Course" id="reg-course" name="course" value={form.course} onChange={change} options={COURSES} />
-          <Select label="Year" id="reg-yearSemester" name="yearSemester" value={form.yearSemester} onChange={change} options={YEARS} />
+          <Select label="Year" id="reg-yearSemester" name="yearSemester" value={form.yearSemester} onChange={change} options={ACADEMIC_YEARS} />
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <Input label="Password" id="reg-password" name="password" type="password" autoComplete="new-password" showPasswordToggle value={form.password} onChange={change} error={errors.password} helperText="At least 6 characters" />

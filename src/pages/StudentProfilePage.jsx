@@ -1,147 +1,130 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import {
-  ArrowLeft, Send, Clock, CheckCircle2, XCircle, MessageCircle, CalendarPlus, Bookmark, BookmarkCheck,
-  Share2, Globe, Lightbulb, BookOpen, GraduationCap, Heart, CalendarDays,
-  MapPin, Star, Award, UserPen, Undo2, Check, X, Info, Lock,
-} from 'lucide-react';
+import { ArrowLeft, Award, Check, Globe, Share2, Star } from 'lucide-react';
 import { Github, Linkedin, Instagram } from '../components/ui/BrandIcons';
 import { useAppData } from '../context/AppDataContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import Avatar from '../components/ui/Avatar';
 import Button from '../components/common/Button';
-import { SkillChip, Pill, StarRating, Tabs, EmptyState, Section, Skeleton } from '../components/ui/primitives';
-import { getIcon } from '../components/ui/iconRegistry';
-import { MatchBadge } from '../components/features/StudentCard';
-import SwapRequestModal from '../components/features/SwapRequestModal';
+import { buttonClass } from '../components/common/buttonStyles';
+import SwapSlip from '../components/swap/SwapSlip';
+import { SaveButton } from '../components/features/SwapAction';
+import { useSwapRequest } from '../components/features/useSwapRequest';
 import ScheduleSessionModal from '../components/features/ScheduleSessionModal';
+import { SkillChip, StarRating, EmptyState, Skeleton } from '../components/ui/primitives';
+import { getIcon } from '../components/ui/iconRegistry';
 import {
-  createSwapRequest,
   getLatestSwapRequestBetween,
   getUserProfile,
   updateSwapRequestStatus,
   cancelSwapRequest,
   toggleSavedStudent,
 } from '../services/firestoreService';
-import { calculateMatchScore, getMatchReasons } from '../utils/matching';
-import { computeXp, getLevelInfo, evaluateAchievements, buildAchievementContext, TIER_STYLES } from '../utils/gamification';
-import { getAvatarPreset, avatarGradient } from '../utils/avatars';
+import { calculateMatchScore, getMatchReasons, getSharedInterests } from '../utils/matching';
+import { computeXp, getLevelInfo, evaluateAchievements, buildAchievementContext } from '../utils/gamification';
 import { getSkillLevel } from '../utils/skillCatalog';
+import { swapFromMySide } from '../utils/swaps';
 import { WEEK_DAYS, isDemoProfile } from '../utils/profile';
-import { shortCourse, timeAgo, toDate, firstName, toMillis, safeUrl } from '../utils/format';
-import { celebrate } from '../utils/celebrate';
+import { shortCourse, timeAgo, toDate, firstName, joinWords, pluralize, toMillis, safeUrl } from '../utils/format';
 import { collegeLabel } from '../utils/constants';
 
-const LINK_ICONS = { github: Github, linkedin: Linkedin, portfolio: Globe, instagram: Instagram };
+const LINKS = { github: ['GitHub', Github], linkedin: ['LinkedIn', Linkedin], portfolio: ['Website', Globe], instagram: ['Instagram', Instagram] };
+const NAME_LINK = '-my-2.5 inline-block py-2.5 font-bold hover:underline hover:decoration-2 hover:underline-offset-4';
 
-const RelationshipActions = ({ student, relation, onPropose, onSchedule, busy, onRespond, onWithdraw }) => {
-  const navigate = useNavigate();
-  if (student.isDemo) {
-    return (
-      <p className="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
-        <Lock size={14} /> Sample profile. Requests are disabled
-      </p>
-    );
-  }
-  if (!relation || relation.status === 'cancelled') {
-    return <Button onClick={onPropose} size="lg"><Send size={16} /> Send Swap Request</Button>;
-  }
-  if (relation.status === 'rejected') {
-    return (
-      <div className="flex flex-col items-start gap-2 sm:items-end">
-        <Pill tone="rose"><XCircle size={12} /> Previous Proposal Declined</Pill>
-        <Button onClick={onPropose} variant="outline"><Send size={16} /> Propose a new swap</Button>
-      </div>
-    );
-  }
-  if (relation.status === 'pending' && relation.direction === 'sent') {
-    return (
-      <div className="flex flex-col items-start gap-2 sm:items-end">
-        <Pill tone="amber" dot><Clock size={12} /> Swap Request Pending</Pill>
-        <Button variant="ghost" size="sm" onClick={onWithdraw} loading={busy}><Undo2 size={14} /> Withdraw request</Button>
-      </div>
-    );
-  }
-  if (relation.status === 'pending' && relation.direction === 'received') {
-    return (
-      <div className="flex flex-col items-start gap-2 sm:items-end">
-        <Pill tone="brand" dot>{firstName(student.fullName)} sent you a request</Pill>
-        <div className="flex gap-2">
-          <Button variant="success" onClick={() => onRespond('accepted')} loading={busy}><Check size={16} /> Accept Swap</Button>
-          <Button variant="outline" onClick={() => onRespond('rejected')} disabled={busy}><X size={16} /> Decline</Button>
-        </div>
-      </div>
-    );
-  }
-  // accepted
+const Heading = ({ id, children }) => <h2 id={id} className="text-2xl font-bold">{children}</h2>;
+
+const SkillRows = ({ title, skills, matched, note, tone, levels, empty }) => (
+  <section>
+    <Heading>{title}</Heading>
+    {skills.length ? (
+      <ul className="mt-3 border-t border-line">
+        {skills.map((skill) => (
+          <li key={skill} className="flex items-baseline justify-between gap-4 border-b border-line py-3">
+            <span className="min-w-0 text-lg font-semibold leading-snug [overflow-wrap:anywhere]">
+              {skill}
+              {matched.has(skill.toLowerCase()) && <span className={`block text-base font-normal ${tone}`}>{note}</span>}
+            </span>
+            {levels?.(skill) && <span className="shrink-0 text-base text-muted">{levels(skill).label}</span>}
+          </li>
+        ))}
+      </ul>
+    ) : <p className="mt-2 text-lg text-muted">{empty}</p>}
+  </section>
+);
+
+const Reviews = ({ reviews, rating }) => {
+  const { students } = useAppData();
   return (
-    <div className="flex flex-col items-start gap-2.5 sm:items-end">
-      <Pill tone="emerald" dot><CheckCircle2 size={12} /> Swap Accepted!</Pill>
-      <div className="flex flex-wrap items-center gap-2.5">
-        <Button onClick={() => navigate(`/messages/${relation.id}`)}><MessageCircle size={16} /> Message</Button>
-        <Button variant="outline" onClick={onSchedule}><CalendarPlus size={16} /> Schedule</Button>
-      </div>
-    </div>
+    <section aria-labelledby="reviews">
+      <Heading id="reviews">Reviews</Heading>
+      {!reviews.length ? (
+        <p className="mt-2 text-lg text-muted">None yet. People can review each other once they’ve both marked a session as done.</p>
+      ) : (
+        <>
+          <div className="mt-4 flex flex-wrap items-center gap-x-12 gap-y-5">
+            <div className="flex items-center gap-4">
+              <p className="text-[3.5rem] font-bold leading-none tabular-nums">{rating.average.toFixed(1)}</p>
+              <p className="text-base text-muted"><StarRating value={rating.average} size={20} /><span className="block">from {pluralize(rating.count, 'review')}</span></p>
+            </div>
+            <ul className="w-full max-w-64 text-base leading-snug">
+              {[5, 4, 3, 2, 1].map((star) => {
+                const n = rating.distribution[star - 1];
+                return (
+                  <li key={star} className="flex items-center gap-3 tabular-nums" aria-label={`${pluralize(star, 'star')}: ${n}`}>
+                    <span className="w-2.5 text-muted">{star}</span>
+                    <span className="h-2 flex-1 bg-line"><span className="block h-full bg-ink" style={{ width: `${(n / rating.count) * 100}%` }} /></span>
+                    <span className="w-4 text-right text-muted">{n}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <ul className="mt-6 border-t border-line">
+            {reviews.map((r) => (
+              <li key={r.id} className="border-b border-line py-5">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <Avatar name={r.reviewerName} uid={r.reviewerId} avatarId={students.find((s) => s.uid === r.reviewerId)?.avatar} size="md" />
+                  <p className="min-w-0 flex-1 text-lg leading-snug">
+                    <Link to={`/student/${r.reviewerId}`} className={`${NAME_LINK} [overflow-wrap:anywhere]`}>{r.reviewerName}</Link>
+                    <span className="block text-base text-muted">{[r.skill, timeAgo(r.createdAt)].filter(Boolean).join(', ')}</span>
+                  </p>
+                  <StarRating value={r.rating} size={18} />
+                </div>
+                {r.comment && <p className="mt-3 max-w-2xl text-lg leading-snug [overflow-wrap:anywhere]">“{r.comment}”</p>}
+                {r.tags?.length > 0 && <p className="mt-2 text-base text-muted">{joinWords(r.tags.map((t, i) => (i ? t.toLowerCase() : t)))}</p>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 };
 
-const ReviewList = ({ reviews, rating }) => {
-  const { students } = useAppData();
-  if (!reviews.length) {
-    return <EmptyState compact icon={Star} title="No reviews yet" description="Reviews appear after completed sessions." />;
-  }
+const FreeDays = ({ availability = {}, who }) => {
+  const days = availability.days || [];
+  const time = availability.preferredTime;
+  const place = String(availability.venue || '').replace(' — ', ', ');
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <div className="surface-muted p-5 text-center lg:sticky lg:top-24 lg:self-start">
-        <p className="text-5xl font-black tabular-nums text-slate-900 dark:text-white">{rating.average.toFixed(1)}</p>
-        <StarRating value={rating.average} size={18} className="mt-2 justify-center" />
-        <p className="mt-1 text-xs font-semibold text-slate-500">{rating.count} review{rating.count === 1 ? '' : 's'}</p>
-        <div className="mt-4 space-y-1.5">
-          {[5, 4, 3, 2, 1].map((star) => {
-            const n = rating.distribution[star - 1];
-            return (
-              <div key={star} className="flex items-center gap-2 text-xs">
-                <span className="w-3 font-bold text-slate-500">{star}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                  <div className="h-full rounded-full bg-amber-400" style={{ width: `${(n / rating.count) * 100}%` }} />
-                </div>
-                <span className="w-4 text-right tabular-nums text-slate-400">{n}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <ul className="space-y-3 lg:col-span-2">
-        {reviews.map((r, i) => {
-          const reviewer = students.find((s) => s.uid === r.reviewerId);
+    <section>
+      <Heading>Free days</Heading>
+      <ul className="mt-3 grid grid-cols-7 gap-1">
+        {WEEK_DAYS.map((d) => {
+          const on = days.includes(d);
           return (
-            <motion.li key={r.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} className="surface-muted p-4">
-              <div className="flex items-start gap-3">
-                <Link to={`/student/${r.reviewerId}`}><Avatar name={r.reviewerName} uid={r.reviewerId} avatarId={reviewer?.avatar} size="sm" /></Link>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Link to={`/student/${r.reviewerId}`} className="text-sm font-bold text-slate-900 hover:underline dark:text-white">{r.reviewerName}</Link>
-                    <span className="text-[11px] font-semibold text-slate-400">{timeAgo(r.createdAt)}</span>
-                  </div>
-                  <div className="mt-0.5 flex items-center gap-2">
-                    <StarRating value={r.rating} size={12} />
-                    {r.skill && <span className="text-[11px] font-semibold text-slate-500">· {r.skill}</span>}
-                  </div>
-                  {r.comment && <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{r.comment}</p>}
-                  {r.tags?.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {r.tags.map((t) => <span key={t} className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">{t}</span>)}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </motion.li>
+            <li key={d} className={`rounded-md py-2 text-center text-[15px] leading-none ${on ? 'bg-ink font-semibold text-page' : 'bg-sunk text-muted'}`}>
+              {d.slice(0, 3)}<span className="sr-only">{on ? ', free' : ', not free'}</span>
+            </li>
           );
         })}
       </ul>
-    </div>
+      <p className="mt-3 text-base text-muted">
+        {!days.length && <span className="block">{who} listed any free days yet.</span>}
+        {time && <span className="block">{time}</span>}
+        {place && <span className="block">{place}</span>}
+      </p>
+    </section>
   );
 };
 
@@ -151,15 +134,13 @@ const StudentProfilePage = () => {
   const toast = useToast();
   const { updateLocalProfile } = useAuth();
   const { students, me, uid, ready, ratings, reviewIndex, findRequestWith, errors } = useAppData();
+  const { ask, dialog } = useSwapRequest();
 
   const [fetched, setFetched] = useState(null);
   const [fetching, setFetching] = useState(false);
   const [fallbackRelation, setFallbackRelation] = useState(null);
-  const [tab, setTab] = useState('overview');
-  const [proposeOpen, setProposeOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
   const [now] = useState(() => Date.now());
 
   const isSelf = targetUid === uid;
@@ -168,7 +149,7 @@ const StudentProfilePage = () => {
 
   // Profiles outside the live directory (e.g. directory unavailable) are fetched once.
   useEffect(() => {
-    if (fromDirectory || isSelf || !ready.students) return;
+    if (fromDirectory || isSelf || !ready.students) return undefined;
     let alive = true;
     setFetching(true);
     getUserProfile(targetUid)
@@ -183,102 +164,66 @@ const StudentProfilePage = () => {
     getLatestSwapRequestBetween(uid, targetUid).then(setFallbackRelation);
   }, [errors.requests, isSelf, uid, targetUid]);
 
-  const latest = findRequestWith(targetUid) || fallbackRelation;
-  const relation = latest ? { ...latest, direction: latest.senderId === uid ? 'sent' : 'received' } : null;
-
   const reviews = useMemo(
     () => [...(reviewIndex.received.get(targetUid) || [])].sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt)),
-    [reviewIndex, targetUid]
+    [reviewIndex, targetUid],
   );
-  const rating = ratings.get(targetUid) || null;
-  const xp = student ? computeXp(student, reviews, reviewIndex.given.get(targetUid) || []).total : 0;
-  const level = getLevelInfo(xp);
-  const match = calculateMatchScore(me, student);
-  const reasons = student && !isSelf ? getMatchReasons(me, student, rating) : [];
-  const badges = student ? evaluateAchievements(buildAchievementContext({
-    profile: student,
-    reviewsReceived: reviews,
-    reviewsGiven: reviewIndex.given.get(targetUid) || [],
-  }), { publicOnly: true }) : [];
-  const saved = (me?.savedStudents || []).includes(targetUid);
 
   if (!student) {
     if (!ready.students || fetching) {
       return (
-        <div className="space-y-4">
-          <Skeleton className="h-56 w-full rounded-3xl" />
-          <div className="grid gap-4 md:grid-cols-3"><Skeleton className="h-40" /><Skeleton className="h-40" /><Skeleton className="h-40" /></div>
+        <div className="grid gap-x-16 gap-y-8 pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" aria-label="Loading profile">
+          <div className="space-y-4"><Skeleton className="h-24 w-24 !rounded-full" /><Skeleton className="h-12 w-3/4" /><Skeleton className="h-6 w-1/2" /></div>
+          <div className="space-y-2"><Skeleton className="h-20" /><Skeleton className="h-20" /></div>
         </div>
       );
     }
     return (
-      <div className="surface">
-        <EmptyState icon={Info} title="Student not found" description="This profile may have been removed or the link is incorrect." action={<Link to="/discover" className="font-bold text-brand-600">Back to Discover</Link>} />
-      </div>
+      <EmptyState
+        title="We can’t find that student"
+        description="The link may be wrong, or they may have left Skill Swap."
+        action={<Link to="/discover" className={buttonClass({ size: 'lg' })}>See who’s here</Link>}
+      />
     );
   }
 
-  const preset = getAvatarPreset(student.avatar, student.uid);
-  const theyTeach = new Set(match.matchedTheyTeach.map((s) => s.toLowerCase()));
-  const iTeach = new Set(match.matchedICanTeach.map((s) => s.toLowerCase()));
-  const days = student.availability?.days || [];
-  const activeToday = now - toMillis(student.lastActiveAt) < 24 * 3600000;
+  const them = firstName(student.fullName);
+  const rating = ratings.get(targetUid) || null;
+  const given = reviewIndex.given.get(targetUid) || [];
+  const xp = computeXp(student, reviews, given).total;
+  const badges = evaluateAchievements(
+    buildAchievementContext({ profile: student, reviewsReceived: reviews, reviewsGiven: given }),
+    { publicOnly: true },
+  ).filter((b) => b.unlocked);
 
-  const handleSendRequest = async ({ offeredSkills, requestedSkills, message }) => {
-    setSubmitting(true);
-    try {
-      await createSwapRequest({
-        senderId: uid,
-        senderName: me?.fullName,
-        receiverId: student.uid,
-        receiverName: student.fullName,
-        senderSkillsToTeach: me?.skillsToTeach || [],
-        senderSkillsToLearn: me?.skillsToLearn || [],
-        receiverSkillsToTeach: student.skillsToTeach || [],
-        receiverSkillsToLearn: student.skillsToLearn || [],
-        message,
-        offeredSkills,
-        requestedSkills,
-        senderCourse: me?.course,
-        receiverCourse: student.course,
-      });
-      setProposeOpen(false);
-      toast.success('Swap request sent!', { description: `${firstName(student.fullName)} will get a notification.` });
-    } catch (err) {
-      toast.error('Could not send request', { description: err.message });
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  const match = calculateMatchScore(me, student);
+  const latest = isSelf ? null : findRequestWith(targetUid) || fallbackRelation;
+  const incoming = latest?.receiverId === uid;
+  const accepted = latest?.status === 'accepted';
+  const pending = latest?.status === 'pending';
+  const swap = accepted || pending ? swapFromMySide(latest, uid) : { get: match.matchedTheyTeach, give: match.matchedICanTeach };
+  const saved = (me?.savedStudents || []).includes(targetUid);
+  const sharedInterests = new Set(isSelf ? [] : getSharedInterests(me, student).map((i) => i.toLowerCase()));
+  const lower = (list) => new Set((isSelf ? [] : list).map((s) => s.toLowerCase()));
+  const links = Object.entries(student.links || {}).filter(([k, v]) => LINKS[k] && safeUrl(v));
+  const joined = toDate(student.createdAt)?.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
-  const respond = async (status) => {
+  const run = async (save, message) => {
     setBusy(true);
     try {
-      await updateSwapRequestStatus(relation.id, status, uid);
-      if (status === 'accepted') {
-        celebrate();
-        toast.success(`You and ${firstName(student.fullName)} are swap partners!`, { action: { label: 'Say hello', onClick: () => navigate(`/messages/${relation.id}`) } });
-      } else {
-        toast.info('Request declined');
-      }
+      await save();
+      toast.success(message);
     } catch (err) {
-      toast.error(err.message);
+      toast.error('Couldn’t save that', { description: err.message });
     } finally {
       setBusy(false);
     }
   };
-
-  const withdraw = async () => {
-    setBusy(true);
-    try {
-      await cancelSwapRequest(relation.id, uid);
-      toast.info('Request withdrawn');
-    } catch (err) {
-      toast.error(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const answer = (status) => run(
+    () => updateSwapRequestStatus(latest.id, status, uid),
+    status === 'accepted' ? `You’re swapping with ${them}` : `You declined ${them}’s request`,
+  );
+  const withdraw = () => run(() => cancelSwapRequest(latest.id, uid), 'You took your request back');
 
   const toggleSave = async () => {
     const list = me?.savedStudents || [];
@@ -287,7 +232,7 @@ const StudentProfilePage = () => {
       await toggleSavedStudent(uid, targetUid, !saved);
     } catch (err) {
       updateLocalProfile({ savedStudents: list });
-      toast.error(err.message);
+      toast.error('Couldn’t save that', { description: err.message });
     }
   };
 
@@ -297,218 +242,164 @@ const StudentProfilePage = () => {
       if (navigator.share) await navigator.share({ title: `${student.fullName} on Skill Swap`, url });
       else {
         await navigator.clipboard.writeText(url);
-        toast.success('Profile link copied');
+        toast.success('Link copied');
       }
-    } catch (e) {
-      // share sheet dismissed
+    } catch {
+      // They closed the share sheet.
     }
   };
 
+  const actions = () => {
+    if (isSelf) return <Link to="/profile" className={buttonClass({ size: 'lg' })}>Edit your profile</Link>;
+    if (student.isDemo) return <p className="text-lg text-muted">This is a sample profile, so requests are switched off.</p>;
+    if (accepted) {
+      return (
+        <>
+          <Link to={`/messages/${latest.id}`} className={buttonClass({ size: 'lg' })}>Message</Link>
+          <Button size="lg" variant="outline" onClick={() => setScheduleOpen(true)}>Schedule</Button>
+        </>
+      );
+    }
+    if (pending && incoming) {
+      return (
+        <>
+          <Button size="lg" disabled={busy} onClick={() => answer('accepted')}>Accept</Button>
+          <Button size="lg" variant="outline" disabled={busy} onClick={() => answer('rejected')}>Decline</Button>
+        </>
+      );
+    }
+    if (pending) {
+      return (
+        <>
+          <p className="flex min-h-11 items-center gap-1.5 pr-3 text-lg font-semibold"><Check size={20} aria-hidden="true" /> Request sent</p>
+          <Button variant="outline" disabled={busy} onClick={withdraw}>Withdraw</Button>
+        </>
+      );
+    }
+    return <Button size="lg" onClick={() => ask(student)}>Request swap</Button>;
+  };
+
+  const facts = [
+    accepted && `You’re swapping with ${them}.`,
+    pending && `${incoming ? `${them} asked you` : `You asked ${them}`} ${timeAgo(latest.createdAt)}.`,
+    latest?.status === 'rejected' && `${incoming ? 'You' : them} declined ${incoming ? 'their' : 'your'} last request.`,
+    ...(isSelf ? ['This is how other students see you.'] : getMatchReasons(me, student, null, { skills: false }).map((r) => `${r}.`)),
+  ].filter(Boolean);
+
   return (
-    <div className="space-y-6">
-      <button type="button" onClick={() => (window.history.length > 2 ? navigate(-1) : navigate('/discover'))} className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white">
-        <ArrowLeft size={16} /> Back to Discover
+    <div>
+      <button type="button" onClick={() => (window.history.length > 2 ? navigate(-1) : navigate('/discover'))} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-base font-semibold text-muted hover:text-ink">
+        <ArrowLeft size={20} aria-hidden="true" /> Back
       </button>
 
-      <section className="surface overflow-hidden">
-        <div className="relative h-36 sm:h-44" style={{ backgroundImage: avatarGradient(preset) }}>
-          <div className="bg-grid absolute inset-0 opacity-30" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-          <div className="absolute right-4 top-4 flex gap-2">
-            {!isSelf && !student.isDemo && (
-              <button type="button" onClick={toggleSave} className="rounded-xl bg-black/25 p-2.5 text-white backdrop-blur transition hover:bg-black/40" aria-label={saved ? 'Unsave' : 'Save'} aria-pressed={saved}>
-                {saved ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
-              </button>
-            )}
-            <button type="button" onClick={share} className="rounded-xl bg-black/25 p-2.5 text-white backdrop-blur transition hover:bg-black/40" aria-label="Share profile"><Share2 size={18} /></button>
-          </div>
-        </div>
-        <div className="relative px-5 pb-6 sm:px-8">
-          <div className="-mt-14 w-fit rounded-[1.75rem] bg-white p-1.5 shadow-lift dark:bg-slate-900">
-            <Avatar name={student.fullName} uid={student.uid} avatarId={student.avatar} size="2xl" online={activeToday} />
-          </div>
-          <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">{student.fullName}</h1>
-                  {student.isDemo ? <Pill>Sample profile</Pill> : <Pill tone="gold">Lv {level.level} · {level.name}</Pill>}
-                </div>
-                {student.headline && <p className="mt-1 text-sm font-semibold text-slate-600 dark:text-slate-300">{student.headline}</p>}
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  <span className="flex items-center gap-1.5"><GraduationCap size={14} /> {shortCourse(student.course)} · {String(student.year || '').split('(')[0].trim()}</span>
-                  {student.email && <span>{collegeLabel(student.email)}</span>}
-                  {rating ? <StarRating value={rating.average} size={13} showValue count={rating.count} /> : <span>No reviews yet</span>}
-                  {activeToday && <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Active today</span>}
-                </div>
-                {student.links && Object.entries(student.links).some(([, v]) => safeUrl(v)) && (
-                  <div className="mt-3 flex gap-1.5">
-                    {Object.entries(student.links).filter(([, v]) => safeUrl(v)).map(([k, v]) => {
-                      const Icon = LINK_ICONS[k] || Globe;
-                      return (
-                        <a key={k} href={safeUrl(v)} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-slate-200 p-2 text-slate-500 transition hover:border-brand-300 hover:text-brand-600 dark:border-white/10 dark:hover:text-brand-300" aria-label={k}>
-                          <Icon size={15} />
-                        </a>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="shrink-0">
-              {isSelf ? (
-                <div className="flex flex-col items-start gap-2 sm:items-end">
-                  <Pill tone="violet">This is how classmates see you</Pill>
-                  <Button variant="outline" onClick={() => navigate('/profile')}><UserPen size={16} /> Edit profile</Button>
-                </div>
-              ) : (
-                <RelationshipActions
-                  student={student}
-                  relation={relation}
-                  busy={busy}
-                  onPropose={() => setProposeOpen(true)}
-                  onSchedule={() => setScheduleOpen(true)}
-                  onRespond={respond}
-                  onWithdraw={withdraw}
-                />
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
+      <div className="mt-3 grid gap-x-16 gap-y-9 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <header>
+          <Avatar name={student.fullName} uid={student.uid} avatarId={student.avatar} size="2xl" />
+          <h1 className="mt-4 text-[2.25rem] font-bold leading-[1.05] [overflow-wrap:anywhere] sm:text-[3rem]">{student.fullName}</h1>
+          {student.headline && <p className="mt-2.5 text-xl leading-snug [overflow-wrap:anywhere]">{student.headline}</p>}
+          <p className="mt-2.5 text-lg leading-snug text-muted">
+            {shortCourse(student.course)}{student.year && <>, <span className="whitespace-nowrap">{student.year.split('(')[0].trim().replace('Year', 'year')}</span></>}
+            {student.email && <span className="block">{collegeLabel(student.email)}</span>}
+            {!student.isDemo && now - toMillis(student.lastActiveAt) < 24 * 3600000 && <span className="block">Active today</span>}
+          </p>
+          {rating && (
+            <a href="#reviews" className="-ml-2 mt-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-lg hover:underline">
+              <Star size={19} className="fill-ink" aria-hidden="true" /><span><strong className="font-bold">{rating.average.toFixed(1)}</strong> from {pluralize(rating.count, 'review')}</span>
+            </a>
+          )}
+          {links.length > 0 && (
+            <ul className="-ml-2 mt-1.5 flex flex-wrap">
+              {links.map(([k, v]) => {
+                const [label, Icon] = LINKS[k];
+                return <li key={k}><a href={safeUrl(v)} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-base font-semibold hover:underline"><Icon size={18} aria-hidden="true" /> {label}</a></li>;
+              })}
+            </ul>
+          )}
+        </header>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {!isSelf && (
-          <div className="surface flex items-center gap-3 p-4">
-            <MatchBadge score={match.score} size={48} />
-            <div>
-              <p className="text-xs font-bold text-slate-500">Match</p>
-              <p className="text-sm font-black text-slate-900 dark:text-white">{match.isTwoWay ? 'Two-way' : match.score ? 'One-way' : 'No overlap'}</p>
-            </div>
+        <section aria-label={isSelf ? 'Your slip' : `Swapping with ${them}`} className="lg:pt-2">
+          <SwapSlip
+            them={them}
+            size="lg"
+            max={isSelf ? 4 : 3}
+            stacked={isSelf}
+            get={isSelf ? student.skillsToLearn || [] : swap.get}
+            give={isSelf ? student.skillsToTeach || [] : swap.give}
+            getLabel={isSelf ? 'You want to learn' : undefined}
+            giveLabel={isSelf ? 'You can teach' : undefined}
+            getHint={isSelf ? 'Add something you want to learn' : `${them} doesn’t teach anything on your list yet`}
+            giveHint={isSelf ? 'Add something you can teach' : 'You don’t teach anything on their list yet'}
+            fill={accepted || (pending && incoming) ? 'solid' : 'soft'}
+            joined={accepted}
+          />
+          {pending && incoming && latest.message && <p className="mt-4 text-lg leading-snug [overflow-wrap:anywhere]">“{latest.message}”</p>}
+          {facts.length > 0 && <ul className="mt-4 space-y-1 text-lg leading-snug">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            {actions()}
+            {!isSelf && !student.isDemo && <SaveButton student={student} saved={saved} onToggle={toggleSave} />}
+            <Button variant="ghost" size="icon" onClick={share} aria-label="Share this profile" className="sm:w-auto sm:px-3"><Share2 size={19} aria-hidden="true" /><span className="hidden sm:inline">Share</span></Button>
           </div>
-        )}
-        <div className="surface p-4">
-          <p className="text-xs font-bold text-slate-500">Reputation</p>
-          <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">{rating ? `${rating.average.toFixed(1)}★` : '—'}</p>
-          <p className="text-xs text-slate-500">{reviews.length} peer review{reviews.length === 1 ? '' : 's'}</p>
-        </div>
-        <div className="surface p-4">
-          <p className="text-xs font-bold text-slate-500">Experience</p>
-          <p className="mt-1 text-xl font-black tabular-nums text-slate-900 dark:text-white">{xp} XP</p>
-          <p className="text-xs text-slate-500">{level.name}</p>
-        </div>
-        <div className="surface p-4">
-          <p className="text-xs font-bold text-slate-500">Member since</p>
-          <p className="mt-1 text-xl font-black text-slate-900 dark:text-white">{toDate(student.createdAt)?.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) || '—'}</p>
-          <p className="text-xs text-slate-500">{badges.filter((b) => b.unlocked).length} badges earned</p>
-        </div>
+        </section>
       </div>
 
-      <Tabs
-        layoutId="profile-tabs"
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { id: 'overview', label: 'Overview', icon: BookOpen },
-          { id: 'reviews', label: 'Reviews', icon: Star, count: reviews.length },
-          { id: 'badges', label: 'Badges', icon: Award, count: badges.filter((b) => b.unlocked).length },
-        ]}
-      />
-
-      {tab === 'overview' && (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
-            <Section title={`About ${firstName(student.fullName)}`} icon={BookOpen}>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-300">{student.bio || 'This student hasn’t written a bio yet.'}</p>
-            </Section>
-
-            <Section title="Skills they can teach" icon={GraduationCap} subtitle={theyTeach.size ? 'Highlighted skills are on your wishlist' : undefined}>
-              <div className="flex flex-wrap gap-2">
-                {(student.skillsToTeach || []).map((s) => <SkillChip key={s} skill={s} highlight={theyTeach.has(s.toLowerCase())} level={getSkillLevel(student, s)} />)}
-                {!(student.skillsToTeach || []).length && <p className="text-sm text-slate-500">No teaching skills listed yet.</p>}
-              </div>
-            </Section>
-
-            <Section title="Wants to learn" icon={Lightbulb} subtitle={iTeach.size ? 'Highlighted skills are ones you teach' : undefined}>
-              <div className="flex flex-wrap gap-2">
-                {(student.skillsToLearn || []).map((s) => <SkillChip key={s} skill={s} highlight={iTeach.has(s.toLowerCase())} />)}
-                {!(student.skillsToLearn || []).length && <p className="text-sm text-slate-500">No learning goals listed yet.</p>}
-              </div>
-            </Section>
+      <div className="mt-12 grid gap-x-16 gap-y-12 border-t border-line pt-10 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="space-y-12">
+          <section>
+            <Heading>About {isSelf ? 'you' : them}</Heading>
+            <p className="mt-2 max-w-2xl whitespace-pre-line text-lg [overflow-wrap:anywhere]">{student.bio || <span className="text-muted">{isSelf ? 'You haven’t' : `${them} hasn’t`} written anything here yet.</span>}</p>
+          </section>
+          <div className="grid gap-x-12 gap-y-10 sm:grid-cols-2">
+            <SkillRows title="Can teach" skills={student.skillsToTeach || []} matched={lower(match.matchedTheyTeach)} note="You want to learn this" tone="text-get-text" levels={(s) => getSkillLevel(student, s)} empty="Nothing listed yet." />
+            <SkillRows title="Wants to learn" skills={student.skillsToLearn || []} matched={lower(match.matchedICanTeach)} note="You teach this" tone="text-give-text" empty="Nothing listed yet." />
           </div>
+          <Reviews reviews={reviews} rating={rating} />
+        </div>
 
-          <div className="space-y-6">
-            {!isSelf && (
-              <Section title="Why you match" icon={Heart}>
-                {reasons.length ? (
-                  <ul className="space-y-2.5">
-                    {reasons.map((r) => (
-                      <li key={r} className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
-                        <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-500" /> {r}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-slate-500">No direct skill overlap yet. You can still propose a swap and introduce yourself.</p>
-                )}
-              </Section>
-            )}
+        <aside className="space-y-10">
+          <FreeDays availability={student.availability} who={isSelf ? 'You haven’t' : `${them} hasn’t`} />
 
-            <Section title="Availability" icon={CalendarDays}>
-              <div className="grid grid-cols-7 gap-1">
-                {WEEK_DAYS.map((d) => {
-                  const on = days.includes(d);
+          {student.interests?.length > 0 && (
+            <section>
+              <Heading>Interests</Heading>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {student.interests.map((i) => <SkillChip key={i} skill={i} highlight={sharedInterests.has(i.toLowerCase())} />)}
+              </div>
+              {sharedInterests.size > 0 && <p className="mt-3 text-base text-muted">The ones in bold are yours too.</p>}
+            </section>
+          )}
+
+          {!student.isDemo && (
+            <section>
+              <Heading>So far</Heading>
+              <dl className="mt-3 border-t border-line text-base">
+                {[['Level', getLevelInfo(xp).name], ['XP', xp], joined && ['Joined', joined]].filter(Boolean).map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 border-b border-line py-2.5"><dt>{k}</dt><dd className="font-bold tabular-nums">{v}</dd></div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          {badges.length > 0 && (
+            <section>
+              <Heading>Badges</Heading>
+              <ul className="mt-3 space-y-3.5">
+                {badges.map((b) => {
+                  const Icon = getIcon(b.icon, Award);
                   return (
-                    <div key={d} className={`rounded-lg py-2 text-center text-[10px] font-black ${on ? 'bg-gradient-to-b from-emerald-400 to-teal-500 text-white shadow-sm' : 'bg-slate-100 text-slate-400 dark:bg-white/[0.04]'}`} title={d}>
-                      {d.slice(0, 2)}
-                    </div>
+                    <li key={b.id} className="flex gap-3">
+                      <Icon size={22} className="mt-0.5 shrink-0" aria-hidden="true" />
+                      <p className="text-base leading-snug"><strong className="font-semibold">{b.name}</strong><span className="block text-muted">{b.description}</span></p>
+                    </li>
                   );
                 })}
-              </div>
-              {student.availability?.preferredTime && <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300"><Clock size={14} /> {student.availability.preferredTime}</p>}
-              {student.availability?.venue && <p className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300"><MapPin size={14} /> {student.availability.venue}</p>}
-            </Section>
+              </ul>
+            </section>
+          )}
+        </aside>
+      </div>
 
-            {(student.interests || []).length > 0 && (
-              <Section title="Interests" icon={Heart}>
-                <div className="flex flex-wrap gap-1.5">
-                  {student.interests.map((i) => <span key={i} className="chip border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300">{i}</span>)}
-                </div>
-              </Section>
-            )}
-          </div>
-        </div>
-      )}
-
-      {tab === 'reviews' && <ReviewList reviews={reviews} rating={rating} />}
-
-      {tab === 'badges' && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {badges.map((b) => {
-            const Icon = getIcon(b.icon, Award);
-            return (
-              <div key={b.id} className={`surface flex items-center gap-3 p-4 ${b.unlocked ? '' : 'opacity-50 grayscale'}`}>
-                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-slate-900 ${TIER_STYLES[b.tier].ring}`}><Icon size={20} /></span>
-                <div className="min-w-0">
-                  <p className="text-sm font-black text-slate-900 dark:text-white">{b.name}</p>
-                  <p className="text-xs text-slate-500">{b.unlocked ? b.description : `Locked · ${b.value}/${b.target}`}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      <SwapRequestModal
-        open={proposeOpen}
-        onClose={() => setProposeOpen(false)}
-        title={`Propose a Skill Swap with ${firstName(student.fullName)}`}
-        me={{ ...me, uid }}
-        student={student}
-        submitting={submitting}
-        onSubmit={handleSendRequest}
-      />
-      <ScheduleSessionModal open={scheduleOpen} onClose={() => setScheduleOpen(false)} initialRequestId={relation?.status === 'accepted' ? relation.id : null} />
+      {dialog}
+      <ScheduleSessionModal open={scheduleOpen} onClose={() => setScheduleOpen(false)} initialRequestId={accepted ? latest.id : null} />
     </div>
   );
 };

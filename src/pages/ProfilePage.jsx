@@ -1,19 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import {
-  UserRound, Layers, CalendarDays, Settings2, Save, Globe, Check, Eye,
-  Sun, Moon, LogOut, KeyRound, Bell, Lightbulb, GraduationCap, Heart, Palette, Mail,
-} from 'lucide-react';
-import { Github, Linkedin, Instagram } from '../components/ui/BrandIcons';
+import { Check, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAppData } from '../context/AppDataContext';
 import { useToast } from '../context/ToastContext';
 import Avatar from '../components/ui/Avatar';
 import Button from '../components/common/Button';
+import Input from '../components/common/Input';
+import Select from '../components/common/Select';
+import { buttonClass } from '../components/common/buttonStyles';
 import SkillInput from '../components/ui/SkillInput';
-import { PageHeader, Tabs, Section, SkillChip, ProgressRing, Switch, Pill } from '../components/ui/primitives';
+import SwapSlip from '../components/swap/SwapSlip';
+import { Choice, PageHeader, ProgressBar, Switch, Tabs } from '../components/ui/primitives';
 import {
   updateUserProfile,
   addTeachingSkill,
@@ -23,57 +22,80 @@ import {
   addInterest,
   removeInterest,
 } from '../services/firestoreService';
-import { AVATAR_PRESETS, avatarGradient, getAvatarPreset } from '../utils/avatars';
+import { AVATAR_PRESETS, getAvatarPreset } from '../utils/avatars';
 import { PROFICIENCY_LEVELS, skillLevelKey, getSkillLevel } from '../utils/skillCatalog';
 import { calculateProfileCompletion, getProfileChecklist, WEEK_DAYS, ACADEMIC_YEARS } from '../utils/profile';
 import { CAMPUS_VENUES } from '../utils/sessions';
 import { COURSES } from '../utils/constants';
 import { shortCourse } from '../utils/format';
 
-const LINK_FIELDS = [
-  { id: 'github', label: 'GitHub', icon: Github, placeholder: 'https://github.com/username' },
-  { id: 'linkedin', label: 'LinkedIn', icon: Linkedin, placeholder: 'https://linkedin.com/in/username' },
-  { id: 'portfolio', label: 'Portfolio', icon: Globe, placeholder: 'https://your-site.com' },
-  { id: 'instagram', label: 'Instagram', icon: Instagram, placeholder: 'https://instagram.com/username' },
+const TABS = [
+  { id: 'profile', label: 'About you' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'availability', label: 'Free days' },
+  { id: 'preferences', label: 'Preferences' },
 ];
+const LINK_FIELDS = [
+  ['github', 'GitHub', 'https://github.com/username'],
+  ['linkedin', 'LinkedIn', 'https://linkedin.com/in/username'],
+  ['portfolio', 'Your website', 'https://your-site.com'],
+  ['instagram', 'Instagram', 'https://instagram.com/username'],
+];
+const NO_LINKS = { github: '', linkedin: '', portfolio: '', instagram: '' };
+const MAX_SKILLS = 30;
+const LEVELS = [['', 'No level'], ...PROFICIENCY_LEVELS.map((l) => [l.id, l.label])];
 
-const SkillList = ({ title, icon, description, skills, onAdd, onRemove, profile, withLevels, onLevel, extra, suggestions = true, placeholder }) => (
-  <Section title={title} icon={icon} subtitle={description}>
-    <SkillInput onAdd={onAdd} existing={skills} extraSuggestions={extra} suggestions={suggestions} placeholder={placeholder} disabled={skills.length >= 30} />
-    <div className="mt-4 space-y-2">
-      {skills.length === 0 && <p className="text-sm text-slate-500">Nothing here yet. Add one above.</p>}
-      {withLevels ? (
-        skills.map((s) => {
-          const level = getSkillLevel(profile, s);
-          return (
-            <motion.div key={s} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col gap-2 rounded-2xl border border-slate-200 p-2.5 sm:flex-row sm:items-center dark:border-white/[0.07]">
-              <SkillChip skill={s} level={level} onRemove={() => onRemove(s)} className="self-start sm:self-auto" />
-              <div className="flex gap-1 sm:ml-auto" role="radiogroup" aria-label={`${s} proficiency`}>
-                {PROFICIENCY_LEVELS.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={level?.id === l.id}
-                    onClick={() => onLevel(s, level?.id === l.id ? null : l.id)}
-                    className={`rounded-lg px-2 py-1 text-[11px] font-bold transition ${level?.id === l.id ? 'bg-brand-600 text-white' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10'}`}
-                  >
-                    {l.label}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          );
-        })
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          {skills.map((s) => <SkillChip key={s} skill={s} onRemove={() => onRemove(s)} />)}
-        </div>
-      )}
-    </div>
-    <p className="mt-3 text-right text-[11px] font-semibold text-slate-400">{skills.length}/30</p>
-  </Section>
+/** The saved profile as this form edits it. */
+const formFrom = (p) => ({
+  fullName: p.fullName || '',
+  headline: p.headline || '',
+  course: p.course || COURSES[0],
+  year: p.year || ACADEMIC_YEARS[2],
+  bio: p.bio || '',
+  avatar: p.avatar || '',
+  links: { ...NO_LINKS, ...(p.links || {}) },
+  days: p.availability?.days || [],
+  preferredTime: p.availability?.preferredTime || '',
+  venue: p.availability?.venue || '',
+});
+
+/** A list kept in the drop-downs, plus whatever is already saved. */
+const withCurrent = (options, current) => (options.includes(current) || !current ? options : [current, ...options]);
+const venueOptions = (current) => [['', 'Anywhere'], ...withCurrent(CAMPUS_VENUES.map((v) => v.slice(0, 100)), current).map((v) => [v, v.replace(' — ', ', ')])];
+
+const Part = ({ id, title, note, children }) => (
+  <section aria-labelledby={id} className="border-t border-line pt-7 first:border-0 first:pt-0">
+    <h2 id={id} className="text-2xl font-bold">{title}</h2>
+    {note && <p className="mt-1 text-base text-muted">{note}</p>}
+    <div className="mt-4">{children}</div>
+  </section>
 );
+
+const SkillPart = ({ id, title, note, label, placeholder, skills, levelOf, onLevel, onAdd, onRemove, extra, suggestions = true }) => {
+  const full = skills.length >= MAX_SKILLS;
+  return (
+    <Part id={id} title={title} note={note}>
+      <label htmlFor={`${id}-add`} className="field-label">{label}</label>
+      <SkillInput id={`${id}-add`} onAdd={onAdd} existing={skills} extraSuggestions={extra} suggestions={suggestions} placeholder={placeholder} disabled={full} />
+      {full && <p className="mt-2 text-base text-muted">{MAX_SKILLS} is the most you can list. Remove one to add another.</p>}
+      {skills.length > 0 && (
+        <ul className="mt-5 border-t border-line">
+          {skills.map((s) => (
+            <li key={s} className="flex items-center gap-2 border-b border-line py-1.5">
+              <span className="min-w-0 flex-1 text-lg font-semibold leading-snug [overflow-wrap:anywhere]">{s}</span>
+              {onLevel && (
+                <select value={levelOf(s)?.id || ''} onChange={(e) => onLevel(s, e.target.value || null)} aria-label={`How well you know ${s}`} className={`min-h-11 cursor-pointer rounded-lg bg-page px-1.5 text-base ${levelOf(s) ? 'text-ink' : 'text-muted'}`}>
+                  {LEVELS.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                </select>
+              )}
+              <Button variant="ghost" size="icon" onClick={() => onRemove(s)} aria-label={`Remove ${s}`}><X size={19} aria-hidden="true" /></Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Part>
+  );
+};
 
 const ProfilePage = () => {
   const [params, setParams] = useSearchParams();
@@ -83,63 +105,37 @@ const ProfilePage = () => {
   const { isDark, toggleTheme } = useTheme();
   const { peers, levelInfo, xp } = useAppData();
   const uid = currentUser?.uid;
-  const tab = params.get('tab') || 'profile';
+  const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'profile';
+  const openTab = (id) => setParams(id === 'profile' ? {} : { tab: id }, { replace: true });
 
   const [form, setForm] = useState(null);
+  const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  // Initialise the editable copy once the profile arrives (not on every live update).
+  // Start editing once the profile arrives. Later live updates don't overwrite what you're typing.
   useEffect(() => {
-    if (userProfile && !form) {
-      setForm({
-        fullName: userProfile.fullName || '',
-        headline: userProfile.headline || '',
-        course: userProfile.course || COURSES[0],
-        year: userProfile.year || ACADEMIC_YEARS[2],
-        bio: userProfile.bio || '',
-        avatar: userProfile.avatar || '',
-        links: { github: '', linkedin: '', portfolio: '', instagram: '', ...(userProfile.links || {}) },
-        days: userProfile.availability?.days || [],
-        preferredTime: userProfile.availability?.preferredTime || '',
-        venue: userProfile.availability?.venue || '',
-      });
-    }
+    if (userProfile && !form) setForm(formFrom(userProfile));
   }, [userProfile, form]);
 
   const campusSkills = useMemo(() => Array.from(new Set(peers.flatMap((p) => [...(p.skillsToTeach || []), ...(p.skillsToLearn || [])]))), [peers]);
-  const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  if (!form) return null;
 
-  const preview = useMemo(() => (form ? {
-    ...userProfile,
-    ...form,
-    availability: { days: form.days, preferredTime: form.preferredTime, venue: form.venue },
-  } : userProfile), [form, userProfile]);
-  const completion = calculateProfileCompletion(preview);
-  const checklist = getProfileChecklist(preview);
-
-  const dirty = useMemo(() => {
-    if (!form || !userProfile) return false;
-    const a = userProfile.availability || {};
-    return form.fullName !== (userProfile.fullName || '') ||
-      form.headline !== (userProfile.headline || '') ||
-      form.course !== (userProfile.course || '') ||
-      form.year !== (userProfile.year || '') ||
-      form.bio !== (userProfile.bio || '') ||
-      form.avatar !== (userProfile.avatar || '') ||
-      JSON.stringify(form.links) !== JSON.stringify({ github: '', linkedin: '', portfolio: '', instagram: '', ...(userProfile.links || {}) }) ||
-      JSON.stringify(form.days) !== JSON.stringify(a.days || []) ||
-      form.preferredTime !== (a.preferredTime || '') ||
-      form.venue !== (a.venue || '');
-  }, [form, userProfile]);
+  const set = (key, value) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setErrors((e) => ({ ...e, [key]: '' }));
+  };
+  const dirty = JSON.stringify(form) !== JSON.stringify(formFrom(userProfile || {}));
+  const draft = { ...userProfile, ...form, availability: { days: form.days, preferredTime: form.preferredTime, venue: form.venue } };
+  const completion = calculateProfileCompletion(draft);
+  const checklist = getProfileChecklist(draft);
 
   const save = async () => {
-    if (!form.fullName.trim() || form.fullName.trim().length < 2) {
-      toast.error('Please enter your full name');
-      return;
-    }
-    const badLink = Object.entries(form.links).find(([, v]) => v && !/^https?:\/\//i.test(v.trim()));
-    if (badLink) {
-      toast.error(`${LINK_FIELDS.find((l) => l.id === badLink[0]).label} link must start with https://`);
+    const links = Object.fromEntries(Object.entries(form.links).map(([k, v]) => [k, v.trim().slice(0, 200)]));
+    const badLink = Object.keys(links).find((k) => links[k] && !/^https?:\/\//i.test(links[k]));
+    if (form.fullName.trim().length < 2 || badLink) {
+      setErrors(badLink ? { [badLink]: 'Start this with https://' } : { fullName: 'Enter your full name' });
+      openTab('profile');
+      setTimeout(() => document.getElementById(badLink ? `link-${badLink}` : 'full-name')?.focus(), 50);
       return;
     }
     const payload = {
@@ -149,31 +145,30 @@ const ProfilePage = () => {
       year: form.year,
       bio: form.bio.trim().slice(0, 1000),
       avatar: form.avatar,
-      links: Object.fromEntries(Object.entries(form.links).map(([k, v]) => [k, v.trim().slice(0, 200)])),
+      links,
       availability: { days: form.days, preferredTime: form.preferredTime.trim().slice(0, 200), venue: form.venue.slice(0, 100) },
     };
     setSaving(true);
     updateLocalProfile(payload);
     try {
       await updateUserProfile(uid, payload);
-      toast.success('Profile saved', { description: 'Classmates now see your latest details.' });
+      setForm(formFrom({ ...userProfile, ...payload }));
+      toast.success('Profile saved');
     } catch (err) {
-      toast.error('Could not save profile', { description: err.message });
+      toast.error('Couldn’t save your profile', { description: err.message });
     } finally {
       setSaving(false);
     }
   };
 
-  const discard = () => setForm(null);
-
-  // Skill list mutations persist immediately (atomic arrayUnion / arrayRemove).
+  // Skills and interests are saved as soon as you change them.
   const mutate = (fn, key, makeNext) => async (skill) => {
     try {
       const clean = await fn(uid, skill);
       updateLocalProfile({ [key]: makeNext(userProfile?.[key] || [], clean || skill) });
       return true;
     } catch (err) {
-      toast.error(err.message);
+      toast.error('Couldn’t save that', { description: err.message });
       return false;
     }
   };
@@ -188,161 +183,132 @@ const ProfilePage = () => {
     try {
       await updateUserProfile(uid, { skillLevels: next });
     } catch (err) {
-      toast.error(err.message);
+      toast.error('Couldn’t save that', { description: err.message });
     }
   };
 
   const sendReset = async () => {
     try {
       await resetPassword(currentUser.email);
-      toast.success('Password reset email sent', { description: currentUser.email });
+      toast.success('Check your inbox', { description: `We sent a reset link to ${currentUser.email}.` });
     } catch (err) {
-      toast.error(err.message);
+      toast.error('Couldn’t send the email', { description: err.message });
     }
   };
 
-  if (!form) return null;
-
-  const saveBar = (
-    <div className="flex items-center justify-end gap-2">
-      {dirty && <span className="mr-auto text-xs font-semibold text-amber-600 dark:text-amber-400">Unsaved changes</span>}
-      {dirty && <Button variant="ghost" onClick={discard}>Discard</Button>}
-      <Button onClick={save} loading={saving} disabled={!dirty}><Save size={16} /> Save changes</Button>
-    </div>
-  );
+  const signOut = async () => {
+    await logout();
+    navigate('/login', { replace: true, state: { fromLogout: true } });
+  };
 
   return (
     <div>
       <PageHeader
-        eyebrow="Your profile"
-        title="Profile & settings"
-        icon={UserRound}
-        description="Your skills, interests and free days decide who you're matched with."
-        actions={<Link to={`/student/${uid}`} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-600 hover:bg-white dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"><Eye size={16} /> View public profile</Link>}
+        title="Your profile"
+        description="Your skills, interests and free days decide who you’re matched with."
+        actions={<Link to={`/student/${uid}`} className={buttonClass({ variant: 'outline', size: 'lg' })}>See your public profile</Link>}
       />
+      <Tabs layoutId="profile-tabs" label="Your profile" value={tab} onChange={openTab} tabs={TABS} />
 
-      <Tabs
-        layoutId="profile-edit-tabs"
-        className="mb-6"
-        value={tab}
-        onChange={(t) => setParams(t === 'profile' ? {} : { tab: t }, { replace: true })}
-        tabs={[
-          { id: 'profile', label: 'Profile', icon: UserRound },
-          { id: 'skills', label: 'Skills', icon: Layers },
-          { id: 'availability', label: 'Availability', icon: CalendarDays },
-          { id: 'preferences', label: 'Preferences', icon: Settings2 },
-        ]}
-      />
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="mt-8 grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="space-y-9">
           {tab === 'profile' && (
             <>
-              <Section title="Avatar aura" icon={Palette} subtitle="Pick a colour for your initials avatar">
-                <div className="grid grid-cols-6 gap-2 sm:grid-cols-12">
+              <Part id="basics" title="The basics">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Input label="Full name" id="full-name" value={form.fullName} maxLength={100} autoComplete="name" onChange={(e) => set('fullName', e.target.value)} error={errors.fullName} className="sm:col-span-2" />
+                  <Input label="In one line" id="headline" value={form.headline} maxLength={120} placeholder="React mentor who wants to draw better" helperText="Shown under your name." onChange={(e) => set('headline', e.target.value)} className="sm:col-span-2" />
+                  <Select label="Course" id="course" value={form.course} onChange={(e) => set('course', e.target.value)} options={withCurrent(COURSES, form.course)} />
+                  <Select label="Year" id="year" value={form.year} onChange={(e) => set('year', e.target.value)} options={withCurrent(ACADEMIC_YEARS, form.year)} />
+                  <div className="sm:col-span-2">
+                    <label htmlFor="bio" className="field-label">About you</label>
+                    <textarea id="bio" className="field resize-none" rows={5} maxLength={1000} value={form.bio} placeholder="What do you like teaching? What are you curious about?" onChange={(e) => set('bio', e.target.value)} />
+                    {form.bio.length > 800 && <p className="mt-1.5 text-[15px] tabular-nums text-muted">{1000 - form.bio.length} letters left</p>}
+                  </div>
+                </div>
+              </Part>
+
+              <Part id="colour" title="Your colour" note="It sits behind your initials everywhere on Skill Swap.">
+                <div className="flex flex-wrap gap-3">
                   {AVATAR_PRESETS.map((p) => {
-                    const active = (form.avatar || '') === p.id;
+                    const on = getAvatarPreset(form.avatar, uid).id === p.id;
                     return (
                       <button
                         key={p.id}
                         type="button"
                         onClick={() => set('avatar', p.id)}
+                        aria-label={p.name}
+                        aria-pressed={on}
                         title={p.name}
-                        aria-label={`${p.name} avatar`}
-                        aria-pressed={active}
-                        className={`relative aspect-square rounded-2xl transition hover:scale-105 ${active ? 'ring-2 ring-brand-500 ring-offset-2 ring-offset-white dark:ring-offset-slate-900' : ''}`}
-                        style={{ backgroundImage: avatarGradient(p) }}
+                        className={`flex h-12 w-12 items-center justify-center !rounded-full text-ink-950 ring-offset-[3px] ring-offset-page ${on ? 'ring-[3px] ring-ink' : 'hover:ring-2 hover:ring-edge'}`}
+                        style={{ backgroundColor: p.color }}
                       >
-                        {active && <Check size={16} className="absolute inset-0 m-auto text-white drop-shadow" />}
+                        {on && <Check size={22} strokeWidth={2.6} aria-hidden="true" />}
                       </button>
                     );
                   })}
                 </div>
-              </Section>
+              </Part>
 
-              <Section title="Basics" icon={GraduationCap}>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <label className="block sm:col-span-2">
-                    <span className="field-label">Full name</span>
-                    <input className="field" value={form.fullName} maxLength={100} onChange={(e) => set('fullName', e.target.value)} />
-                  </label>
-                  <label className="block sm:col-span-2">
-                    <span className="field-label">Headline</span>
-                    <input className="field" value={form.headline} maxLength={120} placeholder="e.g. React mentor · design learner" onChange={(e) => set('headline', e.target.value)} />
-                  </label>
-                  <label className="block">
-                    <span className="field-label">Course</span>
-                    <select className="field" value={form.course} onChange={(e) => set('course', e.target.value)}>
-                      {!COURSES.includes(form.course) && <option value={form.course}>{form.course}</option>}
-                      {COURSES.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className="field-label">Year</span>
-                    <select className="field" value={form.year} onChange={(e) => set('year', e.target.value)}>
-                      {!ACADEMIC_YEARS.includes(form.year) && <option value={form.year}>{form.year}</option>}
-                      {ACADEMIC_YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-                    </select>
-                  </label>
-                  <label className="block sm:col-span-2">
-                    <span className="flex items-center justify-between">
-                      <span className="field-label">Bio</span>
-                      <span className={`text-[11px] font-semibold tabular-nums ${form.bio.length < 10 ? 'text-amber-500' : 'text-slate-400'}`}>{form.bio.length}/1000</span>
-                    </span>
-                    <textarea className="field resize-none" rows={5} maxLength={1000} value={form.bio} placeholder="What do you love teaching? What are you curious about?" onChange={(e) => set('bio', e.target.value)} />
-                  </label>
-                </div>
-              </Section>
-
-              <Section title="Links" icon={Globe} subtitle="Optional. Shown as icons on your public profile">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {LINK_FIELDS.map((l) => (
-                    <label key={l.id} className="relative block">
-                      <span className="sr-only">{l.label}</span>
-                      <l.icon size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                      <input className="field pl-10" value={form.links[l.id]} maxLength={200} placeholder={l.placeholder} onChange={(e) => set('links', { ...form.links, [l.id]: e.target.value })} />
-                    </label>
+              <Part id="links" title="Links" note="Fill in the ones you want on your public profile.">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {LINK_FIELDS.map(([id, label, placeholder]) => (
+                    <Input key={id} label={label} id={`link-${id}`} type="url" inputMode="url" value={form.links[id]} maxLength={200} placeholder={placeholder} error={errors[id]} onChange={(e) => { set('links', { ...form.links, [id]: e.target.value }); setErrors({}); }} />
                   ))}
                 </div>
-              </Section>
-              {saveBar}
+              </Part>
             </>
           )}
 
           {tab === 'skills' && (
             <>
-              <SkillList
-                title="Skills I can teach"
-                icon={GraduationCap}
-                description="Set a proficiency level so learners know what to expect"
+              <section aria-label="Your slip">
+                <SwapSlip
+                  size="lg"
+                  stacked
+                  max={6}
+                  fill="solid"
+                  get={userProfile?.skillsToLearn || []}
+                  give={userProfile?.skillsToTeach || []}
+                  getLabel="You want to learn"
+                  giveLabel="You can teach"
+                  getHint="Nothing to learn yet. Add something below."
+                  giveHint="Nothing to teach yet. Add something below."
+                />
+                <p className="mt-3 text-base text-muted">This is your slip. Changes on this page are saved straight away.</p>
+              </section>
+              <SkillPart
+                id="teach"
+                title="What you can teach"
+                note="Add a level so people know what to expect."
+                label="Add a skill you can teach"
+                placeholder="Python, Figma, French"
                 skills={userProfile?.skillsToTeach || []}
-                profile={userProfile}
-                withLevels
+                levelOf={(s) => getSkillLevel(userProfile, s)}
                 onLevel={setLevel}
                 extra={campusSkills}
-                placeholder="e.g. Python, Figma, French…"
                 onAdd={mutate(addTeachingSkill, 'skillsToTeach', add)}
                 onRemove={mutate(removeTeachingSkill, 'skillsToTeach', remove)}
               />
-              <SkillList
-                title="Skills I want to learn"
-                icon={Lightbulb}
-                description="We use these to find classmates who can teach you"
+              <SkillPart
+                id="learn"
+                title="What you want to learn"
+                note="We look for people who teach these."
+                label="Add a skill you want to learn"
+                placeholder="Guitar, statistics, public speaking"
                 skills={userProfile?.skillsToLearn || []}
-                profile={userProfile}
                 extra={campusSkills}
-                placeholder="What do you want to learn next?"
                 onAdd={mutate(addLearningSkill, 'skillsToLearn', add)}
                 onRemove={mutate(removeLearningSkill, 'skillsToLearn', remove)}
               />
-              <SkillList
+              <SkillPart
+                id="interests"
                 title="Interests"
-                icon={Heart}
-                description="Hobbies and topics. Shared interests move people up your suggestions"
-                skills={userProfile?.interests || []}
-                profile={userProfile}
+                note="People who share these move up your matches."
+                label="Add an interest"
+                placeholder="Hackathons, poetry, football"
                 suggestions={false}
-                placeholder="e.g. Hackathons, Poetry, Football…"
+                skills={userProfile?.interests || []}
                 onAdd={mutate(addInterest, 'interests', add)}
                 onRemove={mutate(removeInterest, 'interests', remove)}
               />
@@ -350,105 +316,77 @@ const ProfilePage = () => {
           )}
 
           {tab === 'availability' && (
-            <>
-              <Section title="When are you free?" icon={CalendarDays} subtitle="Partners see this when proposing sessions">
-                <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+            <Part id="free-days" title="When are you free?" note="People see this before they suggest a time.">
+              <fieldset>
+                <legend className="field-label">Free on</legend>
+                <div className="flex flex-wrap gap-2">
                   {WEEK_DAYS.map((d) => {
                     const on = form.days.includes(d);
-                    return (
-                      <button
-                        key={d}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => set('days', on ? form.days.filter((x) => x !== d) : WEEK_DAYS.filter((x) => x === d || form.days.includes(x)))}
-                        className={`rounded-2xl border px-2 py-3 text-center text-sm font-bold transition ${on ? 'border-transparent bg-gradient-to-b from-emerald-400 to-teal-500 text-white shadow-md' : 'border-slate-200 text-slate-500 hover:border-slate-300 dark:border-white/10 dark:text-slate-400'}`}
-                      >
-                        <span className="block text-[10px] opacity-80">{d.slice(0, 3)}</span>
-                        {on ? <Check size={16} className="mx-auto mt-1" /> : <span className="mt-1 block h-4" />}
-                      </button>
-                    );
+                    return <Choice key={d} on={on} onClick={() => set('days', on ? form.days.filter((x) => x !== d) : WEEK_DAYS.filter((x) => x === d || form.days.includes(x)))}>{d}</Choice>;
                   })}
                 </div>
-                <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="field-label">Preferred time</span>
-                    <input className="field" value={form.preferredTime} maxLength={200} placeholder="e.g. 4:30 PM – 6:00 PM" onChange={(e) => set('preferredTime', e.target.value)} />
-                  </label>
-                  <label className="block">
-                    <span className="field-label">Favourite venue</span>
-                    <select className="field" value={form.venue} onChange={(e) => set('venue', e.target.value)}>
-                      <option value="">No preference</option>
-                      {CAMPUS_VENUES.map((v) => <option key={v} value={v.slice(0, 100)}>{v}</option>)}
-                    </select>
-                  </label>
-                </div>
-              </Section>
-              {saveBar}
-            </>
+              </fieldset>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                <Input label="What time suits you?" id="preferred-time" value={form.preferredTime} maxLength={200} placeholder="After 4:30 PM" onChange={(e) => set('preferredTime', e.target.value)} />
+                <Select label="Where do you like to meet?" id="venue" value={form.venue} onChange={(e) => set('venue', e.target.value)} options={venueOptions(form.venue)} />
+              </div>
+            </Part>
           )}
 
           {tab === 'preferences' && (
             <>
-              <Section title="Appearance" icon={isDark ? Moon : Sun}>
-                <Switch id="pref-dark" checked={isDark} onChange={toggleTheme} label="Dark mode" description="Easy on the eyes for late-night study sessions." />
-              </Section>
-              <Section title="Notifications" icon={Bell}>
-                <p className="text-sm text-slate-600 dark:text-slate-300">In-app notifications are always on. Turn on desktop alerts from the notifications page.</p>
-                <Link to="/notifications" className="mt-3 inline-flex text-sm font-bold text-brand-600 hover:underline dark:text-brand-400">Notification settings →</Link>
-              </Section>
-              <Section title="Account" icon={KeyRound}>
-                <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 dark:bg-white/[0.03]">
-                  <Mail size={18} className="text-slate-400" />
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-black text-slate-400">College email</p>
-                    <p className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">{currentUser?.email}</p>
-                  </div>
-                  <Pill tone="emerald" className="ml-auto">Verified domain</Pill>
-                </div>
+              <Part id="look" title="How it looks">
+                <Switch id="pref-dark" checked={isDark} onChange={toggleTheme} label="Dark mode" description="Easier on the eyes at night." />
+              </Part>
+              <Part id="alerts" title="Notifications" note="You always see them inside Skill Swap. You can also get them on your desktop.">
+                <Link to="/notifications" className={buttonClass({ variant: 'outline' })}>Notification settings</Link>
+              </Part>
+              <Part id="account" title="Your account">
+                <p className="[overflow-wrap:anywhere] sm:text-lg">{currentUser?.email}</p>
+                <p className="text-base text-muted">You sign in with this college email. It can’t be changed.</p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Button variant="outline" onClick={sendReset}><KeyRound size={16} /> Send password reset email</Button>
-                  <Button variant="ghost" onClick={async () => { await logout(); navigate('/login', { replace: true, state: { fromLogout: true } }); }}><LogOut size={16} /> Sign out</Button>
+                  <Button variant="outline" onClick={sendReset}>Email me a password reset link</Button>
+                  <Button variant="ghost" onClick={signOut}>Sign out</Button>
                 </div>
-              </Section>
+              </Part>
             </>
+          )}
+
+          {dirty && (
+            <div className="sticky bottom-[4.75rem] z-20 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-ink py-2.5 pl-4 pr-2.5 text-page shadow-lift lg:bottom-5" role="status">
+              <p className="mr-auto text-base font-semibold">You have unsaved changes</p>
+              <button type="button" onClick={() => { setForm(null); setErrors({}); }} className="min-h-11 rounded-lg px-3 text-base font-semibold !outline-page hover:bg-page/10">Discard</button>
+              <button type="button" onClick={save} disabled={saving} className="min-h-11 rounded-lg bg-page px-4 text-base font-semibold text-ink !outline-page hover:bg-page/90 disabled:opacity-60">{saving ? 'Saving' : 'Save changes'}</button>
+            </div>
           )}
         </div>
 
-        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-          <div className="surface overflow-hidden">
-            <div className="h-20" style={{ backgroundImage: avatarGradient(getAvatarPreset(form.avatar, uid)) }} />
-            <div className="-mt-10 px-5 pb-5">
-              <div className="inline-block rounded-[1.4rem] bg-white p-1 dark:bg-slate-900">
-                <Avatar name={form.fullName} uid={uid} avatarId={form.avatar} size="xl" />
-              </div>
-              <p className="mt-2 text-lg font-black text-slate-900 dark:text-white">{form.fullName || 'Your name'}</p>
-              <p className="text-xs font-semibold text-slate-500">{form.headline || `${shortCourse(form.course)} · ${form.year.split('(')[0]}`}</p>
-              <div className="mt-3 flex flex-wrap gap-1">
-                {(userProfile?.skillsToTeach || []).slice(0, 4).map((s) => <SkillChip key={s} skill={s} size="sm" level={getSkillLevel(userProfile, s)} />)}
-              </div>
-              <p className="mt-3 text-[11px] font-semibold text-slate-400">Live preview · Lv {levelInfo.level} {levelInfo.name} · {xp.total} XP</p>
-            </div>
-          </div>
-
-          <div className="surface p-5">
-            <div className="flex items-center gap-4">
-              <ProgressRing value={completion / 100} size={72} stroke={7} tone={completion === 100 ? 'emerald' : 'brand'}>
-                <span className="text-sm font-black tabular-nums text-slate-900 dark:text-white">{completion}%</span>
-              </ProgressRing>
-              <div>
-                <p className="text-sm font-black text-slate-900 dark:text-white">Profile strength</p>
-                <p className="text-xs text-slate-500">{completion === 100 ? 'Done. You unlocked the Profile Pro badge.' : 'Complete the steps below'}</p>
-              </div>
-            </div>
-            <ul className="mt-4 space-y-1.5">
-              {checklist.map((c) => (
-                <li key={c.id} className={`flex items-center gap-2 text-xs ${c.done ? 'text-slate-400 line-through' : 'font-semibold text-slate-700 dark:text-slate-200'}`}>
-                  <span className={`flex h-4 w-4 items-center justify-center rounded-full ${c.done ? 'bg-emerald-500 text-white' : 'border border-slate-300 dark:border-white/20'}`}>{c.done && <Check size={10} />}</span>
-                  {c.label}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <aside className="space-y-9 lg:sticky lg:top-24 lg:self-start">
+          <section aria-label="Preview">
+            <Avatar name={form.fullName} uid={uid} avatarId={form.avatar} size="xl" />
+            <p className="mt-3 text-2xl font-bold leading-tight [overflow-wrap:anywhere]">{form.fullName || 'Your name'}</p>
+            {form.headline && <p className="mt-1 text-base leading-snug [overflow-wrap:anywhere]">{form.headline}</p>}
+            <p className="mt-1 text-base text-muted">
+              {shortCourse(form.course)}, {form.year.split('(')[0].trim().replace('Year', 'year')}
+              <span className="block">{levelInfo.name}, {xp.total} XP</span>
+            </p>
+          </section>
+          <section aria-labelledby="strength">
+            <h2 id="strength" className="text-xl font-bold">{completion === 100 ? 'Your profile is complete' : `Your profile is ${completion}% done`}</h2>
+            <ProgressBar value={completion / 100} className="mt-3" />
+            {completion === 100 ? (
+              <p className="mt-3 text-base text-muted">You earned the Profile Pro badge for it.</p>
+            ) : (
+              <ul className="mt-3 space-y-1.5 text-base">
+                {checklist.map((c) => (
+                  <li key={c.id} className={`flex gap-2.5 ${c.done ? 'text-muted' : 'font-semibold'}`}>
+                    {c.done ? <Check size={19} className="mt-0.5 shrink-0" aria-label="Done:" /> : <span className="mx-[3px] mt-[6px] h-[13px] w-[13px] shrink-0 rounded-full border-2 border-edge" aria-hidden="true" />}
+                    {c.label}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </aside>
       </div>
     </div>

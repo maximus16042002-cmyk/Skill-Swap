@@ -35,6 +35,3 @@ export const getAvatarPreset = (avatarId, seed = '') => {
   if (chosen) return chosen;
   return AVATAR_PRESETS[hashString(seed || 'skill-swap') % AVATAR_PRESETS.length];
 };
-
-/** The preset as a CSS background-image, for the profile header and picker. */
-export const avatarGradient = (preset) => `linear-gradient(${preset.color}, ${preset.color})`;

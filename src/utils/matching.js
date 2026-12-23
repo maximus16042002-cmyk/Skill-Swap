@@ -9,6 +9,8 @@
  * - Case-insensitive and trimmed whitespace comparison
  */
 
+import { joinWords, pluralize } from './format.js';
+
 /**
  * Normalizes a skill string for comparison (trimmed, lowercased)
  * @param {string} skill 
@@ -205,24 +207,21 @@ export const computeAffinity = (me, other, rating = null) => {
 };
 
 /**
- * Human-readable reasons explaining why two students fit.
+ * Why two students fit, in plain words. Leave out the skills where a slip
+ * already shows them.
  * @returns {string[]}
  */
-export const getMatchReasons = (me, other, rating = null) => {
+export const getMatchReasons = (me, other, rating = null, { skills = true } = {}) => {
   const reasons = [];
   const match = calculateMatchScore(me, other);
-  if (match.matchedTheyTeach.length) {
-    reasons.push(`Teaches ${match.matchedTheyTeach.slice(0, 2).join(' & ')} — on your wishlist`);
-  }
-  if (match.matchedICanTeach.length) {
-    reasons.push(`Wants to learn ${match.matchedICanTeach.slice(0, 2).join(' & ')} — which you teach`);
-  }
+  if (skills && match.matchedTheyTeach.length) reasons.push(`Teaches ${joinWords(match.matchedTheyTeach, 2)}, which you want to learn`);
+  if (skills && match.matchedICanTeach.length) reasons.push(`Wants to learn ${joinWords(match.matchedICanTeach, 2)}, which you teach`);
   const days = getSharedDays(me, other);
-  if (days.length) reasons.push(`Both free on ${days.slice(0, 3).join(', ')}`);
+  if (days.length) reasons.push(`You’re both free on ${joinWords(days, 3)}`);
   const interests = getSharedInterests(me, other);
-  if (interests.length) reasons.push(`Shared interest in ${interests.slice(0, 2).join(' & ')}`);
-  if (rating?.count && rating.average >= 4.5) reasons.push(`Rated ${rating.average.toFixed(1)}★ by ${rating.count} peer${rating.count === 1 ? '' : 's'}`);
-  if (me?.course && other?.course && me.course === other.course) reasons.push('Same course as you');
+  if (interests.length) reasons.push(`You both like ${joinWords(interests, 2)}`);
+  if (rating?.count && rating.average >= 4.5) reasons.push(`Rated ${rating.average.toFixed(1)} by ${pluralize(rating.count, 'student')}`);
+  if (me?.course && other?.course && me.course === other.course) reasons.push('You’re on the same course');
   return reasons;
 };
 

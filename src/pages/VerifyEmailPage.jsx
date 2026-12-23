@@ -8,7 +8,8 @@ import { Alert } from '../components/ui/primitives';
 import { buttonClass } from '../components/common/buttonStyles';
 import { useAuth } from '../context/AuthContext';
 import { mapFirebaseAuthError } from '../services/authService';
-import { COURSES, YEARS } from '../utils/constants';
+import { COURSES } from '../utils/constants';
+import { ACADEMIC_YEARS } from '../utils/profile';
 
 const VerifyEmailPage = () => {
   const [searchParams] = useSearchParams();
@@ -38,7 +39,7 @@ const VerifyEmailPage = () => {
   // Used only when a verified user has no cached details and no Firestore profile
   const [recoveryName, setRecoveryName] = useState(currentUser?.displayName || '');
   const [recoveryCourse, setRecoveryCourse] = useState(COURSES[0]);
-  const [recoveryYear, setRecoveryYear] = useState(YEARS[2]);
+  const [recoveryYear, setRecoveryYear] = useState(ACADEMIC_YEARS[2]);
 
   // Go home once verified and the Firestore profile is confirmed ready
   useEffect(() => {
@@ -183,7 +184,7 @@ const VerifyEmailPage = () => {
           <Input label="Full name" id="recovery-fullName" autoComplete="name" value={recoveryName} onChange={(e) => setRecoveryName(e.target.value)} required />
           <div className="grid gap-5 sm:grid-cols-2">
             <Select label="Course" id="recovery-course" value={recoveryCourse} onChange={(e) => setRecoveryCourse(e.target.value)} options={COURSES} />
-            <Select label="Year" id="recovery-year" value={recoveryYear} onChange={(e) => setRecoveryYear(e.target.value)} options={YEARS} />
+            <Select label="Year" id="recovery-year" value={recoveryYear} onChange={(e) => setRecoveryYear(e.target.value)} options={ACADEMIC_YEARS} />
           </div>
           <Button type="submit" size="lg" className="w-full" loading={busy}>Save and continue</Button>
         </form>
