@@ -21,6 +21,7 @@ export default {
         muted: token('muted'),
         line: token('line'),
         edge: token('edge'),
+        bad: token('bad'),
         get: { DEFAULT: token('get'), on: token('on-get'), text: token('get-text'), soft: token('get-soft') },
         give: { DEFAULT: token('give'), on: token('on-give'), text: token('give-text'), soft: token('give-soft') },
         // 950 stays dark in both modes, for text on the light avatar colours.

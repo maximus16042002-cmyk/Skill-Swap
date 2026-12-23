@@ -103,6 +103,11 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     await expect(page.getByText(/Use your college email/i)).toBeVisible();
     await expect(page.getByText(/Passwords do not match/i)).toBeVisible();
     await expect(page.getByText(/confirm that you are a student/i)).toBeVisible();
+
+    // Errors stand out: they aren't the colour of the text around them.
+    const colour = (el) => getComputedStyle(el).color;
+    const label = await page.locator('label[for="reg-email"]').evaluate(colour);
+    expect(await page.getByText(/Use your college email/i).evaluate(colour)).not.toBe(label);
   });
 
   test('login form validates inputs and opens forgot password modal', async ({ page }) => {
