@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Button from '../components/common/Button';
 import Input from '../components/common/Input';
 import AuthLayout from '../components/auth/AuthLayout';
@@ -17,7 +17,7 @@ const AdminLoginPage = () => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const { loginAsAdmin } = useAuth();
+  const { loginAsAdmin, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -38,6 +38,9 @@ const AdminLoginPage = () => {
       setIsLoading(false);
     }
   };
+
+  // Already signed in as an admin: nothing to do here.
+  if (isAdmin && !isLoading) return <Navigate to={location.state?.from?.pathname || '/admin'} replace />;
 
   return (
     <AuthLayout

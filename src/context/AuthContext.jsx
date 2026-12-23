@@ -89,16 +89,18 @@ export const AuthProvider = ({ children }) => {
         if (cached) {
           setUserProfile(cached);
         }
-        // Auth state is known — let routes render now; the profile streams in below.
-        setLoading(false);
-
         // Administrator accounts are not students: no profile, no directory entry.
         if (isReservedAdminEmail(firebaseUser.email)) {
           setUserProfile(null);
           setProfileLoading(false);
-          verifyFirebaseAdminClaims(firebaseUser).then(setIsFirestoreAdmin);
+          // Finish this check before routes render, or refreshing /admin lands on its sign-in page.
+          setIsFirestoreAdmin(await verifyFirebaseAdminClaims(firebaseUser));
+          setLoading(false);
           return;
         }
+
+        // Auth state is known — let routes render now; the profile streams in below.
+        setLoading(false);
 
         // Student signed in — clear any leftover demo admin session from storage
         clearAdminSession();

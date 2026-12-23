@@ -1,160 +1,79 @@
-/**
- * Admin analytics charts.
- * - Colors come from validated tokens in index.css (.viz-root): sequential blue
- *   for single-series magnitude, categorical slots 1–2 for offered/wanted, and
- *   the fixed status palette (always paired with an icon + label).
- * - Every chart has a hover tooltip and a screen-reader table.
- */
 import React, { useState } from 'react';
 
-const Tooltip = ({ tip }) =>
-  tip ? (
-    <div
-      className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs shadow-lift dark:border-white/10 dark:bg-slate-900"
-      style={{ left: tip.x, top: tip.y - 8 }}
-      role="status"
-    >
-      <span className="font-bold text-slate-900 dark:text-white">{tip.value}</span>
-      <span className="ml-1.5 text-slate-500 dark:text-slate-400">{tip.label}</span>
-    </div>
-  ) : null;
-
-const SrTable = ({ caption, rows, valueLabel = 'Count' }) => (
-  <table className="sr-only">
-    <caption>{caption}</caption>
-    <thead><tr><th>Item</th><th>{valueLabel}</th></tr></thead>
-    <tbody>{rows.map((r) => <tr key={r.label}><td>{r.label}</td><td>{r.value}</td></tr>)}</tbody>
-  </table>
-);
+const FILL = { ink: 'bg-ink', get: 'bg-get', give: 'bg-give' };
 
 /**
- * 100% stacked bar for a status breakdown, with a labelled legend.
- * @param {{ segments: { key: string, label: string, value: number, color: string, icon: any }[] }} props
+ * Ranked bars, each with its number beside it. Coral for what people want to
+ * learn and green for what they teach, as on every slip; ink for the rest.
+ * @param {{ data: { label: string, value: number }[], side?: 'ink'|'get'|'give', share?: boolean }} props
  */
-export const StatusBreakdown = ({ segments, caption }) => {
-  const total = segments.reduce((s, x) => s + x.value, 0);
-  const [tip, setTip] = useState(null);
+export const BarList = ({ data, side = 'ink', share = false, label }) => {
+  const most = Math.max(1, ...data.map((d) => d.value));
+  const total = data.reduce((sum, d) => sum + d.value, 0);
+  if (!total) return <p className="text-base text-muted">Nothing to show yet.</p>;
   return (
-    <div className="viz-root">
-      <div className="relative">
-        <div className="flex h-4 w-full gap-[2px] overflow-hidden rounded-[4px]" aria-hidden="true">
-          {total === 0 && <div className="h-full w-full bg-slate-200 dark:bg-white/10" />}
-          {segments.filter((s) => s.value > 0).map((s) => (
-            <div
-              key={s.key}
-              className="h-full transition-opacity hover:opacity-80"
-              style={{ width: `${(s.value / total) * 100}%`, background: s.color }}
-              onMouseMove={(e) => {
-                const r = e.currentTarget.parentElement.getBoundingClientRect();
-                setTip({ x: e.clientX - r.left, y: 0, value: `${s.value} (${Math.round((s.value / total) * 100)}%)`, label: s.label });
-              }}
-              onMouseLeave={() => setTip(null)}
-            />
-          ))}
-        </div>
-        <Tooltip tip={tip} />
-      </div>
-      <ul className="mt-4 grid grid-cols-2 gap-2.5">
-        {segments.map((s) => {
-          const Icon = s.icon;
-          return (
-            <li key={s.key} className="flex items-center gap-2 text-xs">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg" style={{ background: `color-mix(in srgb, ${s.color} 18%, transparent)`, color: s.color }}>
-                <Icon size={13} />
-              </span>
-              <span className="font-semibold text-slate-600 dark:text-slate-300">{s.label}</span>
-              <span className="ml-auto font-black tabular-nums text-slate-900 dark:text-white">{s.value}</span>
-              <span className="w-9 text-right tabular-nums text-slate-400">{total ? Math.round((s.value / total) * 100) : 0}%</span>
-            </li>
-          );
-        })}
-      </ul>
-      <SrTable caption={caption} rows={segments} />
-    </div>
-  );
-};
-
-/**
- * Ranked horizontal bars for one series.
- * @param {{ data: { label: string, value: number }[], color?: string }} props
- */
-export const BarList = ({ data, color = 'var(--viz-series-1)', caption, empty = 'No data yet' }) => {
-  const max = Math.max(1, ...data.map((d) => d.value));
-  const [tip, setTip] = useState(null);
-  if (!data.length) return <p className="py-6 text-center text-xs text-slate-400">{empty}</p>;
-  return (
-    <div className="viz-root relative">
-      <ul className="space-y-2.5" aria-hidden="true">
-        {data.map((d) => (
-          <li
-            key={d.label}
-            className="group relative"
-            onMouseMove={(e) => {
-              const r = e.currentTarget.closest('.viz-root').getBoundingClientRect();
-              setTip({ x: e.clientX - r.left, y: e.clientY - r.top, value: d.value, label: d.label });
-            }}
-            onMouseLeave={() => setTip(null)}
-          >
-            <div className="mb-1 flex items-center justify-between gap-3 text-xs">
-              <span className="truncate font-semibold text-slate-700 dark:text-slate-200">{d.label}</span>
-              <span className="font-bold tabular-nums text-slate-500 dark:text-slate-400">{d.value}</span>
-            </div>
-            <div className="h-2.5 w-full">
-              <div className="h-full rounded-r-[4px] transition-opacity group-hover:opacity-80" style={{ width: `${Math.max(2, (d.value / max) * 100)}%`, background: color }} />
-            </div>
-          </li>
-        ))}
-      </ul>
-      <Tooltip tip={tip} />
-      <SrTable caption={caption} rows={data} />
-    </div>
-  );
-};
-
-/**
- * Daily counts as columns anchored to a baseline, with per-column hover.
- * @param {{ data: { label: string, value: number, short: string }[] }} props
- */
-export const ColumnChart = ({ data, caption, height = 140, valueLabel = 'requests' }) => {
-  const max = Math.max(1, ...data.map((d) => d.value));
-  const ticks = [...new Set([0, Math.ceil(max / 2), max])];
-  const [tip, setTip] = useState(null);
-  return (
-    <div className="viz-root relative">
-      <div className="flex gap-2">
-        <div className="flex flex-col justify-between pb-5 text-right text-[10px] tabular-nums text-slate-400" style={{ height }} aria-hidden="true">
-          {[...ticks].reverse().map((t) => <span key={t}>{t}</span>)}
-        </div>
-        <div className="relative flex-1">
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col justify-between" style={{ height: height - 20 }} aria-hidden="true">
-            {ticks.map((t) => <div key={t} className="border-t border-[color:var(--viz-grid)]" />)}
+    <ul className="space-y-3.5" aria-label={label}>
+      {data.map((d) => (
+        <li key={d.label}>
+          <div className="flex items-baseline justify-between gap-4 leading-snug">
+            <span className="min-w-0 text-base">{d.label}</span>
+            <span className="whitespace-nowrap text-base font-bold tabular-nums">
+              {d.value}
+              {share && <span className="ml-2 inline-block w-10 text-right font-normal text-muted">{Math.round((d.value / total) * 100)}%</span>}
+            </span>
           </div>
-          <div className="relative flex items-end gap-[2px]" style={{ height: height - 20 }} aria-hidden="true">
-            {data.map((d) => (
-              <div
-                key={d.label}
-                className="group flex h-full flex-1 items-end"
-                onMouseMove={(e) => {
-                  const r = e.currentTarget.closest('.viz-root').getBoundingClientRect();
-                  const c = e.currentTarget.getBoundingClientRect();
-                  setTip({ x: c.left - r.left + c.width / 2, y: c.bottom - r.top - Math.max(4, (d.value / max) * (height - 20)), value: `${d.value} ${valueLabel}`, label: d.label });
-                }}
-                onMouseLeave={() => setTip(null)}
-              >
-                <div
-                  className="w-full rounded-t-[4px] transition-opacity group-hover:opacity-80"
-                  style={{ height: d.value ? `${(d.value / max) * 100}%` : '2px', background: d.value ? 'var(--viz-series-1)' : 'var(--viz-grid)' }}
-                />
+          <div className={`mt-1.5 h-2 rounded-r-[4px] ${FILL[side]}`} style={{ width: d.value ? `${(d.value / most) * 100}%` : 2 }} aria-hidden="true" />
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+const PLOT = 168;
+
+/**
+ * One column for each day. Point at a day for its number; screen readers get a table.
+ * @param {{ data: { label: string, short: string, value: number }[], caption: string, unit: [string, string] }} props
+ */
+export const DayColumns = ({ data, caption, unit }) => {
+  const [at, setAt] = useState(null);
+  const top = Math.max(2, ...data.map((d) => d.value));
+  const lines = [...new Set([0, Math.ceil(top / 2), top])];
+  return (
+    <div>
+      <div className="flex gap-3" aria-hidden="true">
+        <div className="relative w-5 shrink-0 text-right text-sm tabular-nums leading-none text-muted" style={{ height: PLOT }}>
+          {lines.map((n) => <span key={n} className="absolute right-0 translate-y-1/2" style={{ bottom: (n / top) * PLOT }}>{n}</span>)}
+        </div>
+        <div className="min-w-0 flex-1 pr-2 sm:pr-0">
+          <div className="relative flex items-end" style={{ height: PLOT }} onPointerLeave={() => setAt(null)}>
+            {lines.map((n) => <span key={n} className={`absolute inset-x-0 border-t ${n ? 'border-line' : 'border-edge'}`} style={{ bottom: (n / top) * PLOT }} />)}
+            {data.map((d, i) => (
+              <div key={d.label} className="relative flex h-full flex-1 items-end justify-center px-[2px]" onPointerEnter={() => setAt(i)} onPointerDown={() => setAt(i)}>
+                <div className={`w-full max-w-9 rounded-t-[4px] bg-ink transition-opacity ${at === null || at === i ? '' : 'opacity-40'}`} style={{ height: `${(d.value / top) * 100}%` }} />
+                {at === i && (
+                  <p className={`pointer-events-none absolute z-10 whitespace-nowrap rounded-lg bg-ink px-3 py-2 text-[15px] leading-tight text-page shadow-lift ${i < 3 ? 'left-0' : i > data.length - 4 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`} style={{ bottom: `calc(${(d.value / top) * 100}% + 8px)` }}>
+                    <span className="font-bold">{d.value} {d.value === 1 ? unit[0] : unit[1]}</span>
+                    <span className="block">{d.label}</span>
+                  </p>
+                )}
               </div>
             ))}
           </div>
-          <div className="mt-1.5 flex gap-[2px] text-[10px] text-slate-400" aria-hidden="true">
-            {data.map((d, i) => <span key={d.label} className="flex-1 text-center">{i % 3 === 0 || i === data.length - 1 ? d.short : ''}</span>)}
+          <div className="mt-2 flex text-sm leading-none text-muted">
+            {data.map((d, i) => (
+              <span key={d.label} className="flex flex-1 justify-center whitespace-nowrap">
+                <span className="w-0"><span className="inline-block -translate-x-1/2">{(data.length - 1 - i) % 4 === 0 && d.short}</span></span>
+              </span>
+            ))}
           </div>
         </div>
       </div>
-      <Tooltip tip={tip} />
-      <SrTable caption={caption} rows={data} valueLabel={valueLabel} />
+      <table className="sr-only">
+        <caption>{caption}</caption>
+        <thead><tr><th scope="col">Day</th><th scope="col">{unit[1]}</th></tr></thead>
+        <tbody>{data.map((d) => <tr key={d.label}><th scope="row">{d.label}</th><td>{d.value}</td></tr>)}</tbody>
+      </table>
     </div>
   );
 };

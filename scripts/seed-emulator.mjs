@@ -423,9 +423,9 @@ const main = async () => {
     });
     const notifications = [
       notification('n-diya-req', 'diya', 'swap_request', 'Diya Krishnan wants to swap skills', 'They\'d like to learn Python from you.', '/requests', 3, false),
-      notification('n-rhea-sess', 'rhea', 'session_proposed', 'Rhea Fernandes proposed a Public Speaking session', 'Tomorrow · Seminar Hall 2', '/sessions', 5, false),
+      notification('n-rhea-sess', 'rhea', 'session_proposed', 'Rhea Fernandes proposed a Public Speaking session', 'Tomorrow at 5:00 PM, Seminar Hall 2', '/sessions', 5, false),
       notification('n-meera-req', 'meera', 'swap_request', 'Meera Varma wants to swap skills', 'They\'d like to learn Web Development from you.', '/requests', 24, false),
-      notification('n-pooja-conf', 'pooja', 'session_confirmed', 'Pooja Hegde confirmed your UI/UX Design session', 'It\'s on the calendar — see you there!', '/sessions', 22, true),
+      notification('n-pooja-conf', 'pooja', 'session_confirmed', 'Pooja Hegde confirmed your UI/UX Design session', 'See you there!', '/sessions', 22, true),
       notification('n-pooja-rev', 'pooja', 'review_received', 'Pooja Hegde rated your session ★★★★★', '“Ananya explains Python like a story.”', `/student/${uid.ananya}`, 228, true),
       notification('n-ishita-acc', 'ishita', 'swap_accepted', 'Ishita Rao accepted your swap!', 'Say hello and schedule your first session.', '/messages/swap-ishita-ananya', 120, true),
     ];
@@ -435,7 +435,7 @@ const main = async () => {
 
     // 8. Announcement
     await setDoc(doc(db, 'announcements', 'skill-swap-week'), {
-      title: 'Skill Swap Week · 20–24 October',
+      title: 'Skill Swap Week starts Monday',
       body: 'Complete a session during Skill Swap Week and get featured on the campus leaderboard. Library reading hall rooms are reserved 4–6 PM daily.',
       tone: 'info',
       authorName: 'MCC Academic Affairs',

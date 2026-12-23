@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
 import { useAppData } from '../context/AppDataContext';
 import { useToast } from '../context/ToastContext';
 import Avatar from '../components/ui/Avatar';
@@ -8,6 +7,7 @@ import Button from '../components/common/Button';
 import { buttonClass } from '../components/common/buttonStyles';
 import SwapSlip from '../components/swap/SwapSlip';
 import { MatchRowSkeleton } from '../components/swap/MatchRow';
+import SearchBox from '../components/ui/SearchBox';
 import { PageHeader, Tabs, EmptyState } from '../components/ui/primitives';
 import ScheduleSessionModal from '../components/features/ScheduleSessionModal';
 import {
@@ -212,10 +212,7 @@ const RequestsPage = () => {
             { id: 'swapping', label: 'Swapping with', count: buckets.swapping.length },
           ]}
         />
-        <div className="relative lg:w-80">
-          <Search size={20} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name or skill" className="field pl-11" aria-label="Search requests" />
-        </div>
+        <SearchBox label="Search requests" value={query} onChange={setQuery} placeholder="Name or skill" className="lg:w-80" />
       </div>
 
       {tab !== 'swapping' && buckets[tab].length > 0 && (

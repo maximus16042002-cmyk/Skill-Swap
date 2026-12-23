@@ -8,6 +8,8 @@ import NotificationItem from '../shell/NotificationItem';
 import { useAppData } from '../../context/AppDataContext';
 import { markNotificationRead } from '../../services/notificationService';
 import { calculateProfileCompletion, getProfileChecklist } from '../../utils/profile';
+import { Pill } from '../ui/primitives';
+import { ANNOUNCEMENT_KINDS } from '../../services/announcementService';
 import { dayLabel, firstName, formatLength, formatTime, timeAgo, toDate } from '../../utils/format';
 import { otherParticipantName, whoTeaches } from '../../utils/sessions';
 
@@ -124,6 +126,7 @@ export const Notice = () => {
   if (!news) return null;
   return (
     <aside aria-label="Notice" className="rounded-lg bg-sunk px-5 py-4 text-base">
+      {news.tone !== 'info' && ANNOUNCEMENT_KINDS[news.tone] && <Pill tone="amber" className="mb-2">{ANNOUNCEMENT_KINDS[news.tone]}</Pill>}
       <p className="text-lg font-bold leading-snug">{news.title}</p>
       {news.body && <p className="mt-1">{news.body}</p>}
       <p className="mt-2 text-muted">{news.authorName}, {timeAgo(news.createdAt)}</p>
