@@ -1,305 +1,156 @@
 import React, { useState } from 'react';
-import { Users, Calendar, MapPin, Plus, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import Modal from '../ui/Modal';
+import Button from '../common/Button';
+import Input from '../common/Input';
+import { EmptyState, Pill } from '../ui/primitives';
 
-const INITIAL_CIRCLES = [
+const STORE = 'skillswap_circles';
+const SAMPLES = [
   {
     id: 'circle-1',
-    title: 'Python Data Analytics & Pandas Sprint',
+    title: 'Pandas practice',
     hostName: 'Ananya Sharma',
     hostCourse: 'BCA 3rd Year',
     skill: 'Python',
-    venue: 'Central Library Lab 2',
-    dayTime: 'Every Tuesday & Thursday, 4:30 PM',
+    venue: 'Central Library, Lab 2',
+    dayTime: 'Tuesdays and Thursdays, 4:30 PM',
     maxSeats: 8,
-    members: ['ananya.s@mountcarmeluniversity.edu.in', 'pooja.h@mountcarmeluniversity.edu.in', 'rhea.m@mountcarmeluniversity.edu.in'],
-    description: 'Weekly peer code-along focusing on real dataset wrangling, Pandas functions, and project building.',
+    members: ['sample-1', 'sample-2', 'sample-3'],
+    description: 'We clean up a real dataset together each week.',
   },
   {
     id: 'circle-2',
-    title: 'UI/UX Design Jam & Auto-Layout Workshop',
+    title: 'Figma evenings',
     hostName: 'Pooja Hegde',
-    hostCourse: 'B.Sc Data Science',
+    hostCourse: 'BA Journalism',
     skill: 'Figma',
-    venue: 'Media Studies Common Room',
-    dayTime: 'Every Wednesday, 3:30 PM',
+    venue: 'Media Studies common room',
+    dayTime: 'Wednesdays, 3:30 PM',
     maxSeats: 6,
-    members: ['pooja.h@mountcarmeluniversity.edu.in', 'kavya.r@mountcarmeluniversity.edu.in'],
-    description: 'Bring your laptop! We design portfolio components together and review each other’s user interfaces.',
+    members: ['sample-2', 'sample-4'],
+    description: 'Bring a laptop. Everyone designs one screen, then we swap feedback.',
   },
   {
     id: 'circle-3',
-    title: 'Public Speaking & Presentation Mastery',
+    title: 'Speak up',
     hostName: 'Diya Menon',
     hostCourse: 'BA Journalism',
     skill: 'Public Speaking',
-    venue: 'Auditorium Quadrangle Garden',
-    dayTime: 'Every Friday, 4:00 PM',
+    venue: 'Quadrangle garden',
+    dayTime: 'Fridays, 4:00 PM',
     maxSeats: 10,
-    members: ['diya.m@mountcarmeluniversity.edu.in'],
-    description: 'Low-stress impromptu speaking drills, body language feedback, and confidence building.',
+    members: ['sample-5'],
+    description: 'Two-minute talks on surprise topics, with kind feedback.',
   },
 ];
+const SAMPLE_IDS = new Set(SAMPLES.map((c) => c.id));
+const BLANK = { title: '', skill: '', venue: 'Central Library', dayTime: 'Thursdays at 4:30 PM', description: '' };
 
-const SAMPLE_IDS = new Set(INITIAL_CIRCLES.map((c) => c.id));
+const load = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    return Array.isArray(saved) ? saved : SAMPLES;
+  } catch {
+    return SAMPLES;
+  }
+};
+
+const Circle = ({ circle: c, joined, onJoin, onDelete }) => {
+  const full = c.members.length >= c.maxSeats;
+  const sample = SAMPLE_IDS.has(c.id);
+  return (
+    <li className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 border-b border-line py-5">
+      <div className="min-w-0 flex-1 basis-64 [overflow-wrap:anywhere]">
+        <h3 className="flex flex-wrap items-center gap-x-2.5 text-xl font-bold leading-snug">{c.title} {sample && <Pill>Sample circle</Pill>}</h3>
+        <p className="mt-0.5 text-base text-muted">{c.skill}, with {c.hostName}</p>
+        {c.description && <p className="mt-2 text-base">{c.description}</p>}
+        <p className="mt-2 text-base font-semibold leading-snug">{c.dayTime}<span className="block font-normal">{c.venue}</span></p>
+      </div>
+      <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 sm:w-40 sm:flex-col sm:items-stretch sm:text-center">
+        <Button variant={joined ? 'outline' : 'primary'} disabled={full && !joined} onClick={onJoin} aria-label={`${joined ? 'Leave' : 'Join'} ${c.title}`}>{joined ? 'Leave' : 'Join Circle'}</Button>
+        <p className="text-base text-muted">{joined && 'You’re in. '}{full && !joined ? 'Full' : `${c.members.length} of ${c.maxSeats} places`}</p>
+        {!sample && <Button variant="ghost" onClick={onDelete} aria-label={`Delete ${c.title}`}>Delete</Button>}
+      </div>
+    </li>
+  );
+};
 
 const StudyCirclesModal = ({ isOpen, onClose }) => {
   const { currentUser, userProfile } = useAuth();
   const toast = useToast();
-  const [circles, setCircles] = useState(() => {
+  const [circles, setCircles] = useState(load);
+  const [draft, setDraft] = useState(null);
+  const me = currentUser?.email || 'me';
+
+  const save = (next, message) => {
+    setCircles(next);
     try {
-      const stored = localStorage.getItem('skillswap_circles');
-      return stored ? JSON.parse(stored) : INITIAL_CIRCLES;
+      localStorage.setItem(STORE, JSON.stringify(next));
+      toast.success(message);
     } catch {
-      return INITIAL_CIRCLES;
+      toast.error('Couldn’t save that on this device');
     }
-  });
-
-  const [showHostForm, setShowHostForm] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-  const [newSkill, setNewSkill] = useState('');
-  const [newVenue, setNewVenue] = useState('Central Library');
-  const [newDayTime, setNewDayTime] = useState('Thursdays at 4:30 PM');
-  const [newDesc, setNewDesc] = useState('');
-
-  if (!isOpen) return null;
-
-  const userEmail = currentUser?.email || 'me@mountcarmeluniversity.edu.in';
-
-  const handleToggleRsvp = (circleId) => {
-    setCircles((prev) => {
-      const updated = prev.map((c) => {
-        if (c.id !== circleId) return c;
-        const isJoined = c.members.includes(userEmail);
-        const members = isJoined
-          ? c.members.filter((e) => e !== userEmail)
-          : [...c.members, userEmail];
-        return { ...c, members };
-      });
-      try {
-        localStorage.setItem('skillswap_circles', JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-
-    toast.success('Saved on this device');
   };
 
-  const handleCreateCircle = (e) => {
+  const toggle = (id) => save(
+    circles.map((c) => (c.id !== id ? c : { ...c, members: c.members.includes(me) ? c.members.filter((m) => m !== me) : [...c.members, me] })),
+    'Saved on this device',
+  );
+
+  const create = (e) => {
     e.preventDefault();
-    if (!newTitle.trim() || !newSkill.trim()) return;
-
-    const newCircle = {
+    const text = Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v.trim()]));
+    if (!text.title || !text.skill) return;
+    save([{
       id: `circle-${Date.now()}`,
-      title: newTitle.trim(),
-      hostName: userProfile?.fullName || 'Student',
-      hostCourse: userProfile?.course || 'Student Mentor',
-      skill: newSkill.trim(),
-      venue: newVenue.trim(),
-      dayTime: newDayTime.trim(),
+      ...text,
+      hostName: userProfile?.fullName || 'you',
+      hostCourse: userProfile?.course || '',
       maxSeats: 8,
-      members: [userEmail],
-      description: newDesc.trim() || 'Weekly peer study and skill-sharing circle.',
-    };
-
-    const updated = [newCircle, ...circles];
-    setCircles(updated);
-    try {
-      localStorage.setItem('skillswap_circles', JSON.stringify(updated));
-    } catch {}
-
-    setShowHostForm(false);
-    setNewTitle('');
-    setNewSkill('');
-    setNewDesc('');
-    toast.success('Circle saved on this device');
+      members: [me],
+    }, ...circles], 'Circle saved on this device');
+    setDraft(null);
   };
+
+  const field = (key) => ({ id: `circle-${key}`, value: draft[key], onChange: (e) => setDraft({ ...draft, [key]: e.target.value }) });
 
   return (
-    <div className="fixed inset-0 z-50 flex bg-black/70 p-4 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-3xl rounded-2xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 m-auto">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <Users size={18} />
-            </span>
-            <div>
-              <h2 className="text-base font-black text-slate-900 dark:text-white">
-                Study Circles
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Saved on this device only. Other students can't see your circles.
-              </p>
-            </div>
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      size="lg"
+      title="Study Circles"
+      subtitle="Saved on this device only. Other students can’t see your circles."
+      footer={draft ? (
+        <>
+          <Button variant="ghost" onClick={() => setDraft(null)}>View Circles</Button>
+          <Button type="submit" form="new-circle">Save Circle</Button>
+        </>
+      ) : <Button onClick={() => setDraft(BLANK)}>Add a Circle</Button>}
+    >
+      {draft ? (
+        <form id="new-circle" onSubmit={create} className="grid gap-5 sm:grid-cols-2">
+          <Input label="What’s it called?" required maxLength={80} placeholder="Python on Thursdays" className="sm:col-span-2" {...field('title')} />
+          <Input label="Skill" required maxLength={60} placeholder="Python" {...field('skill')} />
+          <Input label="Where" required maxLength={100} {...field('venue')} />
+          <Input label="When" required maxLength={100} className="sm:col-span-2" {...field('dayTime')} />
+          <div className="sm:col-span-2">
+            <label htmlFor="circle-description" className="field-label">What will you do together?</label>
+            <textarea className="field resize-none" rows={3} maxLength={300} placeholder="Solve one problem set a week" {...field('description')} />
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowHostForm((prev) => !prev)}
-              type="button"
-              className="inline-flex shrink-0 items-center whitespace-nowrap gap-1.5 rounded-xl bg-brand-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-700 transition"
-            >
-              <Plus size={14} /> {showHostForm ? 'View Circles' : 'Add a Circle'}
-            </button>
-            <button
-              onClick={onClose}
-              type="button"
-              className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-            >
-              <X size={20} />
-            </button>
-          </div>
-        </div>
-
-        <div className="p-6">
-          {showHostForm ? (
-            <form onSubmit={handleCreateCircle} className="space-y-4">
-              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">
-                Create a New Study Circle
-              </h3>
-              <div>
-                <label className="block text-xs font-bold text-slate-500 mb-1">Circle Title</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Weekly Python Hackers & Problem Solving"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">Primary Skill</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Python, UI/UX"
-                    value={newSkill}
-                    onChange={(e) => setNewSkill(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-500 mb-1">Campus Venue</label>
-                  <input
-                    type="text"
-                    required
-                    value={newVenue}
-                    onChange={(e) => setNewVenue(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-500 mb-1">Schedule / Day</label>
-                <input
-                  type="text"
-                  required
-                  value={newDayTime}
-                  onChange={(e) => setNewDayTime(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-500 mb-1">Description & Goals</label>
-                <textarea
-                  rows={2}
-                  placeholder="What will members work on together?"
-                  value={newDesc}
-                  onChange={(e) => setNewDesc(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowHostForm(false)}
-                  className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl dark:text-slate-300"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 text-xs font-black text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow"
-                >
-                  Save Circle
-                </button>
-              </div>
-            </form>
-          ) : (
-            <div className="space-y-4">
-              {circles.map((circle) => {
-                const isJoined = circle.members.includes(userEmail);
-                const seatsLeft = circle.maxSeats - circle.members.length;
-                return (
-                  <div
-                    key={circle.id}
-                    className="rounded-2xl border border-slate-200 p-4 transition hover:border-emerald-300 dark:border-slate-800 dark:hover:border-emerald-800/60"
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-black text-emerald-600 dark:text-emerald-400">
-                            {circle.skill}
-                          </span>
-                          {SAMPLE_IDS.has(circle.id) && (
-                            <span className="whitespace-nowrap rounded-md bg-slate-200 px-2 py-0.5 text-[10px] font-black text-slate-700 dark:bg-slate-700 dark:text-slate-200">
-                              Sample circle
-                            </span>
-                          )}
-                          <span className="text-xs text-slate-400">
-                            Host: <strong className="text-slate-700 dark:text-slate-200">{circle.hostName}</strong> ({circle.hostCourse})
-                          </span>
-                        </div>
-                        <h4 className="mt-1 text-sm font-black text-slate-900 dark:text-white">
-                          {circle.title}
-                        </h4>
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                          {circle.description}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="text-right">
-                          <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                            {circle.members.length}/{circle.maxSeats} Members
-                          </p>
-                          <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                            {seatsLeft > 0 ? `${seatsLeft} seats open` : 'Circle Full'}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleRsvp(circle.id)}
-                          className={`rounded-xl px-4 py-2 text-xs font-bold transition shadow-sm ${
-                            isJoined
-                              ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                              : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
-                          }`}
-                        >
-                          {isJoined ? 'Joined ✓' : 'Join Circle'}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap gap-4 border-t border-slate-100 pt-3 text-[11px] text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
-                      <span className="flex items-center gap-1">
-                        <MapPin size={13} className="text-slate-400" /> {circle.venue}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Calendar size={13} className="text-slate-400" /> {circle.dayTime}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+        </form>
+      ) : circles.length > 0 ? (
+        <ul className="-mt-5">
+          {circles.map((c) => (
+            <Circle key={c.id} circle={c} joined={c.members.includes(me)} onJoin={() => toggle(c.id)} onDelete={() => save(circles.filter((x) => x.id !== c.id), 'Circle deleted')} />
+          ))}
+        </ul>
+      ) : (
+        <EmptyState compact title="No circles yet" description="Add one to keep its time and place handy." />
+      )}
+    </Modal>
   );
 };
 

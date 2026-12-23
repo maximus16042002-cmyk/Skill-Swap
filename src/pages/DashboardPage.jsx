@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ScheduleSessionModal from '../components/features/ScheduleSessionModal';
 import ReviewModal from '../components/features/ReviewModal';
-import AiStudyPlannerModal from '../components/features/AiStudyPlannerModal';
+import StudyPlannerModal from '../components/features/StudyPlannerModal';
 import StudyCirclesModal from '../components/features/StudyCirclesModal';
 import { useSwapRequest } from '../components/features/useSwapRequest';
 import { Lately, NextSession, Notice, SoFar, StudyTools, Wanted, YourSkills } from '../components/home/Aside';
@@ -92,7 +92,7 @@ const DashboardPage = () => {
       {dialog}
       <ScheduleSessionModal open={scheduleOpen} onClose={() => setScheduleOpen(false)} />
       <ReviewModal open={Boolean(reviewSession)} session={reviewSession} onClose={() => setReviewSession(null)} />
-      <AiStudyPlannerModal isOpen={plannerOpen} onClose={() => setPlannerOpen(false)} />
+      <StudyPlannerModal isOpen={plannerOpen} onClose={() => setPlannerOpen(false)} />
       <StudyCirclesModal isOpen={circlesOpen} onClose={() => setCirclesOpen(false)} />
     </div>
   );

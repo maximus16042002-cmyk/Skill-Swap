@@ -43,7 +43,7 @@
 @layer base {
   /* Every colour in the app. Coral is what you learn, green is what you teach.
      Nothing else on a page may use those two. */
-  :root {
+  :root, .light {
     color-scheme: light;
     --page: 238 243 236;
     --paper: 255 255 255;
@@ -304,6 +304,24 @@ html.dark .viz-root {
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* With a window open, printing gives you the window and not the page behind it. */
+@media print {
+  body:has([role='dialog']) > #root { display: none; }
+}
+@page certificate { size: A4 landscape; margin: 0; }
+@media print {
+  .print-sheet {
+    page: certificate;
+    width: 297mm;
+    height: 209mm;
+    border: 0;
+    border-radius: 0;
+    padding: 20mm;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
 
 /* Safe-area padding for the phone tab bar */
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }

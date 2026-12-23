@@ -26,13 +26,13 @@ test.describe('Autonomous QA — Verified Remediation & Regression Suite', () =>
     await page.getByRole('button', { name: /(?:AI )?Study Planner/i }).click();
 
     // Verify modal close button has an accessible name
-    const modalCloseBtn = page.locator('div.fixed.z-50 button:has(svg.lucide-x)').first();
+    const modalCloseBtn = page.getByRole('dialog').getByRole('button', { name: /close/i }).first();
     await expect(modalCloseBtn).toBeVisible();
     await expect(modalCloseBtn).toHaveAccessibleName(/close/i);
 
     // Axe audit specifically for button-name on the open modal
     const a11y = await new AxeBuilder({ page })
-      .include('div.fixed.z-50')
+      .include('[role="dialog"]')
       .withRules(['button-name'])
       .analyze();
 
