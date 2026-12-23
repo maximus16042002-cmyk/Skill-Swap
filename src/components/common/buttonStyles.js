@@ -9,14 +9,7 @@ const VARIANTS = {
   primary: INK,
   outline: OUTLINE,
   ghost: QUIET,
-  secondary: 'bg-sunk text-ink hover:bg-line active:bg-line',
   danger: 'border border-bad/50 bg-transparent text-bad hover:border-bad hover:bg-bad/10',
-  // Older pages still ask for these names.
-  success: INK,
-  carmel: INK,
-  gold: INK,
-  white: 'bg-white text-ink-950 hover:bg-white/90',
-  'ghost-white': 'border border-white/40 text-white hover:bg-white/10',
 };
 
 const SIZES = {

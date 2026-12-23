@@ -17,18 +17,19 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 
-export const NOTIFICATION_TYPES = {
-  swap_request: { icon: 'ArrowLeftRight', tone: 'brand' },
-  swap_accepted: { icon: 'Handshake', tone: 'emerald' },
-  swap_declined: { icon: 'XCircle', tone: 'rose' },
+/** The icon beside each kind of notification. */
+export const NOTIFICATION_ICONS = {
+  swap_request: 'ArrowLeftRight',
+  swap_accepted: 'Handshake',
+  swap_declined: 'XCircle',
   swap_cancelled: { icon: 'Undo2', tone: 'slate' },
-  session_proposed: { icon: 'CalendarPlus', tone: 'brand' },
-  session_confirmed: { icon: 'CalendarCheck', tone: 'emerald' },
-  session_declined: { icon: 'CalendarX', tone: 'rose' },
-  session_cancelled: { icon: 'CalendarX', tone: 'slate' },
-  session_completed: { icon: 'PartyPopper', tone: 'gold' },
-  review_received: { icon: 'Star', tone: 'gold' },
-  message: { icon: 'MessageCircle', tone: 'brand' },
+  session_proposed: 'CalendarPlus',
+  session_confirmed: 'CalendarCheck',
+  session_declined: 'CalendarX',
+  session_cancelled: 'CalendarX',
+  session_completed: 'PartyPopper',
+  review_received: 'Star',
+  message: 'MessageCircle',
 };
 
 /**

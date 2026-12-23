@@ -106,14 +106,6 @@ export const pluralize = (count, singular, plural = `${singular}s`) => `${count}
 /** 1st, 2nd, 3rd, 11th */
 export const ordinal = (n) => `${n}${{ one: 'st', two: 'nd', few: 'rd' }[new Intl.PluralRules('en', { type: 'ordinal' }).select(n)] || 'th'}`;
 
-export const greeting = (date = new Date()) => {
-  const h = date.getHours();
-  if (h < 5) return 'Burning the midnight oil';
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
-};
-
 export const compactNumber = (n) => {
   const value = Number(n) || 0;
   if (value >= 1000) return `${(value / 1000).toFixed(value >= 10000 ? 0 : 1)}k`;

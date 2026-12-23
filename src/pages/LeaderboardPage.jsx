@@ -25,7 +25,7 @@ const Row = ({ student: s, isMe, mostXp }) => {
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
             <span className={`font-bold leading-tight decoration-2 underline-offset-4 [overflow-wrap:anywhere] group-hover:underline ${top ? 'text-xl sm:text-2xl' : 'text-lg'}`}>{s.fullName}</span>
-            {isMe && <Pill tone="amber">You</Pill>}
+            {isMe && <Pill tone="strong">You</Pill>}
             {s.isDemo && <Pill>Sample</Pill>}
           </span>
           <span className="mt-0.5 block text-base leading-snug text-muted">{[shortCourse(s.course), s.levelInfo.name].filter(Boolean).join(', ')}</span>

@@ -1,10 +1,10 @@
 import React from 'react';
 import { getIcon } from '../ui/iconRegistry';
-import { NOTIFICATION_TYPES } from '../../services/notificationService';
+import { NOTIFICATION_ICONS } from '../../services/notificationService';
 import { timeAgo } from '../../utils/format';
 
 const NotificationItem = ({ notification: n, onClick, compact = false, actions }) => {
-  const Icon = getIcon((NOTIFICATION_TYPES[n.type] || {}).icon);
+  const Icon = getIcon(NOTIFICATION_ICONS[n.type]);
   return (
     <div className="flex items-start gap-1">
       <div className={`relative flex min-w-0 flex-1 items-start gap-3 rounded-lg transition-colors hover:bg-sunk ${compact ? 'p-2.5' : 'px-2 py-3 sm:px-3'}`}>

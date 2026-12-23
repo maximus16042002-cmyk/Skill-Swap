@@ -10,23 +10,6 @@ import { Star, Loader2 } from 'lucide-react';
 // -----------------------------------------------------------------
 export const Skeleton = ({ className = '' }) => <div className={`skeleton ${className}`} aria-hidden="true" />;
 
-export const CardSkeleton = ({ lines = 3 }) => (
-  <div className="surface p-5">
-    <div className="flex items-center gap-3">
-      <Skeleton className="h-11 w-11 rounded-full" />
-      <div className="flex-1 space-y-2">
-        <Skeleton className="h-4 w-1/2" />
-        <Skeleton className="h-3.5 w-1/3" />
-      </div>
-    </div>
-    <div className="mt-5 space-y-2">
-      {Array.from({ length: lines }).map((_, i) => (
-        <Skeleton key={i} className={`h-3.5 ${i === lines - 1 ? 'w-2/3' : 'w-full'}`} />
-      ))}
-    </div>
-  </div>
-);
-
 // -----------------------------------------------------------------
 // Empty state: what's missing, and what to do about it
 // -----------------------------------------------------------------
@@ -50,34 +33,6 @@ export const Alert = ({ tone = 'plain', title, children, className = '' }) => (
     {children && <div className={title ? 'mt-0.5' : ''}>{children}</div>}
   </div>
 );
-
-// -----------------------------------------------------------------
-// Progress ring
-// -----------------------------------------------------------------
-export const ProgressRing = ({ value = 0, size = 64, stroke = 6, className = '', children }) => {
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const clamped = Math.max(0, Math.min(1, value));
-  return (
-    <div className={`relative inline-flex items-center justify-center ${className}`} style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={radius} strokeWidth={stroke} className="fill-none stroke-line" />
-        <motion.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          strokeWidth={stroke}
-          className="fill-none stroke-ink"
-          strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          animate={{ strokeDashoffset: circumference * (1 - clamped) }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex items-center justify-center">{children}</div>
-    </div>
-  );
-};
 
 // -----------------------------------------------------------------
 // Linear progress
@@ -152,9 +107,6 @@ export const StarInput = ({ value, onChange, size = 32 }) => {
 // -----------------------------------------------------------------
 const CHIP = 'border-line bg-page text-ink';
 
-/** Categories share one quiet look: colour is kept for teach and learn. */
-export const categoryTone = () => CHIP;
-
 export const SkillChip = ({ skill, highlight = false, level, onRemove, size = 'md', className = '' }) => (
   <span className={`chip ${size === 'sm' ? 'px-2 py-0.5' : ''} ${highlight ? 'border-ink bg-paper font-semibold text-ink' : CHIP} ${className}`}>
     <span className="truncate">{skill}</span>
@@ -196,21 +148,13 @@ export const Choice = ({ on, side = 'ink', className = '', children, ...props })
 // -----------------------------------------------------------------
 // Status pill: the word does the work, the tone only sets the weight
 // -----------------------------------------------------------------
-const STRONG = 'bg-ink text-page';
-const SOFT = 'bg-sunk text-ink';
 const PILL_TONES = {
-  amber: STRONG,
-  gold: SOFT,
-  brand: SOFT,
-  violet: SOFT,
-  emerald: SOFT,
-  slate: 'bg-sunk text-muted',
-  rose: 'bg-bad/10 text-bad',
+  quiet: 'bg-sunk text-muted',
+  strong: 'bg-ink text-page',
 };
 
-export const Pill = ({ tone = 'slate', children, dot = false, className = '' }) => (
-  <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm font-semibold ${PILL_TONES[tone] || PILL_TONES.slate} ${className}`}>
-    {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" />}
+export const Pill = ({ tone = 'quiet', children, className = '' }) => (
+  <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm font-semibold ${PILL_TONES[tone]} ${className}`}>
     {children}
   </span>
 );
@@ -278,38 +222,6 @@ export const PageHeader = ({ title, description, actions }) => (
     {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
   </div>
 );
-
-// -----------------------------------------------------------------
-// Section on a sheet, with a heading
-// -----------------------------------------------------------------
-export const Section = ({ title, action, children, className = '', bodyClassName = 'p-5', subtitle }) => (
-  <section className={`surface on-paper overflow-hidden ${className}`}>
-    {(title || action) && (
-      <div className="flex items-center justify-between gap-3 px-5 pt-5">
-        <div className="min-w-0">
-          <h2 className="text-xl font-bold leading-snug text-ink">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-[15px] text-muted">{subtitle}</p>}
-        </div>
-        {action}
-      </div>
-    )}
-    <div className={bodyClassName}>{children}</div>
-  </section>
-);
-
-// -----------------------------------------------------------------
-// Stat tile
-// -----------------------------------------------------------------
-export const StatTile = ({ label, value, hint, onClick }) => {
-  const Comp = onClick ? 'button' : 'div';
-  return (
-    <Comp onClick={onClick} className={`surface p-4 text-left ${onClick ? 'surface-interactive cursor-pointer' : ''}`}>
-      <p className="text-[15px] text-muted">{label}</p>
-      <p className="mt-1 text-3xl font-bold leading-none tabular-nums text-ink">{value}</p>
-      {hint && <p className="mt-1.5 text-sm text-muted">{hint}</p>}
-    </Comp>
-  );
-};
 
 // -----------------------------------------------------------------
 // Spinner / Kbd

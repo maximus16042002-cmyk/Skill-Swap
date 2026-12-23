@@ -18,14 +18,6 @@ export const CAMPUS_VENUES = [
 
 export const SESSION_DURATIONS = [30, 45, 60, 90, 120];
 
-export const SESSION_STATUS_META = {
-  proposed: { label: 'Awaiting confirmation', tone: 'amber' },
-  confirmed: { label: 'Confirmed', tone: 'emerald' },
-  declined: { label: 'Declined', tone: 'rose' },
-  cancelled: { label: 'Cancelled', tone: 'slate' },
-  completed: { label: 'Completed', tone: 'brand' },
-};
-
 export const getSessionEnd = (session) => {
   const start = toDate(session?.scheduledAt);
   if (!start) return null;

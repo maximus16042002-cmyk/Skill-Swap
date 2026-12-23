@@ -230,12 +230,6 @@
   .surface {
     @apply rounded-xl border border-line bg-paper;
   }
-  .surface-muted {
-    @apply rounded-xl border border-line bg-page;
-  }
-  .surface-interactive {
-    @apply transition-colors duration-150 hover:border-edge;
-  }
 
   /* Form controls */
   .field {
@@ -248,10 +242,6 @@
 
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-sm font-medium;
-  }
-
-  .eyebrow {
-    @apply text-[15px] font-medium text-muted;
   }
 
   .text-link {
@@ -274,33 +264,11 @@
   to { opacity: 0.45; }
 }
 
-/* Chart tokens (validated with the dataviz palette checker on both surfaces) */
-.viz-root {
-  --viz-series-1: #2a78d6;
-  --viz-series-2: #eb6834;
-  --viz-good: #0ca30c;
-  --viz-warning: #fab219;
-  --viz-critical: #d03b3b;
-  --viz-neutral: #a8a29e;
-  --viz-grid: rgba(15, 23, 42, 0.08);
-}
-html.dark .viz-root {
-  --viz-series-1: #3987e5;
-  --viz-series-2: #d95926;
-  --viz-neutral: #78776f;
-  --viz-grid: rgba(255, 255, 255, 0.07);
-}
-
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.97); }
-  to { opacity: 1; transform: scale(1); }
-}
 .animate-fadeIn { animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.animate-scaleIn { animation: scaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
