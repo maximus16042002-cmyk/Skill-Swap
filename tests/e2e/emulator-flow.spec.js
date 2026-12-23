@@ -29,7 +29,7 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
 
     // Navigate to Achievements and open Certificate modal
     await page.goto('/achievements');
-    await page.getByRole('button', { name: /View Official Certificate/i }).click();
+    await page.getByRole('button', { name: /View certificate/i }).click();
     await expect(page.getByText(/Certificate of Peer Mentorship/i)).toBeVisible();
 
     // Negative RBAC check: signed-in student cannot access /admin

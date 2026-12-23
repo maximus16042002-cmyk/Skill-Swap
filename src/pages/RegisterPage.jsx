@@ -116,7 +116,7 @@ const RegisterPage = () => {
     }
 
     if (!formData.agreeTerms) {
-      newErrors.agreeTerms = 'You must agree to the community guidelines';
+      newErrors.agreeTerms = 'Please confirm that you are a student';
     }
 
     setErrors(newErrors);
@@ -350,7 +350,7 @@ const RegisterPage = () => {
                       className="mt-0.5 rounded border-slate-300 dark:border-slate-700 dark:bg-slate-800 text-brand-600 focus:ring-brand-500"
                     />
                     <span>
-                      I agree to the <strong className="text-slate-800 dark:text-slate-200">community guidelines</strong> and confirm that I am a currently enrolled student.
+                      I confirm that I am a currently enrolled student.
                     </span>
                   </label>
                   {errors.agreeTerms && (

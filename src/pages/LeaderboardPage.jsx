@@ -37,7 +37,7 @@ const LeaderboardPage = () => {
         eyebrow="Community"
         title="Leaderboard"
         icon={Trophy}
-        description="Ranked by XP earned from complete profiles, skills shared and verified peer reviews."
+        description="Ranked by XP from profiles, skills and reviews of completed sessions."
         actions={(
           <select value={course} onChange={(e) => setCourse(e.target.value)} className="field h-10 w-auto py-2 text-sm font-semibold" aria-label="Filter by course">
             <option value="All">All courses</option>
@@ -67,6 +67,7 @@ const LeaderboardPage = () => {
                           <Avatar name={s.fullName} uid={s.uid} avatarId={s.avatar} size={p.place === 1 ? 'xl' : 'lg'} />
                         </span>
                         <p className="mt-2 max-w-full truncate text-sm font-black text-slate-900 group-hover:text-brand-600 dark:text-white">{s.fullName.split(' ')[0]}</p>
+                        {s.isDemo && <Pill>Sample</Pill>}
                         <p className="text-xs font-bold tabular-nums text-amber-600 dark:text-amber-300">{s.xp} XP</p>
                       </Link>
                       <div className={`mt-3 flex w-full items-start justify-center rounded-t-2xl bg-gradient-to-b pt-3 ${p.height} ${p.place === 1 ? 'from-amber-400/30 to-amber-400/5' : 'from-slate-300/40 to-slate-300/5 dark:from-white/10 dark:to-white/[0.02]'}`}>

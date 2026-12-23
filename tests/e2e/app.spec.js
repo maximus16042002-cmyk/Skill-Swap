@@ -102,7 +102,7 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
 
     await expect(page.getByText(/Use your college email/i)).toBeVisible();
     await expect(page.getByText(/Passwords do not match/i)).toBeVisible();
-    await expect(page.getByText(/must agree to the community guidelines/i)).toBeVisible();
+    await expect(page.getByText(/confirm that you are a student/i)).toBeVisible();
   });
 
   test('login form validates inputs and opens forgot password modal', async ({ page }) => {
