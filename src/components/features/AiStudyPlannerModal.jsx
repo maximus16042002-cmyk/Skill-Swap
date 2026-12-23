@@ -92,9 +92,9 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-label="Study Planner"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex bg-black/70 p-4 backdrop-blur-sm overflow-y-auto"
     >
-      <div className="relative w-full max-w-3xl rounded-2xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 my-8">
+      <div className="relative w-full max-w-3xl rounded-2xl bg-white shadow-2xl dark:bg-slate-900 border border-slate-200 dark:border-slate-800 m-auto">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
