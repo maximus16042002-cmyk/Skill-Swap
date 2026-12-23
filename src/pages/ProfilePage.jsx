@@ -217,7 +217,7 @@ const ProfilePage = () => {
         eyebrow="Your profile"
         title="Profile & settings"
         icon={UserRound}
-        description="A complete profile with skills, levels and availability gets you better matches."
+        description="Your skills, interests and free days decide who you're matched with."
         actions={<Link to={`/student/${uid}`} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-600 hover:bg-white dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5"><Eye size={16} /> View public profile</Link>}
       />
 

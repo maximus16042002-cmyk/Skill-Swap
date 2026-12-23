@@ -105,7 +105,7 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
                 Study Planner
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Pick a skill to get a week-by-week plan and see who on campus teaches it
+                Pick a skill to get a week-by-week plan and see who teaches it
               </p>
             </div>
           </div>
@@ -199,7 +199,7 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
               <div>
                 <h4 className="text-xs font-black text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
                   <UserCheck size={14} className="text-emerald-500" />
-                  Available Student Mentors for this Syllabus ({matchedMentors.length})
+                  Students who teach this ({matchedMentors.length})
                 </h4>
 
                 {matchedMentors.length > 0 ? (
@@ -217,7 +217,7 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
                             {mentor.fullName}
                           </p>
                           <p className="text-[11px] text-slate-400 truncate">
-                            {mentor.course}
+                            {mentor.isDemo ? 'Sample profile, ' : ''}{mentor.course}
                           </p>
                           <p className="text-[10px] text-brand-600 dark:text-brand-400 font-semibold truncate mt-0.5">
                             Teaches: {(mentor.skillsToTeach || []).slice(0, 2).join(', ')}
@@ -229,7 +229,7 @@ const AiStudyPlannerModal = ({ isOpen, onClose }) => {
                   </div>
                 ) : (
                   <p className="text-xs text-slate-400 italic">
-                    No student mentor currently lists this exact keyword. You can propose it on the Discover page or post an announcement!
+                    Nobody lists this skill yet. Try a shorter word, or look through Discover.
                   </p>
                 )}
               </div>

@@ -301,7 +301,7 @@ const LoginPage = () => {
                 to="/admin/login"
                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-300 transition-colors"
               >
-                <span>Faculty / College Administrator Portal →</span>
+                <span>Admin login →</span>
               </Link>
             </div>
           </div>

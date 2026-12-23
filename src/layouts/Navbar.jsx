@@ -100,7 +100,7 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
         .toUpperCase() || 'CS');
 
   const courseSnippet = adminSession
-    ? 'Admin / Faculty'
+    ? 'Admin'
     : (userProfile?.course ? userProfile.course.split(' ')[0] : 'Student');
 
   return (
@@ -350,7 +350,7 @@ const Navbar = ({ isAuthenticatedLayout = false, minimal = false }) => {
               >
                 <div className="flex items-center gap-2">
                   <ShieldAlert size={15} className="text-rose-600 dark:text-rose-400" />
-                  <span>College Administrator Console</span>
+                  <span>{isAdmin ? 'Admin dashboard' : 'Admin login'}</span>
                 </div>
                 <span className="text-[10px] font-mono bg-rose-200/80 dark:bg-rose-900/80 px-1.5 py-0.5 rounded">
                   Portal
