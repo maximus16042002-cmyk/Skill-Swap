@@ -62,23 +62,44 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
 
     // An update removes the old page files. A tab from before it reloads itself once and carries on.
     const context = await browser.newContext({ serviceWorkers: 'block' });
+    const notFound = (route) => route.fulfill({ status: 404, body: 'Not found' });
     const oldTab = await context.newPage();
     let updated = false;
-    await oldTab.route('**/assets/LoginPage-*.js', (route) => (updated ? route.continue() : route.fulfill({ status: 404, body: 'Not found' })));
+    await oldTab.route('**/assets/LoginPage-*.js', (route) => (updated ? route.continue() : notFound(route)));
     await oldTab.route('**/login', (route) => { updated = true; return route.continue(); });
+    await oldTab.route((url) => url.pathname === '/', (route) => (route.request().resourceType() === 'fetch'
+      ? route.fulfill({ contentType: 'text/html', body: 'The page of a newer version' })
+      : route.continue()));
     await oldTab.goto('/');
     await oldTab.getByRole('link', { name: /Log In/i }).first().click();
     await expect(oldTab.getByRole('heading', { name: /Sign In to Skill Swap/i })).toBeVisible();
 
-    // A file that stays missing gets one reload and then the error page, never a loop.
+    // Without an update a reload wouldn't help, so a missing file shows the error page.
     const brokenTab = await context.newPage();
     let reloads = 0;
-    await brokenTab.route('**/assets/RegisterPage-*.js', (route) => route.fulfill({ status: 404, body: 'Not found' }));
+    await brokenTab.route('**/assets/RegisterPage-*.js', notFound);
     await brokenTab.route('**/register', (route) => { reloads += 1; return route.continue(); });
     await brokenTab.goto('/');
     await brokenTab.getByRole('link', { name: /Join free/i }).first().click();
     await expect(brokenTab.getByRole('heading', { name: /This page stopped working/i })).toBeVisible();
-    expect(reloads).toBe(1);
+    expect(reloads).toBe(0);
+
+    // Leaving while a page is still loading cancels its file. That must not bring the student back.
+    const leavingTab = await context.newPage();
+    let cancel;
+    const loading = new Promise((started) => {
+      leavingTab.route('**/assets/LoginPage-*.js', (route) => { cancel = () => route.abort().catch(() => {}); started(); });
+    });
+    await leavingTab.route('**/register', async (route) => {
+      await cancel();
+      await new Promise((later) => { setTimeout(later, 500); });
+      await route.continue();
+    });
+    await leavingTab.goto('/');
+    await leavingTab.getByRole('link', { name: /Log In/i }).first().click();
+    await loading;
+    await leavingTab.goto('/register');
+    await expect(leavingTab.getByRole('heading', { name: /Create your account/i })).toBeVisible();
     await context.close();
   });
 

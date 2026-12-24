@@ -5,28 +5,30 @@ import { lazy } from 'react';
  * tab that was open before the update asks for a file that is gone. Reloading
  * gets the new version, at the address the student was going to.
  *
- * Each version gets one reload, so it can never loop. If the new version can't
- * find the file either, the error page shows.
+ * A file can also fail without an update: the connection drops, or the student
+ * is already leaving, and Firefox and Safari cancel what is still loading. A
+ * reload would then bring them back, so ask the server for its version first.
  */
-const VERSION = import.meta.url; // the name of the built file, new in every update
+const VERSION = new URL(import.meta.url).pathname; // the built file, named in the page and new in every update
 const KEY = 'skillswap_reloaded_version';
 let reloading = false;
 
-const reloadOnce = () => {
-  if (reloading) return true;
-  if (!navigator.onLine) return false;
+const reloadIfUpdated = async () => {
   try {
-    if (sessionStorage.getItem(KEY) === VERSION) return false;
-    sessionStorage.setItem(KEY, VERSION);
+    const page = await fetch('/', { cache: 'no-store' });
+    const updated = page.ok && !(await page.text()).includes(VERSION);
+    if (updated && !reloading && sessionStorage.getItem(KEY) !== VERSION) {
+      sessionStorage.setItem(KEY, VERSION); // once per version, so it can never loop
+      reloading = true;
+      window.location.reload();
+    }
   } catch {
-    return false; // with nowhere to remember it, it could reload for ever
+    // No connection, or nowhere to remember the reload: the error page shows
   }
-  reloading = true;
-  window.location.reload();
-  return true;
+  return reloading;
 };
 
-export const lazyPage = (load) => lazy(() => load().catch((error) => {
-  if (reloadOnce()) return new Promise(() => {}); // keeps the current page up until the reload
+export const lazyPage = (load) => lazy(() => load().catch(async (error) => {
+  if (await reloadIfUpdated()) return new Promise(() => {}); // keeps the current page up until the reload
   throw error;
 }));
