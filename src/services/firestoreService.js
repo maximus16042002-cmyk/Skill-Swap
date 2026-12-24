@@ -12,7 +12,6 @@ import { db } from './firebase.js';
 import {
   doc,
   getDoc,
-  setDoc,
   updateDoc,
   deleteDoc,
   collection,
@@ -24,6 +23,7 @@ import {
   arrayRemove,
   serverTimestamp,
   onSnapshot,
+  runTransaction,
   writeBatch,
 } from 'firebase/firestore';
 import { SAMPLE_STUDENTS } from '../utils/constants.js';
@@ -95,12 +95,6 @@ export const createUserProfile = async (uid, initialData = {}) => {
 
   const userDocRef = doc(db, 'users', uid);
 
-  // Idempotent guard: never overwrite or duplicate an existing student profile
-  const existingSnap = await getDoc(userDocRef);
-  if (existingSnap.exists()) {
-    return existingSnap.data();
-  }
-
   const newProfile = {
     uid,
     fullName: (initialData.fullName || '').trim(),
@@ -119,8 +113,15 @@ export const createUserProfile = async (uid, initialData = {}) => {
     updatedAt: serverTimestamp(),
   };
 
-  await setDoc(userDocRef, newProfile);
-  return newProfile;
+  // A plain write goes out through the first open tab. Right after the email is verified, that tab
+  // still has the old sign-in and is refused. A transaction is always sent by this tab itself.
+  return runTransaction(db, async (transaction) => {
+    // Idempotent guard: never overwrite or duplicate an existing student profile
+    const existing = await transaction.get(userDocRef);
+    if (existing.exists()) return existing.data();
+    transaction.set(userDocRef, newProfile);
+    return newProfile;
+  });
 };
 
 /**
