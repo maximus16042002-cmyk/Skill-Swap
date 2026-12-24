@@ -45,7 +45,7 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     expect(consoleErrors).toEqual([]);
   });
 
-  test('navigation between public routes and 404 handling works', async ({ page }) => {
+  test('navigation between public routes and 404 handling works', async ({ page, browser }) => {
     await page.goto('/');
     await page.getByRole('link', { name: /Log In/i }).first().click();
     await expect(page).toHaveURL(/\/login$/);
@@ -59,6 +59,27 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
 
     await page.goto('/nonexistent-route-check');
     await expect(page.getByText(/404|not found/i).first()).toBeVisible();
+
+    // An update removes the old page files. A tab from before it reloads itself once and carries on.
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    const oldTab = await context.newPage();
+    let updated = false;
+    await oldTab.route('**/assets/LoginPage-*.js', (route) => (updated ? route.continue() : route.fulfill({ status: 404, body: 'Not found' })));
+    await oldTab.route('**/login', (route) => { updated = true; return route.continue(); });
+    await oldTab.goto('/');
+    await oldTab.getByRole('link', { name: /Log In/i }).first().click();
+    await expect(oldTab.getByRole('heading', { name: /Sign In to Skill Swap/i })).toBeVisible();
+
+    // A file that stays missing gets one reload and then the error page, never a loop.
+    const brokenTab = await context.newPage();
+    let reloads = 0;
+    await brokenTab.route('**/assets/RegisterPage-*.js', (route) => route.fulfill({ status: 404, body: 'Not found' }));
+    await brokenTab.route('**/register', (route) => { reloads += 1; return route.continue(); });
+    await brokenTab.goto('/');
+    await brokenTab.getByRole('link', { name: /Join free/i }).first().click();
+    await expect(brokenTab.getByRole('heading', { name: /This page stopped working/i })).toBeVisible();
+    expect(reloads).toBe(1);
+    await context.close();
   });
 
   test('protected student and admin routes reject unauthenticated visitors', async ({ page }) => {

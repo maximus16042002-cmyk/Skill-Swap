@@ -6,7 +6,7 @@
  * - Firebase / Google APIs are never cached here; Firestore has its own
  *   IndexedDB offline cache.
  */
-const VERSION = 'skillswap-v2';
+const VERSION = 'skillswap-v3';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -26,6 +26,23 @@ const isStaticAsset = (url) =>
 
 const isFont = (url) => url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
 
+const isPage = (response) => (response.headers.get('content-type') || '').includes('text/html');
+
+// An update removes the old files. Asking for one gets a page or an error back,
+// and keeping that under the file's name would break the file for good.
+const isFile = (response) => response.type === 'opaque' || (response.ok && !isPage(response));
+
+const fetchFile = async (request) => {
+  let response = await fetch(request);
+  // The browser may have kept a wrong answer from before, so ask the server itself
+  if (!isFile(response)) response = await fetch(request, { cache: 'reload' });
+  if (isFile(response)) {
+    const copy = response.clone();
+    caches.open(VERSION).then((cache) => cache.put(request, copy));
+  }
+  return response;
+};
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -35,8 +52,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(VERSION).then((cache) => cache.put('/index.html', copy));
+          if (response.ok && isPage(response)) {
+            const copy = response.clone();
+            caches.open(VERSION).then((cache) => cache.put('/index.html', copy));
+          }
           return response;
         })
         .catch(() => caches.match('/index.html'))
@@ -45,14 +64,6 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (isStaticAsset(url) || isFont(url)) {
-    event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-        if (response.ok || response.type === 'opaque') {
-          const copy = response.clone();
-          caches.open(VERSION).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      }))
-    );
+    event.respondWith(caches.match(request).then((cached) => cached || fetchFile(request)));
   }
 });

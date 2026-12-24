@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
@@ -8,27 +8,28 @@ import { ProtectedRoute, PublicOnlyRoute, AdminRoute } from './components/common
 import { LoadingMark } from './components/ui/Logo';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import AppShell from './layouts/AppShell';
+import { lazyPage } from './utils/lazyPage';
 
 // Eager first-paint pages
 import LandingPage from './pages/LandingPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 // Code-split route pages
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage'));
-const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const DiscoverPage = lazy(() => import('./pages/DiscoverPage'));
-const StudentProfilePage = lazy(() => import('./pages/StudentProfilePage'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage'));
-const RequestsPage = lazy(() => import('./pages/RequestsPage'));
-const MessagesPage = lazy(() => import('./pages/MessagesPage'));
-const SessionsPage = lazy(() => import('./pages/SessionsPage'));
-const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage'));
-const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
-const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
-const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage'));
-const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
+const LoginPage = lazyPage(() => import('./pages/LoginPage'));
+const RegisterPage = lazyPage(() => import('./pages/RegisterPage'));
+const VerifyEmailPage = lazyPage(() => import('./pages/VerifyEmailPage'));
+const DashboardPage = lazyPage(() => import('./pages/DashboardPage'));
+const DiscoverPage = lazyPage(() => import('./pages/DiscoverPage'));
+const StudentProfilePage = lazyPage(() => import('./pages/StudentProfilePage'));
+const ProfilePage = lazyPage(() => import('./pages/ProfilePage'));
+const RequestsPage = lazyPage(() => import('./pages/RequestsPage'));
+const MessagesPage = lazyPage(() => import('./pages/MessagesPage'));
+const SessionsPage = lazyPage(() => import('./pages/SessionsPage'));
+const LeaderboardPage = lazyPage(() => import('./pages/LeaderboardPage'));
+const AchievementsPage = lazyPage(() => import('./pages/AchievementsPage'));
+const NotificationsPage = lazyPage(() => import('./pages/NotificationsPage'));
+const AdminLoginPage = lazyPage(() => import('./pages/AdminLoginPage'));
+const AdminDashboardPage = lazyPage(() => import('./pages/AdminDashboardPage'));
 
 const PageFallback = () => <LoadingMark className="min-h-[60vh]" />;
 
