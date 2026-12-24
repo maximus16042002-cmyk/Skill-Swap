@@ -37,9 +37,10 @@ const VerifyEmailPage = () => {
   const linkCheck = useRef(null);
 
   // Used only when a verified user has no cached details and no Firestore profile
-  const [recoveryName, setRecoveryName] = useState(currentUser?.displayName || '');
-  const [recoveryCourse, setRecoveryCourse] = useState(COURSES[0]);
-  const [recoveryYear, setRecoveryYear] = useState(ACADEMIC_YEARS[2]);
+  const [recoveryName, setRecoveryName] = useState(null);
+  const [recoveryCourse, setRecoveryCourse] = useState('');
+  const [recoveryYear, setRecoveryYear] = useState('');
+  const fullName = recoveryName ?? currentUser?.displayName ?? '';
 
   // Go home once verified and the Firestore profile is confirmed ready
   useEffect(() => {
@@ -95,15 +96,14 @@ const VerifyEmailPage = () => {
     setErrorMessage('');
     setStatusMessage('');
     try {
-      const result = await checkVerificationAndCompleteProfile({
-        fullName: recoveryName.trim() || currentUser?.displayName || 'Student',
-        course: recoveryCourse,
-        year: recoveryYear,
-      });
-      if (result.verified) {
+      // The form counts only while it is showing. Otherwise their choices from sign-up are used.
+      const result = await checkVerificationAndCompleteProfile(needsProfileRecovery
+        ? { fullName: fullName.trim(), course: recoveryCourse, year: recoveryYear }
+        : {});
+      if (result.profile) {
         setStatusMessage('Your email is verified. Opening your home page…');
         navigate('/dashboard', { replace: true });
-      } else {
+      } else if (!result.verified) {
         setErrorMessage('Your email isn’t verified yet. Open the link we sent you, then try again.');
       }
     } catch (err) {
@@ -136,7 +136,7 @@ const VerifyEmailPage = () => {
 
   const verified = codeVerifiedSignedOut && !currentUser;
   const activeError = errorMessage || profileError;
-  const name = (recoveryName || currentUser?.displayName || '').trim().split(/\s+/)[0];
+  const name = fullName.trim().split(/\s+/)[0];
 
   const { title, intro } = verified
     ? { title: 'Your email is verified', intro: 'Sign in to open your home page.' }
@@ -181,10 +181,10 @@ const VerifyEmailPage = () => {
       {/* 3. Verified, but the Firestore profile was never created */}
       {needsProfileRecovery && (
         <form onSubmit={handleCheckVerification} className="space-y-5">
-          <Input label="Full name" id="recovery-fullName" autoComplete="name" value={recoveryName} onChange={(e) => setRecoveryName(e.target.value)} required />
+          <Input label="Full name" id="recovery-fullName" autoComplete="name" value={fullName} onChange={(e) => setRecoveryName(e.target.value)} required />
           <div className="grid gap-5 sm:grid-cols-2">
-            <Select label="Course" id="recovery-course" value={recoveryCourse} onChange={(e) => setRecoveryCourse(e.target.value)} options={COURSES} />
-            <Select label="Year" id="recovery-year" value={recoveryYear} onChange={(e) => setRecoveryYear(e.target.value)} options={ACADEMIC_YEARS} />
+            <Select label="Course" id="recovery-course" value={recoveryCourse} onChange={(e) => setRecoveryCourse(e.target.value)} options={[['', 'Choose your course'], ...COURSES]} required />
+            <Select label="Year" id="recovery-year" value={recoveryYear} onChange={(e) => setRecoveryYear(e.target.value)} options={[['', 'Choose your year'], ...ACADEMIC_YEARS]} required />
           </div>
           <Button type="submit" size="lg" className="w-full" loading={busy}>Save and continue</Button>
         </form>

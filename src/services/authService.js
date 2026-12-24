@@ -333,6 +333,8 @@ export const verifyEmailActionCode = async (oobCode) => {
 /**
  * Idempotently initialize the Firestore student profile (`users/{uid}`) ONLY after
  * confirming the user's email is genuinely verified and refreshing their ID token.
+ * Returns null when this browser doesn't know the course and year chosen at sign-up,
+ * for example on a second device. The verify page then asks for them.
  */
 export const ensureVerifiedStudentProfile = async (user = null, metadata = {}) => {
   if (!auth) {
@@ -357,11 +359,15 @@ export const ensureVerifiedStudentProfile = async (user = null, metadata = {}) =
   }
 
   const pending = getPendingRegistrationMeta(targetUser.uid) || {};
+  const course = metadata.course || pending.course;
+  const year = metadata.year || pending.year;
+  if (!course || !year) return null; // never make them up
+
   const created = await createUserProfile(targetUser.uid, {
     fullName: metadata.fullName || pending.fullName || targetUser.displayName || 'Student',
     email: targetUser.email || pending.email || '',
-    course: metadata.course || pending.course || 'BCA (Bachelor of Computer Applications)',
-    year: metadata.year || pending.year || '3rd Year (Sem 5-6)',
+    course,
+    year,
   });
 
   // Confirm the write actually persisted in Firestore

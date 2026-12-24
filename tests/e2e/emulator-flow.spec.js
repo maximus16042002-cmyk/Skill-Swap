@@ -65,11 +65,13 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
     await expect(page).toHaveURL(/\/admin$/);
   });
 
-  test('new student registers, verifies their college email, and reaches Home', async ({ page, request }) => {
+  test('new student registers, verifies their college email, and reaches Home', async ({ page, request, browser }) => {
     const email = `new.student.${Date.now()}@samplecollege.ac.in`;
     await page.goto('/register');
     await page.locator('#reg-fullName').fill('Test Student');
     await page.locator('#reg-email').fill(email);
+    await page.locator('#reg-course').selectOption('B.Com (Regular / Honors)');
+    await page.locator('#reg-yearSemester').selectOption('1st Year (Sem 1-2)');
     await page.locator('#reg-password').fill('localtest123');
     await page.locator('#reg-confirmPassword').fill('localtest123');
     await page.getByRole('checkbox', { name: /currently enrolled student/i }).check();
@@ -89,5 +91,51 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
     await verified.click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole('heading', { name: /Hey Test/i })).toBeVisible();
+
+    // The profile has what they chose at sign-up, although the link was opened somewhere else
+    await page.goto('/profile');
+    await expect(page.locator('#course')).toHaveValue('B.Com (Regular / Honors)');
+    await expect(page.locator('#year')).toHaveValue('1st Year (Sem 1-2)');
+
+    // Someone who signed up in another browser, so this one doesn't know their course
+    const accounts = `http://${auth}/identitytoolkit.googleapis.com/v1`;
+    const other = { email: `other.device.${Date.now()}@samplecollege.ac.in`, password: 'localtest123' };
+    const made = await request.post(`${accounts}/accounts:signUp?key=demo-api-key`, { data: { ...other, displayName: 'Other Student' } });
+    const { localId } = await made.json();
+    const owner = { Authorization: 'Bearer owner' };
+
+    const context = await browser.newContext();
+    const firstTab = await context.newPage();
+    await firstTab.goto('/login');
+    await firstTab.locator('#login-email').fill(other.email);
+    await firstTab.locator('#login-password').fill(other.password);
+    await firstTab.locator('#login-password').press('Enter');
+    await expect(firstTab.getByText(/We sent a link to/i)).toBeVisible();
+
+    // The link opens a second tab, which asks for the course and never guesses it
+    await request.post(`${accounts}/projects/demo-skill-swap/accounts:update`, { headers: owner, data: { localId, emailVerified: true } });
+    const tab = await context.newPage();
+    await tab.goto('/verify-email');
+    await expect(tab.getByRole('heading', { name: /Finish your profile/i })).toBeVisible();
+    await expect(tab.locator('#recovery-fullName')).toHaveValue('Other Student');
+    await expect(tab.locator('#recovery-course')).toHaveValue('');
+    const continueButton = tab.getByRole('button', { name: /Save and continue/i });
+    await continueButton.click();
+    await expect(tab).toHaveURL(/\/verify-email/);
+    await tab.locator('#recovery-course').selectOption('MCA (Master of Computer Applications)');
+    await tab.locator('#recovery-year').selectOption('Postgraduate (PG Sem 1-4)');
+    await continueButton.click();
+    await expect(tab.getByRole('heading', { name: /Hey Other/i })).toBeVisible();
+
+    // It is really saved, although the first tab hadn't heard yet that the email is verified
+    const database = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
+    const profile = await request.get(`http://${database}/v1/projects/demo-skill-swap/databases/(default)/documents/users/${localId}`, { headers: owner });
+    const { fields } = await profile.json();
+    expect(fields?.course.stringValue).toBe('MCA (Master of Computer Applications)');
+    expect(fields?.year.stringValue).toBe('Postgraduate (PG Sem 1-4)');
+
+    // Opening the second tab didn't sign the first one out
+    await expect(firstTab.getByText(/register with your college email first/i)).toBeHidden();
+    await context.close();
   });
 });
