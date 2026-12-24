@@ -53,6 +53,10 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
 
     await page.getByRole('link', { name: /Register as a student/i }).first().click();
     await expect(page).toHaveURL(/\/register$/);
+    await expect(page.getByRole('heading', { name: /Create your account/i })).toBeVisible();
+    // Signing up moves on to the verify page while the email is still being sent, so its file must be here already.
+    const files = await page.evaluate(() => performance.getEntriesByType('resource').map((file) => file.name));
+    expect(files.filter((name) => name.includes('/assets/VerifyEmailPage-')).length).toBeGreaterThan(0);
 
     await page.goto('/admin/login');
     await expect(page.getByRole('heading', { name: /Admin console/i })).toBeVisible();
@@ -63,16 +67,29 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     // An update removes the old page files. A tab from before it reloads itself once and carries on.
     const context = await browser.newContext({ serviceWorkers: 'block' });
     const notFound = (route) => route.fulfill({ status: 404, body: 'Not found' });
-    const oldTab = await context.newPage();
-    let updated = false;
-    await oldTab.route('**/assets/LoginPage-*.js', (route) => (updated ? route.continue() : notFound(route)));
-    await oldTab.route('**/login', (route) => { updated = true; return route.continue(); });
-    await oldTab.route((url) => url.pathname === '/', (route) => (route.request().resourceType() === 'fetch'
+    const newerVersion = (tab) => tab.route((url) => url.pathname === '/', (route) => (route.request().resourceType() === 'fetch'
       ? route.fulfill({ contentType: 'text/html', body: 'The page of a newer version' })
       : route.continue()));
+    const oldTab = await context.newPage();
+    let updates = 0;
+    await newerVersion(oldTab);
+    await oldTab.route('**/assets/LoginPage-*.js', (route) => (updates ? route.continue() : notFound(route)));
+    await oldTab.route('**/login', (route) => { updates += 1; return route.continue(); });
     await oldTab.goto('/');
     await oldTab.getByRole('link', { name: /Log In/i }).first().click();
     await expect(oldTab.getByRole('heading', { name: /Sign In to Skill Swap/i })).toBeVisible();
+    expect(updates).toBe(1);
+
+    // If the reload doesn't bring the file back, it stops there and shows the error page. It must never loop.
+    const stuckTab = await context.newPage();
+    let tries = 0;
+    await newerVersion(stuckTab);
+    await stuckTab.route('**/assets/LoginPage-*.js', notFound);
+    await stuckTab.route('**/login', (route) => { tries += 1; return route.continue(); });
+    await stuckTab.goto('/');
+    await stuckTab.getByRole('link', { name: /Log In/i }).first().click();
+    await expect(stuckTab.getByRole('heading', { name: /This page stopped working/i })).toBeVisible();
+    expect(tries).toBe(1);
 
     // Without an update a reload wouldn't help, so a missing file shows the error page.
     const brokenTab = await context.newPage();
@@ -84,8 +101,9 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     await expect(brokenTab.getByRole('heading', { name: /This page stopped working/i })).toBeVisible();
     expect(reloads).toBe(0);
 
-    // Leaving while a page is still loading cancels its file. That must not bring the student back.
+    // Leaving while a page is still loading cancels its file. That must not bring the student back, even after an update.
     const leavingTab = await context.newPage();
+    await newerVersion(leavingTab);
     let cancel;
     const loading = new Promise((started) => {
       leavingTab.route('**/assets/LoginPage-*.js', (route) => { cancel = () => route.abort().catch(() => {}); started(); });
@@ -98,7 +116,7 @@ test.describe('Skill Swap — Core Public Flow, Auth Guards, Forms & Accessibili
     await leavingTab.goto('/');
     await leavingTab.getByRole('link', { name: /Log In/i }).first().click();
     await loading;
-    await leavingTab.goto('/register');
+    await leavingTab.evaluate(() => { window.location.href = '/register'; });
     await expect(leavingTab.getByRole('heading', { name: /Create your account/i })).toBeVisible();
     await context.close();
   });

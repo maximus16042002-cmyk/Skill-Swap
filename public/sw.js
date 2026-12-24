@@ -10,7 +10,11 @@ const VERSION = 'skillswap-v3';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION).then(async (cache) => {
+    await cache.addAll(SHELL);
+    const page = await (await cache.match('/index.html')).text(); // blank offline without the files it names
+    await cache.addAll([...new Set(page.match(/\/assets\/[\w.-]+/g))]);
+  }).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
