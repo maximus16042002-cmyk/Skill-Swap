@@ -16,7 +16,9 @@ import NotFoundPage from './pages/NotFoundPage';
 
 // Code-split route pages
 const LoginPage = lazyPage(() => import('./pages/LoginPage'));
-const RegisterPage = lazyPage(() => import('./pages/RegisterPage'));
+// The verify page opens as soon as the account exists, while its email is still being sent. Load it
+// with the sign-up page, so an update in between can't cause a reload that stops the email.
+const RegisterPage = lazyPage(() => Promise.all([import('./pages/RegisterPage'), import('./pages/VerifyEmailPage')]).then(([page]) => page));
 const VerifyEmailPage = lazyPage(() => import('./pages/VerifyEmailPage'));
 const DashboardPage = lazyPage(() => import('./pages/DashboardPage'));
 const DiscoverPage = lazyPage(() => import('./pages/DiscoverPage'));
