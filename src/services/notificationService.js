@@ -69,10 +69,11 @@ export const subscribeToNotifications = (uid, onData, onError) => {
   }
   return onSnapshot(
     query(collection(db, 'notifications'), where('recipientId', '==', uid)),
+    { includeMetadataChanges: true },
     (snap) => {
       const list = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
       list.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
-      onData(list);
+      onData(list, { fromCache: snap.metadata.fromCache });
     },
     (err) => onError?.(err)
   );

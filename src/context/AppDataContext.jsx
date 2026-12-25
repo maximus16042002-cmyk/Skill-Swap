@@ -8,6 +8,7 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState 
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
+import { hasOfflineCopy } from '../services/firebase';
 import { subscribeToSwapRequests, subscribeToStudents } from '../services/firestoreService';
 import { subscribeToConversations, isConversationUnread } from '../services/chatService';
 import { subscribeToSessions } from '../services/sessionService';
@@ -55,6 +56,12 @@ export const AppDataProvider = ({ children }) => {
       if (meta && meta.fromCache) return;
       setSynced((s) => (s[key] ? s : { ...s, [key]: true }));
     };
+    const receive = (key, show) => (list, meta) => {
+      show(list);
+      // Where nothing is kept, an empty list only means "none" once the server has said so.
+      if (list.length || !meta?.fromCache || hasOfflineCopy()) markReady(key);
+      markSynced(key, meta);
+    };
     const fail = (key) => (err) => {
       console.warn(`Live ${key} unavailable:`, err?.message);
       setErrors((e) => ({ ...e, [key]: err?.message || 'Unavailable' }));
@@ -72,13 +79,13 @@ export const AppDataProvider = ({ children }) => {
     setErrors({});
     setSynced({});
     const unsubs = [
-      subscribeToSwapRequests(uid, (d, meta) => { setRequests(d); markReady('requests'); markSynced('requests', meta); }, fail('requests')),
-      subscribeToConversations(uid, (d, meta) => { setConversations(d); markReady('conversations'); markSynced('conversations', meta); }, fail('conversations')),
-      subscribeToSessions(uid, (d, meta) => { setSessions(d); markReady('sessions'); markSynced('sessions', meta); }, fail('sessions')),
-      subscribeToReviews((d, meta) => { setReviews(d); markReady('reviews'); markSynced('reviews', meta); }, fail('reviews')),
-      subscribeToNotifications(uid, (d) => { setNotifications(d); markReady('notifications'); }, fail('notifications')),
+      subscribeToSwapRequests(uid, receive('requests', setRequests), fail('requests')),
+      subscribeToConversations(uid, receive('conversations', setConversations), fail('conversations')),
+      subscribeToSessions(uid, receive('sessions', setSessions), fail('sessions')),
+      subscribeToReviews(receive('reviews', setReviews), fail('reviews')),
+      subscribeToNotifications(uid, receive('notifications', setNotifications), fail('notifications')),
       subscribeToAnnouncements(setAnnouncements, () => setAnnouncements(EMPTY)),
-      subscribeToStudents(uid, (d) => { setStudents(d); markReady('students'); }, fail('students')),
+      subscribeToStudents(uid, receive('students', setStudents), fail('students')),
     ];
     return () => unsubs.forEach((u) => u && u());
   }, [uid]);

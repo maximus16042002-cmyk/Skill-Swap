@@ -15,7 +15,7 @@ import NotificationItem from '../components/shell/NotificationItem';
 import SessionReminder from '../components/shell/SessionReminder';
 import ThemeToggle from '../components/shell/ThemeToggle';
 import { markAllNotificationsRead, markNotificationRead } from '../services/notificationService';
-import { usingEmulators } from '../services/firebase';
+import { hasOfflineCopy, usingEmulators } from '../services/firebase';
 import { DEMO_ACCOUNTS, DEMO_ADMIN } from '../utils/demoAccounts';
 import { getInitials } from '../utils/format';
 
@@ -221,7 +221,9 @@ const OfflineBanner = () => {
   if (online) return null;
   return (
     <p role="status" className="bg-ink px-4 py-2 text-center text-[15px] font-medium text-page">
-      You're offline. This is what was saved last, and your changes will go through when you reconnect.
+      {hasOfflineCopy()
+        ? "You're offline. This is what was saved last, and your changes will go through when you reconnect."
+        : "You're offline. Stay signed in and keep this tab open, and your changes will go through when you reconnect."}
     </p>
   );
 };
