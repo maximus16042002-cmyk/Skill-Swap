@@ -3,6 +3,10 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.PLAYWRIGHT_PORT || 4173);
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || `http://127.0.0.1:${PORT}`;
 
+// Browsers allow six connections to an HTTP/1.1 server like the local emulator, and Firefox still counts
+// those of pages that are gone. The real database uses HTTP/2, which has no such limit.
+const firefoxUserPrefs = { 'network.http.max-persistent-connections-per-server': 40 };
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -25,7 +29,7 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     ...(process.env.PLAYWRIGHT_FIREFOX || process.env.PLAYWRIGHT_ALL_BROWSERS
-      ? [{ name: 'firefox', use: { ...devices['Desktop Firefox'] } }]
+      ? [{ name: 'firefox', use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs } } }]
       : []),
     ...(process.env.PLAYWRIGHT_ALL_BROWSERS
       ? [{ name: 'webkit', use: { ...devices['Desktop Safari'] } }]

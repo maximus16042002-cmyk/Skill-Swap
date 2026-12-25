@@ -129,13 +129,38 @@ test.describe('Skill Swap — Firebase Emulator End-to-End Flow', () => {
 
     // It is really saved, although the first tab hadn't heard yet that the email is verified
     const database = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
-    const profile = await request.get(`http://${database}/v1/projects/demo-skill-swap/databases/(default)/documents/users/${localId}`, { headers: owner });
-    const { fields } = await profile.json();
+    const savedProfile = async () => {
+      const profile = await request.get(`http://${database}/v1/projects/demo-skill-swap/databases/(default)/documents/users/${localId}`, { headers: owner });
+      return (await profile.json()).fields;
+    };
+    const fields = await savedProfile();
     expect(fields?.course.stringValue).toBe('MCA (Master of Computer Applications)');
     expect(fields?.year.stringValue).toBe('Postgraduate (PG Sem 1-4)');
 
     // Opening the second tab didn't sign the first one out
     await expect(firstTab.getByText(/register with your college email first/i)).toBeHidden();
+
+    // Sign out in the first tab and leave it open: the second tab follows, and can sign in again
+    await firstTab.goto('/dashboard');
+    await firstTab.getByRole('button', { name: /account menu/i }).click();
+    await firstTab.getByRole('menuitem', { name: 'Sign out' }).click();
+    await expect(tab).toHaveURL(/\/login$/);
+    const signInForThisTab = async (here, account) => {
+      await here.locator('#login-email').fill(account.email);
+      await here.locator('#login-password').fill(account.password);
+      await here.getByRole('checkbox', { name: 'Keep me signed in' }).uncheck();
+      await here.getByRole('button', { name: 'Sign in', exact: true }).click();
+    };
+    await signInForThisTab(tab, other);
+    await expect(tab.getByRole('heading', { name: /Hey Other/i })).toBeVisible();
+
+    // Now someone else signs in to the first tab. Each tab still saves as its own student
+    await signInForThisTab(firstTab, { email, password: 'localtest123' });
+    await expect(firstTab.getByRole('heading', { name: /Hey Test/i })).toBeVisible();
+    await tab.goto('/profile');
+    await tab.locator('#headline').fill('Saved from the second tab');
+    await tab.getByRole('button', { name: 'Save changes' }).click();
+    await expect.poll(async () => (await savedProfile()).headline?.stringValue).toBe('Saved from the second tab');
     await context.close();
   });
 });

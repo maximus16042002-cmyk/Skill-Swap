@@ -65,7 +65,7 @@ export const subscribeToMessages = (conversationId, onData, onError) => {
         id: d.id,
         ...d.data({ serverTimestamps: 'estimate' }),
         pending: d.metadata.hasPendingWrites,
-      })));
+      })), { fromCache: snap.metadata.fromCache });
     },
     (err) => onError?.(err)
   );

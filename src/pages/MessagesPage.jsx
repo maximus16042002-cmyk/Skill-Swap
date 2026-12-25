@@ -185,7 +185,10 @@ const Thread = ({ conversation, request, nextMeeting, uid, students }) => {
 
   useEffect(() => subscribeToMessages(
     conversation.id,
-    (list) => { setMessages(list); setFailed(false); },
+    (list, meta) => {
+      if (list.length || !meta?.fromCache) setMessages(list); // only the server knows that a chat is empty
+      setFailed(false);
+    },
     () => setFailed(true),
   ), [conversation.id]);
 

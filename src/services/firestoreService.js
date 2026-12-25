@@ -128,9 +128,10 @@ export const createUserProfile = async (uid, initialData = {}) => {
  * Retrieves student profile document from Firestore: users/{uid}
  * 
  * @param {string} uid - Firebase Auth UID
+ * @param {boolean} [mustRead] - throw if it can't be read, which isn't the same as not having one
  * @returns {Promise<object|null>} Profile data or null if not found
  */
-export const getUserProfile = async (uid) => {
+export const getUserProfile = async (uid, mustRead = false) => {
   if (!uid) return null;
 
   if (db) {
@@ -142,6 +143,7 @@ export const getUserProfile = async (uid) => {
         return docSnap.data();
       }
     } catch (error) {
+      if (mustRead) throw new Error('Your profile couldn’t be loaded. Check your connection, then refresh the page.');
       console.warn('Notice fetching Firestore user profile, checking demo profiles:', error?.message);
     }
   }

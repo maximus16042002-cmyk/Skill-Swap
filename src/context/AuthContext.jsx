@@ -128,7 +128,7 @@ export const AuthProvider = ({ children }) => {
           }
         } catch (firestoreErr) {
           console.warn('Could not load or initialize verified Firestore profile:', firestoreErr.message);
-          setUserProfile(null);
+          setUserProfile(cached); // it couldn't be read, but a student with a saved profile still has one
           setProfileError(firestoreErr.message || 'Could not initialize your student profile.');
         } finally {
           setProfileLoading(false);
