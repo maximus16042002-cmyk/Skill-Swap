@@ -351,7 +351,7 @@ export const ensureVerifiedStudentProfile = async (user = null, metadata = {}) =
   }
 
   // Check if profile already exists (idempotent recovery)
-  const existing = await getUserProfile(targetUser.uid);
+  const existing = await getUserProfile(targetUser.uid, true);
   if (existing && !existing.isDemo) {
     clearPendingRegistrationMeta(targetUser.uid);
     saveStoredUserProfile(existing);
