@@ -29,10 +29,15 @@ import {
   serverTimestamp,
   Timestamp,
   arrayUnion,
+  setLogLevel,
 } from 'firebase/firestore';
 
 const PROJECT_ID = 'demo-skill-swap-rules';
 const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080').split(':');
+
+// Most of these tests expect a refusal, and the SDK would print a warning for each.
+// An unexpected refusal still fails its test.
+setLogLevel('error');
 
 let env;
 

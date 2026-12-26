@@ -19,8 +19,8 @@ How to run the checks for Skill Swap, locally and in CI.
 ## What you need
 
 - Node 20 or newer, and npm
-- Java 21, only for the Firebase emulators (`npm run test:rules`, `npm run emulators`)
-- Playwright's Chromium, installed once with `npx playwright install chromium`
+- Java 21 or newer, for the Firebase emulators (`npm run test:rules`, `npm run test:e2e`, `npm run emulators`). On Windows it doesn't have to be the default: if an older Java comes first, these commands look for a newer one in `Program Files`.
+- Playwright's Chromium, installed with `npx playwright install chromium`. After a Playwright update, run that again.
 
 ## Running the tests
 
@@ -37,7 +37,7 @@ npm run build
 npm run check:bundle
 ```
 
-Firestore rules (needs Java):
+Firestore rules:
 
 ```bash
 npm run test:rules
@@ -45,21 +45,27 @@ npm run test:rules
 
 This starts a throwaway Firestore emulator with the project ID `demo-skill-swap-rules`, runs [`tests/rules.test.mjs`](tests/rules.test.mjs), and shuts it down. It never touches the real Firebase project.
 
-Playwright, against the built app:
+Browser tests:
 
 ```bash
-npm run build
 npm run test:e2e
 ```
 
-Playwright with logged-in flows on the emulators:
+This builds the app for the emulators, starts throwaway Auth and Firestore emulators, adds the demo students and runs all 25 tests in Chromium. The test build goes into `node_modules/.cache`, so `dist` stays as it was. This doesn't touch the real Firebase project either.
+
+To run only some of them, put a file or a Playwright option after `--`:
 
 ```bash
-npx vite build --mode emulator
-npx -y firebase-tools@15.31.0 emulators:exec --only auth,firestore --project demo-skill-swap "node scripts/seed-emulator.mjs && npx playwright test tests/e2e/emulator-flow.spec.js"
+npm run test:e2e -- tests/e2e/emulator-flow.spec.js
 ```
 
-To see the report, traces and screenshots:
+The logic, rules and browser tests one after the other:
+
+```bash
+npm run test:all
+```
+
+To see the report of the last browser tests:
 
 ```bash
 npx playwright show-report
@@ -86,7 +92,7 @@ The workflows are in `.github/workflows/`:
 |---|---|---|---|
 | CI | `ci.yml` | push, PR to `main`, manual | Lint, unit tests, build, bundle size |
 | Firebase rules | `firebase-tests.yml` | push, PR to `main`, manual | Installs Java 21 and runs the rules tests |
-| Playwright E2E | `e2e.yml` | push, PR to `main`, manual | Seeds the emulators and runs the Playwright and axe tests in Chromium and Firefox |
+| Playwright E2E | `e2e.yml` | push, PR to `main`, manual | Seeds the emulators and runs the Playwright and axe tests in Chromium, Firefox and WebKit |
 | CodeQL | `codeql.yml` | push, PR, weekly, manual | GitHub CodeQL for JavaScript |
 | Semgrep | `sast-semgrep.yml` | push, PR, weekly, manual | Semgrep static analysis |
 | Gitleaks | `secrets.yml` | push, PR, manual | Scans the full git history for secrets |
@@ -97,8 +103,10 @@ The workflows are in `.github/workflows/`:
 
 If ESLint fails, go to the file and line it reports. It's usually an unused variable, a hook dependency, or a banned pattern.
 
-If `npm run test:rules` complains about `java`, install Java 21 (for example Eclipse Temurin) and check that `java -version` works.
+If a command says it needs Java 21, install it (for example Eclipse Temurin) and try again. On macOS and Linux, `java -version` has to show 21 or newer.
 
-If Playwright times out on `webServer`, port 4173 is probably in use. Free it, or run `PLAYWRIGHT_PORT=4174 npm run test:e2e`. Screenshots and traces end up in `test-results/` and `playwright-report/`.
+If an emulator's port is taken, the emulators are already running, probably from `npm run emulators` in another terminal. Stop them there with Ctrl+C first.
+
+If Playwright can't find its browser, run `npx playwright install chromium`. Screenshots and videos of failed browser tests end up in `test-results/`, and in the report.
 
 For ZAP alerts, download the `owasp-zap-baseline-report` artifact from the Actions run and open `report_html.html`.
