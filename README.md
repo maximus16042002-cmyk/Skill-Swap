@@ -46,7 +46,7 @@ These are from the local demo, so the students in them are sample data. There is
 
 ## Running it locally
 
-You need Node 20+. The Firebase emulators also need Java 21.
+You need Node 20+. The Firebase emulators also need Java 21 or newer.
 
 ```bash
 npm install
@@ -80,9 +80,10 @@ There are 170 automated checks:
 | `npm test` | 73 checks: matching, XP, sessions, URL sanitising, email and admin guards, swap request logic |
 | `npm run test:rules` | 72 Firestore rules tests against the emulator (ownership, college email, verified email, status changes, admin access) |
 | `npm run test:e2e` | 25 Playwright tests: public pages, route guards, forms, sign-up to Home, the admin console, mobile layouts, axe-core accessibility checks |
+| `npm run test:all` | All of the above, one after the other |
 | `npm run lint` / `npm run check:bundle` | ESLint and a bundle size budget |
 
-More detail is in [TESTING.md](TESTING.md). Security notes are in [SECURITY.md](SECURITY.md).
+The rules and browser tests start the emulators themselves and never touch the real Firebase project. More detail is in [TESTING.md](TESTING.md). Security notes are in [SECURITY.md](SECURITY.md).
 
 ## Credits
 
